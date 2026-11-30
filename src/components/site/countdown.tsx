@@ -13,7 +13,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * Live countdown to `target` (ISO time). When it reaches zero the page refreshes, so whatever was waiting
  * (a scheduled test's Start button) appears without a reload.
  */
-export function Countdown({ target, size = "md" }: { target: string; size?: "md" | "lg" }) {
+export function Countdown({ target, size = "md", doneLabel = "Opening now…" }: { target: string; size?: "md" | "lg"; doneLabel?: string }) {
   const router = useRouter();
   const end = new Date(target).getTime();
   const [now, setNow] = useState<number | null>(null);
@@ -35,7 +35,7 @@ export function Countdown({ target, size = "md" }: { target: string; size?: "md"
   }, [done, router]);
 
   if (now === null) return <span className={size === "lg" ? "text-3xl font-bold tabular-nums" : "font-semibold tabular-nums"}>--:--:--</span>;
-  if (done) return <span className="font-semibold">Opening now…</span>;
+  if (done) return <span className="font-semibold">{doneLabel}</span>;
 
   const { d, h, m, s } = parts(end - now);
   const units = [

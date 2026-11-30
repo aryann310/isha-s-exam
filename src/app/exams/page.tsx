@@ -9,6 +9,8 @@ import { SURPRISE_EXAM_SLUG } from "@/lib/surprise";
 import { Sparkles } from "lucide-react";
 import { isPaperUpcoming, notExpired, purgeExpiredPapers } from "@/server/paper-expiry";
 import { Countdown } from "@/components/site/countdown";
+import { ExamDayCard } from "@/components/site/exam-day-card";
+import { examDayStatus } from "@/lib/exam-date";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +50,11 @@ export default async function ExamsPage() {
     .sort((a, b) => a.opensAt!.getTime() - b.opensAt!.getTime())[0];
   const exams = (isAdmin ? allExams : allExams.filter((e) => e.papers.length > 0)).filter((e) => e.slug !== SURPRISE_EXAM_SLUG);
   const name = (session.username as string) || (session.name as string) || "Student";
+  // Countdowns to real exams (set per exam in admin), nearest first; gone the day after the exam.
+  const now = new Date();
+  const examDays = allExams
+    .filter((e) => e.examDate && e.slug !== SURPRISE_EXAM_SLUG && examDayStatus(e.examDate, now) !== "past")
+    .sort((a, b) => a.examDate!.getTime() - b.examDate!.getTime());
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -60,6 +67,15 @@ export default async function ExamsPage() {
             Mock tests follow each exam&apos;s real rules and timing. Practice shows the answer after every question.
           </p>
         </div>
+
+        {examDays.map((e) => (
+          <ExamDayCard
+            key={e.id}
+            exam={{ name: e.name, slug: e.slug, theme: themeForExam(e), examDate: e.examDate!, mockCount: e.papers.filter((p) => !isPaperUpcoming(p)).length }}
+            studentName={(session.name as string) || name}
+            now={now}
+          />
+        ))}
 
         {surprise && surprise.papers.length > 0 && (
           <Link

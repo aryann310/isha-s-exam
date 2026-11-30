@@ -17,6 +17,8 @@ export interface ExamWithDetails {
   slug: string;
   description: string | null;
   isActive: boolean;
+  /** Real exam date in IST, as "2026-12-11T09:00" (datetime-local); null = no countdown. */
+  examDate: string | null;
   papers: {
     id: string;
     title: string;
@@ -388,6 +390,11 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                             {exam.isActive ? "PUBLISHED / ACTIVE" : "DRAFT / DISABLED"}
                           </span>
                         </div>
+                        {exam.examDate && (
+                          <p className="text-xs font-semibold text-slate-700 mt-1">
+                            Exam day: {exam.examDate.replace("T", " · ")} IST (countdown on the dashboard)
+                          </p>
+                        )}
                         {exam.description && (
                           <p className="text-xs text-slate-600 mt-1 line-clamp-2">
                             {exam.description}
@@ -607,6 +614,22 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                   rows={3}
                   className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
                 />
+              </div>
+
+              <div>
+                <label className="block text-slate-700 mb-1" htmlFor="edit-exam-date">
+                  Real exam date and time (India time)
+                </label>
+                <input
+                  id="edit-exam-date"
+                  type="datetime-local"
+                  name="examDate"
+                  defaultValue={editingExam.examDate ?? ""}
+                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                />
+                <p className="mt-1 text-[11px] font-normal text-slate-500">
+                  Students see a countdown to this on their dashboard. Leave empty for no countdown. Use 12:00 AM if the slot time is not known yet.
+                </p>
               </div>
 
               <div>

@@ -38,6 +38,8 @@ model Exam {
   slug        String   @unique
   description String?
   isActive    Boolean  @default(true)
+  // Date (and time, IST) of the real exam; the students' dashboard counts down to it. null = no countdown.
+  examDate    DateTime?
   papers      Paper[]
 }
 
