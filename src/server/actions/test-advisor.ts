@@ -16,7 +16,7 @@ export async function generateReviewAction(attemptId: string): Promise<Result<{ 
   if (!session) return { ok: false, error: "Please sign in again." };
   const ctx = await loadTestContext(attemptId);
   if (!ctx || (ctx.userId !== session.userId && session.role !== "ADMIN")) return { ok: false, error: "Test not found." };
-  if (ctx.reviewOver && session.role !== "ADMIN") return { ok: false, error: "This surprise test is closed: its 24 hours are up." };
+  if (ctx.reviewOver) return { ok: false, error: "The solutions for this surprise test were removed 24 hours after it ended." };
   if (!ctx.unlocked) return { ok: false, error: "Finish or skip the untimed phase first; the advisor opens with the solutions." };
 
   const existing = await getStoredReview(ctx.userId, attemptId);

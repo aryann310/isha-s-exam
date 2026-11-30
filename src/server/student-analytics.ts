@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { isAnswerCorrect, isAnswered, marksFor, sectionKey } from "@/lib/exam-patterns";
 import { isSurprisePaper } from "@/lib/surprise";
-import { withoutExpiredSurprise } from "@/lib/surprise";
+import { surpriseReviewOver } from "@/lib/surprise";
 
 export type TestKind = "mock" | "practice" | "surprise";
 export const TEST_KINDS: TestKind[] = ["mock", "practice", "surprise"];
@@ -43,6 +43,8 @@ export interface TestRow {
   wrong: number;
   accuracy: number | null;
   attemptRate: number;
+  /** A surprise test whose solutions were removed (24 h after it ended): no advisor material from it. */
+  solutionsGone: boolean;
   secondsPerAttempted: number | null;
   /** Time used and the paper's time, in seconds (null when not recorded). */
   timeTakenSec: number | null;
@@ -80,14 +82,15 @@ function normDifficulty(d: string | null): string | null {
 
 export async function getStudentAnalytics(userId: string, filter: AnalyticsFilter): Promise<StudentAnalytics> {
   const all = await prisma.attempt.findMany({
-    // Surprise tests drop out 24 hours after the student finished them (their solutions are gone for the student).
-    where: { userId, status: { not: "IN_PROGRESS" }, ...withoutExpiredSurprise() },
+    where: { userId, status: { not: "IN_PROGRESS" } },
     orderBy: { startedAt: "asc" },
     select: {
       id: true,
       mode: true,
       startedAt: true,
       submittedAt: true,
+      status: true,
+      untimedEndedAt: true,
       timeTaken: true,
       paperId: true,
       paper: {
@@ -204,6 +207,7 @@ export async function getStudentAnalytics(userId: string, filter: AnalyticsFilte
       wrong: row.wrong,
       accuracy: pct(row.correct, row.attempted),
       attemptRate: pct(row.attempted, row.total) ?? 0,
+      solutionsGone: surpriseReviewOver(a),
       secondsPerAttempted: secs,
       timeTakenSec: a.timeTaken ?? null,
       durationSec: a.paper.durationSeconds,

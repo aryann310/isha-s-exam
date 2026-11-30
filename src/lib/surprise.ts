@@ -9,8 +9,9 @@ export function isSurprisePaper(paper: { examPattern?: string | null }): boolean
   return (paper.examPattern ?? "").toUpperCase() === SURPRISE_PATTERN;
 }
 
-// Each student may look at their own surprise-test result and solutions for 24 hours after finishing. After that
-// the test disappears for them: no result, no solutions, no advisor, and no retake. (Admins always see it.)
+// Each student may look at the solutions of their surprise test for 24 hours after finishing. After that the
+// solutions (and the advisor, which knows them) are removed for that attempt, for the student and admins alike.
+// The result (score, sections) always stays. A finished surprise test cannot be retaken.
 // The clock starts when the solutions opened (Attempt.untimedEndedAt, set when a surprise test ends).
 export const SURPRISE_REVIEW_HOURS = 24;
 // The rule started on 30 Nov 2026 at 5:30 pm IST: tests finished before then get their 24 hours from that moment.
@@ -37,7 +38,7 @@ export function surpriseReviewOver(a: ReviewAttempt, now = new Date()): boolean 
   return !!end && end.getTime() <= now.getTime();
 }
 
-/** Prisma filter that leaves out surprise attempts whose window has ended (for student-facing lists). */
+/** Prisma filter that leaves out surprise attempts whose solutions are gone. */
 export function withoutExpiredSurprise(now = new Date()) {
   const cutoff = new Date(now.getTime() - SURPRISE_REVIEW_HOURS * 3600_000);
   // Until 24 hours after the rule started, nothing has expired yet.

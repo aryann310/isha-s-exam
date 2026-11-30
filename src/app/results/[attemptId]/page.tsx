@@ -13,7 +13,6 @@ import { isSurprisePaper, surpriseReviewEndsAt, surpriseReviewOver } from "@/lib
 import { MessageCircle } from "lucide-react";
 import { AdvisorInvite } from "@/components/advisor/advisor-invite";
 import { advisorConfigured, chatAllowance } from "@/server/test-advisor";
-import { SurpriseExpired } from "@/components/site/surprise-expired";
 import { Countdown } from "@/components/site/countdown";
 
 export const dynamic = "force-dynamic";
@@ -49,11 +48,9 @@ export default async function ResultPage({
   });
 
   if (!attempt || (attempt.status === "IN_PROGRESS" && !isAdmin)) return notFound();
-  // A surprise test stays open to the student for 24 hours after they finish it.
+  // Solutions (and the advisor) of a surprise test go 24 hours after it ends; the result itself always stays.
   const reviewEndsAt = surpriseReviewEndsAt(attempt);
-  if (!isAdmin && surpriseReviewOver(attempt)) {
-    return <SurpriseExpired name={(session.username as string) || (session.name as string) || "Student"} isAdmin={isAdmin} title={attempt.paper.title} />;
-  }
+  const solutionsGone = surpriseReviewOver(attempt);
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
@@ -119,9 +116,14 @@ export default async function ResultPage({
           </span>
         </div>
         <h1 className="font-heading text-3xl sm:text-4xl font-semibold text-gray-900 -mt-2">{attempt.paper?.title || "Paper"}</h1>
-        {reviewEndsAt && (
+        {reviewEndsAt && !solutionsGone && (
           <p data-exam-theme="surprise" className="text-sm bg-exam-tint border border-exam-line text-gray-900 rounded-xl px-4 py-3">
-            Your result and solutions for this surprise test disappear in <Countdown target={reviewEndsAt.toISOString()} />. After that the test is closed for you.
+            The solutions for this surprise test are removed in <Countdown target={reviewEndsAt.toISOString()} />. Your result stays.
+          </p>
+        )}
+        {solutionsGone && (
+          <p className="text-sm bg-gray-100 border border-gray-200 text-gray-700 rounded-xl px-4 py-3">
+            The solutions for this surprise test were removed 24 hours after it was finished. The result below stays.
           </p>
         )}
 
@@ -275,7 +277,7 @@ export default async function ResultPage({
           </section>
         )}
 
-        {attempt.userId === session.userId && (
+        {attempt.userId === session.userId && !solutionsGone && (
           <AdvisorInvite
             attemptId={attempt.id}
             paperTitle={attempt.paper?.title || "this paper"}
@@ -286,7 +288,7 @@ export default async function ResultPage({
           />
         )}
 
-        {!pending && attempt.userId !== session.userId && isAdmin && (
+        {!pending && !solutionsGone && attempt.userId !== session.userId && isAdmin && (
           <section aria-labelledby="advisor" className="bg-white border-2 border-gray-900 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 id="advisor" className="font-heading text-2xl font-semibold text-gray-900 flex items-center gap-2">
@@ -306,7 +308,7 @@ export default async function ResultPage({
         )}
 
         <div data-exam-theme={theme} className="flex flex-col sm:flex-row gap-3">
-          {(!pending || isAdmin) && (
+          {(!pending || isAdmin) && !solutionsGone && (
             <Link
               href={`/solutions/${attempt.id}`}
               className="inline-flex items-center justify-center bg-exam-primary hover:bg-exam-primary-hover text-white font-semibold px-6 h-11 rounded-lg"

@@ -44,8 +44,8 @@ export default async function AdvisorPage({
   }
   const own = ctx.userId === session.userId;
   if (!own && !isAdmin) return notFound();
-  if (ctx.reviewOver && !isAdmin) {
-    return <SurpriseExpired name={(session.username as string) || (session.name as string) || "Student"} isAdmin={isAdmin} title={ctx.paperTitle} />;
+  if (ctx.reviewOver) {
+    return <SurpriseExpired name={(session.username as string) || (session.name as string) || "Student"} isAdmin={isAdmin} title={ctx.paperTitle} resultHref={`/results/${attemptId}`} />;
   }
 
   const name = (session.username as string) || (session.name as string) || "Student";
