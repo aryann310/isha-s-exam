@@ -7,6 +7,7 @@ import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 import { createAttempt, finalizeAttempt, freshAttemptState, rescorePaper } from "@/server/attempts";
 import { PATTERN_IDS, isAnswerCorrect, parseSectionConfig } from "@/lib/exam-patterns";
+import { parseIstInput } from "@/lib/exam-date";
 import { availableOptionKeys, compactOptions, parseQuestionOptions, questionFingerprint } from "@/lib/parse-markdown-questions";
 import {
   ImportInputError,
@@ -119,6 +120,8 @@ export async function updateExamAction(formData: FormData) {
 
   const description = (formData.get("description") as string)?.trim() || null;
   const isActive = formData.get("isActive") !== null ? formData.get("isActive") === "true" : undefined;
+  // Real exam date (IST); only changed when the form sends the field.
+  const examDate = formData.has("examDate") ? parseIstInput(formData.get("examDate") as string) : undefined;
 
   const existing = await prisma.exam.findFirst({
     where: {
@@ -137,6 +140,7 @@ export async function updateExamAction(formData: FormData) {
       slug,
       description,
       ...(isActive !== undefined ? { isActive } : {}),
+      ...(examDate !== undefined ? { examDate } : {}),
     },
   });
 

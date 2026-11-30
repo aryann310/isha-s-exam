@@ -2,6 +2,7 @@ import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { ExamManager } from "@/components/admin/exam-manager";
+import { toIstInput } from "@/lib/exam-date";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,7 @@ export default async function AdminExamsPage() {
           </div>
         </div>
 
-        <ExamManager initialExams={exams} />
+        <ExamManager initialExams={exams.map((e) => ({ ...e, examDate: toIstInput(e.examDate) || null }))} />
       </div>
     </div>
   );
