@@ -24,7 +24,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const require = createRequire(import.meta.url);
 
 export const SECTIONS = ["Quantitative Aptitude", "Verbal Ability", "Logical Reasoning", "Data Interpretation", "General Awareness"];
-export const STYLES = ["CAT", "CMAT", "SNAP", "NMAT"];
+// CAT is over for these students (30 Nov 2026), so surprise papers no longer use CAT-style questions.
+export const STYLES = ["NMAT", "SNAP", "CMAT"];
 export const DIFFICULTIES = ["Easy", "Medium", "Hard"];
 const QUESTION_COUNT = 30;
 const DURATION_SECONDS = 3600;

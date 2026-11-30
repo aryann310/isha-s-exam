@@ -1,6 +1,6 @@
 ---
 name: surprise-paper
-description: Make a new Surprise Test paper (30 mixed questions, CAT/CMAT/SNAP/NMAT style, all subjects and difficulties, 60 minutes) and push it to the live Surprise Test tab. Use whenever the user asks to make, create, generate or push a surprise test / surprise paper / surprise exam.
+description: Make a new Surprise Test paper (30 mixed questions, NMAT/SNAP/CMAT style, all subjects and difficulties, 60 minutes) and push it to the live Surprise Test tab. Use whenever the user asks to make, create, generate or push a surprise test / surprise paper / surprise exam.
 ---
 
 # Make and push a Surprise Test paper
@@ -37,7 +37,7 @@ Default blueprint; vary it a little each time so it stays a surprise:
 | Data Interpretation | 5 | each question carries its own small table/chart as a Markdown table |
 | General Awareness | 4 | static business/economy/polity facts; current affairs only if verified from 2+ reliable sources |
 
-- `style`: every one of CAT, CMAT, SNAP, NMAT, roughly even (about 7–8 each). Match the style: CAT = longer, multi-step; CMAT = includes GA; SNAP = quick, 4 options; NMAT = quick, may use 5 options (A–E).
+- `style`: NMAT, SNAP and CMAT only — **no CAT** (that exam is over for these students, 30 Nov 2026). The user wants NMAT as the focus: about 16–18 NMAT, 7 SNAP, 5 CMAT. Match the style: NMAT = quick, 5 options (A–E), no GA; SNAP = quick, 4 options; CMAT = includes GA, 4 options. NMAT has no General Awareness section, so GA questions are CMAT/SNAP style.
 - `difficulty`: about 9 Easy, 13 Medium, 8 Hard.
 - Spread answer keys across A–D (E only on NMAT 5-option questions).
 

@@ -88,7 +88,7 @@ export default async function ExamsPage() {
               <span>
                 <span className="block font-semibold text-lg">Surprise Test</span>
                 <span className="block text-sm text-exam-on-dark mt-0.5">
-                  30 mixed questions from CAT, CMAT, SNAP and NMAT · 60 minutes · solutions right after you submit
+                  30 mixed questions in NMAT, SNAP and CMAT style · 60 minutes · solutions right after you submit
                 </span>
                 {nextSurprise?.opensAt && (
                   <span className="block text-sm text-white mt-1.5">
