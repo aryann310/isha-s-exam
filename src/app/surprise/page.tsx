@@ -71,8 +71,8 @@ export default async function SurprisePage() {
           </span>
           <h1 className="font-heading text-3xl sm:text-4xl font-semibold mt-4">Ready for a surprise?</h1>
           <p className="text-exam-on-dark mt-2 max-w-2xl leading-relaxed">
-            Thirty questions you have not seen, mixed from every subject and every difficulty, in the style of CAT, CMAT,
-            SNAP and NMAT. One hour on the clock. Your result and a worked solution for every question appear the moment you submit, and stay open for 24 hours.
+            Thirty questions you have not seen, mixed from every subject and every difficulty, in the style of NMAT, SNAP
+            and CMAT. One hour on the clock. Your result and a worked solution for every question appear the moment you submit, and stay open for 24 hours.
           </p>
           <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
             <li className="flex items-center gap-2"><ListChecks className="w-4 h-4" aria-hidden /> 30 questions</li>

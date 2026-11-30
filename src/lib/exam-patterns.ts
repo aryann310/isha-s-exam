@@ -201,7 +201,7 @@ export const EXAM_PATTERNS: Record<ExamPatternId, ExamPattern> = {
     id: "SURPRISE",
     label: "Surprise Test",
     summary:
-      "30 mixed questions from every subject (Quant, Verbal, Reasoning, DI, General Awareness) in CAT, CMAT, SNAP and NMAT style, all difficulties. One 60-minute timer, move freely. +3 / −1. Result and full solutions as soon as you submit.",
+      "30 mixed questions from every subject (Quant, Verbal, Reasoning, DI, General Awareness) in NMAT, SNAP and CMAT style, all difficulties. One 60-minute timer, move freely. +3 / −1. Result and full solutions as soon as you submit.",
     timing: "overall",
     sectionOrder: "fixed",
     canSubmitSectionEarly: true,
@@ -218,7 +218,7 @@ export const EXAM_PATTERNS: Record<ExamPatternId, ExamPattern> = {
       { name: "General Awareness", aliases: ["general awareness", "awareness", "gk"], minutes: 0 },
     ],
     instructions: [
-      "This surprise test has 30 questions mixed from every subject and every difficulty, written in the style of CAT, CMAT, SNAP and NMAT.",
+      "This surprise test has 30 questions mixed from every subject and every difficulty, written in the style of NMAT, SNAP and CMAT.",
       "There is one timer of 60 minutes for the whole test and no time limit per section. Use the section tabs at the top to move between sections at any time.",
       "Each correct answer earns 3 marks. Each wrong answer loses 1 mark. Unanswered questions score 0.",
       "Calculators are not allowed; use rough paper.",
