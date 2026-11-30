@@ -46,11 +46,11 @@ export default async function SurprisePage() {
       },
     },
   });
-  // Each student's surprise test is open to them for 24 hours after they finish it; then it leaves their list.
-  const reviewEnd = (a: (typeof listed)[number]["attempts"][number]) => surpriseReviewEndsAt({ ...a, paper: { examPattern: SURPRISE_PATTERN } });
-  const papers = isAdmin
-    ? listed
-    : listed.filter((p) => !p.attempts.some((a) => a.status !== "IN_PROGRESS" && surpriseReviewOver({ ...a, paper: { examPattern: SURPRISE_PATTERN } })));
+  // A finished surprise test's solutions are removed 24 hours after it ends; the result stays.
+  type Att = (typeof listed)[number]["attempts"][number];
+  const reviewEnd = (a: Att) => surpriseReviewEndsAt({ ...a, paper: { examPattern: SURPRISE_PATTERN } });
+  const solutionsGone = (a: Att) => surpriseReviewOver({ ...a, paper: { examPattern: SURPRISE_PATTERN } });
+  const papers = listed;
   const maxMarks = (p: { totalQuestions: number }) => p.totalQuestions * pattern.marks.correct;
   // "New" goes on the newest paper that can still be taken.
   const newestId = papers.find((p) => p.isActive && !isPaperClosed(p))?.id;
@@ -146,11 +146,12 @@ export default async function SurprisePage() {
                         </span>
                       </p>
                     )}
-                    {finished && reviewEnd(finished) && (
+                    {finished && reviewEnd(finished) && !solutionsGone(finished) && (
                       <p className="text-sm text-exam-primary font-medium mt-1">
-                        Your result and solutions disappear in <Countdown target={reviewEnd(finished)!.toISOString()} />
+                        Solutions are removed in <Countdown target={reviewEnd(finished)!.toISOString()} />
                       </p>
                     )}
+                    {finished && solutionsGone(finished) && <p className="text-sm text-gray-600 mt-1">Solutions were removed 24 hours after you finished.</p>}
                     {closed && (
                       <p className="text-sm text-gray-600 mt-1">
                         This test can no longer be taken; anyone can read its solutions.
@@ -178,9 +179,11 @@ export default async function SurprisePage() {
                         <Link href={`/results/${finished.id}`} className={secondary}>
                           Result
                         </Link>
-                        <Link href={`/solutions/${finished.id}`} className={primary}>
-                          Solutions
-                        </Link>
+                        {!solutionsGone(finished) && (
+                          <Link href={`/solutions/${finished.id}`} className={primary}>
+                            Solutions
+                          </Link>
+                        )}
                       </>
                     ) : notYet ? (
                       <span

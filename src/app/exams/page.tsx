@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/site/site-header";
 import { ExamBadge } from "@/components/site/exam-badge";
 import { themeForExam, themeForPaper } from "@/lib/exam-theme";
-import { SURPRISE_EXAM_SLUG, withoutExpiredSurprise } from "@/lib/surprise";
+import { SURPRISE_EXAM_SLUG, surpriseReviewOver } from "@/lib/surprise";
 import { Sparkles } from "lucide-react";
 import { isPaperUpcoming, notExpired, purgeExpiredPapers } from "@/server/paper-expiry";
 import { Countdown } from "@/components/site/countdown";
@@ -32,8 +32,7 @@ export default async function ExamsPage() {
       orderBy: { name: "asc" },
     }),
     prisma.attempt.findMany({
-      // A finished surprise test leaves the list 24 hours after the student took it.
-      where: { userId: session.userId as string, ...(isAdmin ? {} : withoutExpiredSurprise()) },
+      where: { userId: session.userId as string },
       orderBy: { startedAt: "desc" },
       take: 6,
       include: {
@@ -188,12 +187,14 @@ export default async function ExamsPage() {
                             >
                               Result
                             </Link>
-                            <Link
+                            {!surpriseReviewOver(att) && (
+                              <Link
                               href={`/solutions/${att.id}`}
                               className="text-sm font-semibold bg-gray-900 hover:bg-gray-800 text-white px-3.5 h-9 inline-flex items-center rounded-lg"
                             >
                               Solutions
                             </Link>
+                            )}
                           </div>
                         </>
                       ) : (

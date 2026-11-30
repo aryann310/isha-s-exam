@@ -116,7 +116,8 @@ const bucketJson = (b: Bucket) => ({
 
 /** Recent wrong answers (newest tests first, easy ones first) with the solution, for concrete advice. */
 async function recentMistakes(a: StudentAnalytics, limit = 12) {
-  const recent = [...a.tests].reverse().slice(0, 3);
+  // Surprise tests whose solutions were removed give no solutions to the advisor.
+  const recent = [...a.tests].reverse().filter((t) => !t.solutionsGone).slice(0, 3);
   if (!recent.length) return [];
   const answers = await prisma.attemptAnswer.findMany({
     where: { attemptId: { in: recent.map((t) => t.attemptId) }, selectedAnswer: { not: null } },

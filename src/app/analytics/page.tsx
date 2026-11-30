@@ -73,7 +73,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     }),
   ]);
   const openForAdvisor = new Set(unlocked.filter((x) => !untimedPending(x)).map((x) => x.id));
-  const testAdvisors = [...unfiltered.tests].reverse().filter((t) => openForAdvisor.has(t.attemptId)).slice(0, 8);
+  const testAdvisors = [...unfiltered.tests].reverse().filter((t) => openForAdvisor.has(t.attemptId) && !t.solutionsGone).slice(0, 8);
   const firstName = ((session.name as string) || (session.username as string) || "").split(" ")[0] || "there";
   const lastGeneral = generalMessages[generalMessages.length - 1];
   const who = student ? student.name || student.username || "Student" : null;

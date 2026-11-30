@@ -62,7 +62,7 @@ export interface TestContext {
   examName: string;
   /** False while the untimed phase is open: solutions (and so the advisor) are not available yet. */
   unlocked: boolean;
-  /** A surprise test whose 24-hour window for the student has ended: the advisor is closed too. */
+  /** A surprise test whose solutions were removed (24 hours after it ended): the advisor is closed too. */
   reviewOver: boolean;
   hasActivity: boolean;
   record: string;

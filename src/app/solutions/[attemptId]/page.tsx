@@ -47,10 +47,10 @@ export default async function SolutionsPage({
   });
 
   if (!attempt || (attempt.status === "IN_PROGRESS" && !isAdmin)) return notFound();
-  // A surprise test stays open to the student for 24 hours after they finish it.
+  // A surprise test's solutions are removed 24 hours after it ends, for the student and admins alike.
   const reviewEndsAt = surpriseReviewEndsAt(attempt);
-  if (!isAdmin && surpriseReviewOver(attempt)) {
-    return <SurpriseExpired name={(session.username as string) || (session.name as string) || "Student"} isAdmin={isAdmin} title={attempt.paper.title} />;
+  if (surpriseReviewOver(attempt)) {
+    return <SurpriseExpired name={(session.username as string) || (session.name as string) || "Student"} isAdmin={isAdmin} title={attempt.paper.title} resultHref={`/results/${attempt.id}`} />;
   }
   // Solutions stay closed while the untimed phase for the unanswered questions is still open.
   if (untimedPending(attempt) && !isAdmin) redirect(`/results/${attempt.id}`);
