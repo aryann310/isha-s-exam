@@ -7,6 +7,7 @@ import { ReviewPanel } from "@/components/advisor/review-panel";
 import { AdvisorChat } from "@/components/advisor/advisor-chat";
 import { loadAttemptContext } from "@/server/attempts";
 import { advisorConfigured, chatAllowance, getStoredReview, loadTestContext } from "@/server/test-advisor";
+import { SurpriseExpired } from "@/components/site/surprise-expired";
 
 export const dynamic = "force-dynamic";
 // The review can take up to a minute to write.
@@ -43,6 +44,9 @@ export default async function AdvisorPage({
   }
   const own = ctx.userId === session.userId;
   if (!own && !isAdmin) return notFound();
+  if (ctx.reviewOver && !isAdmin) {
+    return <SurpriseExpired name={(session.username as string) || (session.name as string) || "Student"} isAdmin={isAdmin} title={ctx.paperTitle} />;
+  }
 
   const name = (session.username as string) || (session.name as string) || "Student";
   const firstName = ((session.name as string) || (session.username as string) || "").split(" ")[0] || "there";

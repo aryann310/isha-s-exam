@@ -10,6 +10,7 @@ import { isSurprisePaper } from "@/lib/surprise";
 import { untimedPending } from "@/server/untimed";
 import { analyseActivity, parseActivity, type QuestionFacts } from "@/server/behaviour";
 import { advisorKeyConfigured, anthropicClient } from "@/lib/anthropic";
+import { surpriseReviewOver } from "@/lib/surprise";
 
 export const ADVISOR_MODEL = "claude-haiku-5-5";
 
@@ -61,6 +62,8 @@ export interface TestContext {
   examName: string;
   /** False while the untimed phase is open: solutions (and so the advisor) are not available yet. */
   unlocked: boolean;
+  /** A surprise test whose 24-hour window for the student has ended: the advisor is closed too. */
+  reviewOver: boolean;
   hasActivity: boolean;
   record: string;
   questionNumbers: number[];
@@ -285,6 +288,7 @@ export async function loadTestContext(attemptId: string, opts: { statsOnly?: boo
     paperTitle: p.title,
     examName: p.exam.name,
     unlocked: !untimedPending(attempt),
+    reviewOver: surpriseReviewOver(attempt),
     hasActivity: facts.hasActivity,
     record: `${head.join("\n")}\n\n## QUESTIONS (in the order the student met them)\n\n${lines.join("\n\n")}`,
     questionNumbers: questions.map((q) => q.questionNumber),

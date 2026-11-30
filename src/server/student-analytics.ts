@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { isAnswerCorrect, isAnswered, marksFor, sectionKey } from "@/lib/exam-patterns";
 import { isSurprisePaper } from "@/lib/surprise";
+import { withoutExpiredSurprise } from "@/lib/surprise";
 
 export type TestKind = "mock" | "practice" | "surprise";
 export const TEST_KINDS: TestKind[] = ["mock", "practice", "surprise"];
@@ -79,7 +80,8 @@ function normDifficulty(d: string | null): string | null {
 
 export async function getStudentAnalytics(userId: string, filter: AnalyticsFilter): Promise<StudentAnalytics> {
   const all = await prisma.attempt.findMany({
-    where: { userId, status: { not: "IN_PROGRESS" } },
+    // Surprise tests drop out 24 hours after the student finished them (their solutions are gone for the student).
+    where: { userId, status: { not: "IN_PROGRESS" }, ...withoutExpiredSurprise() },
     orderBy: { startedAt: "asc" },
     select: {
       id: true,

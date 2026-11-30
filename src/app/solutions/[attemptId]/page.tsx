@@ -7,6 +7,9 @@ import { untimedPending } from "@/server/untimed";
 import { themeForPaper } from "@/lib/exam-theme";
 import { SiteHeader } from "@/components/site/site-header";
 import { ExamBadge } from "@/components/site/exam-badge";
+import { surpriseReviewEndsAt, surpriseReviewOver } from "@/lib/surprise";
+import { SurpriseExpired } from "@/components/site/surprise-expired";
+import { Countdown } from "@/components/site/countdown";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +47,11 @@ export default async function SolutionsPage({
   });
 
   if (!attempt || (attempt.status === "IN_PROGRESS" && !isAdmin)) return notFound();
+  // A surprise test stays open to the student for 24 hours after they finish it.
+  const reviewEndsAt = surpriseReviewEndsAt(attempt);
+  if (!isAdmin && surpriseReviewOver(attempt)) {
+    return <SurpriseExpired name={(session.username as string) || (session.name as string) || "Student"} isAdmin={isAdmin} title={attempt.paper.title} />;
+  }
   // Solutions stay closed while the untimed phase for the unanswered questions is still open.
   if (untimedPending(attempt) && !isAdmin) redirect(`/results/${attempt.id}`);
 
@@ -63,6 +71,11 @@ export default async function SolutionsPage({
           <span className="text-sm text-gray-600">Solutions</span>
         </div>
         <h1 className="font-heading text-3xl font-semibold text-gray-900 mb-6">{attempt.paper?.title || "Exam"}</h1>
+        {reviewEndsAt && (
+          <p className="text-sm bg-exam-tint border border-exam-line text-gray-900 rounded-xl px-4 py-3 -mt-2 mb-6">
+            These solutions disappear in <Countdown target={reviewEndsAt.toISOString()} />.
+          </p>
+        )}
         <SolutionClient questions={attempt.paper.questions} answers={attempt.answers} untimedAnswers={attempt.untimedAnswers} />
       </main>
     </div>

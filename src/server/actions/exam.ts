@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createAttempt } from "@/server/attempts";
 import { getPattern } from "@/lib/exam-patterns";
 import { isPaperClosed, isPaperUpcoming } from "@/server/paper-expiry";
+import { isSurprisePaper } from "@/lib/surprise";
 
 export async function startExamAction(formData: FormData) {
   const session = await getSession();
@@ -29,6 +30,11 @@ export async function startExamAction(formData: FormData) {
   // A scheduled paper cannot be started before it opens (admins may preview it).
   if (!isAdmin && isPaperUpcoming(paper)) {
     redirect(paper.examPattern === "SURPRISE" ? "/surprise" : "/exams");
+  }
+  // A surprise test is taken once: after finishing, the student only sees the result (for 24 hours).
+  if (!isAdmin && isSurprisePaper(paper)) {
+    const done = await prisma.attempt.count({ where: { userId: session.userId as string, paperId: paper.id, status: { not: "IN_PROGRESS" } } });
+    if (done > 0) redirect("/surprise");
   }
   // Some papers (Surprise Test, CAT RC sets) are only taken as a timed mock.
   if (mode === "PRACTICE" && getPattern(paper.examPattern).mockOnly) {

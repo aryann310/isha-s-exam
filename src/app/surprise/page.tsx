@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { Check, Clock, ListChecks, Sparkles } from "lucide-react";
 import { SiteHeader } from "@/components/site/site-header";
 import { getPattern } from "@/lib/exam-patterns";
-import { SURPRISE_EXAM_SLUG, SURPRISE_PATTERN } from "@/lib/surprise";
+import { SURPRISE_EXAM_SLUG, SURPRISE_PATTERN, surpriseReviewEndsAt, surpriseReviewOver } from "@/lib/surprise";
 import { formatOpening, isPaperClosed, isPaperUpcoming, notExpired, purgeExpiredPapers } from "@/server/paper-expiry";
 import { Countdown } from "@/components/site/countdown";
 
@@ -21,7 +21,7 @@ export default async function SurprisePage() {
   const pattern = getPattern(SURPRISE_PATTERN);
   await purgeExpiredPapers();
 
-  const papers = await prisma.paper.findMany({
+  const listed = await prisma.paper.findMany({
     where: {
       exam: { slug: SURPRISE_EXAM_SLUG, ...(isAdmin ? {} : { isActive: true }) },
       ...(isAdmin ? {} : { isActive: true }),
@@ -42,10 +42,15 @@ export default async function SurprisePage() {
       attempts: {
         where: { userId },
         orderBy: { startedAt: "desc" },
-        select: { id: true, status: true, score: true, correct: true, incorrect: true, startedAt: true },
+        select: { id: true, status: true, score: true, correct: true, incorrect: true, startedAt: true, submittedAt: true, untimedEndedAt: true },
       },
     },
   });
+  // Each student's surprise test is open to them for 24 hours after they finish it; then it leaves their list.
+  const reviewEnd = (a: (typeof listed)[number]["attempts"][number]) => surpriseReviewEndsAt({ ...a, paper: { examPattern: SURPRISE_PATTERN } });
+  const papers = isAdmin
+    ? listed
+    : listed.filter((p) => !p.attempts.some((a) => a.status !== "IN_PROGRESS" && surpriseReviewOver({ ...a, paper: { examPattern: SURPRISE_PATTERN } })));
   const maxMarks = (p: { totalQuestions: number }) => p.totalQuestions * pattern.marks.correct;
   // "New" goes on the newest paper that can still be taken.
   const newestId = papers.find((p) => p.isActive && !isPaperClosed(p))?.id;
@@ -139,6 +144,11 @@ export default async function SurprisePage() {
                         <span className="text-gray-600">
                           {" "}· {finished.correct ?? 0} right, {finished.incorrect ?? 0} wrong
                         </span>
+                      </p>
+                    )}
+                    {finished && reviewEnd(finished) && (
+                      <p className="text-sm text-exam-primary font-medium mt-1">
+                        Your result and solutions disappear in <Countdown target={reviewEnd(finished)!.toISOString()} />
                       </p>
                     )}
                     {closed && (

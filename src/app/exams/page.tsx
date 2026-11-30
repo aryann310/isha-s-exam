@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/site/site-header";
 import { ExamBadge } from "@/components/site/exam-badge";
 import { themeForExam, themeForPaper } from "@/lib/exam-theme";
-import { SURPRISE_EXAM_SLUG } from "@/lib/surprise";
+import { SURPRISE_EXAM_SLUG, withoutExpiredSurprise } from "@/lib/surprise";
 import { Sparkles } from "lucide-react";
 import { isPaperUpcoming, notExpired, purgeExpiredPapers } from "@/server/paper-expiry";
 import { Countdown } from "@/components/site/countdown";
@@ -32,7 +32,8 @@ export default async function ExamsPage() {
       orderBy: { name: "asc" },
     }),
     prisma.attempt.findMany({
-      where: { userId: session.userId as string },
+      // A finished surprise test leaves the list 24 hours after the student took it.
+      where: { userId: session.userId as string, ...(isAdmin ? {} : withoutExpiredSurprise()) },
       orderBy: { startedAt: "desc" },
       take: 6,
       include: {

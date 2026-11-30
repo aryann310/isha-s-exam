@@ -9,10 +9,12 @@ import { skipUntimedFormAction } from "@/server/actions/untimed";
 import { themeForPaper } from "@/lib/exam-theme";
 import { SiteHeader } from "@/components/site/site-header";
 import { ExamBadge } from "@/components/site/exam-badge";
-import { isSurprisePaper } from "@/lib/surprise";
+import { isSurprisePaper, surpriseReviewEndsAt, surpriseReviewOver } from "@/lib/surprise";
 import { MessageCircle } from "lucide-react";
 import { AdvisorInvite } from "@/components/advisor/advisor-invite";
 import { advisorConfigured, chatAllowance } from "@/server/test-advisor";
+import { SurpriseExpired } from "@/components/site/surprise-expired";
+import { Countdown } from "@/components/site/countdown";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +49,11 @@ export default async function ResultPage({
   });
 
   if (!attempt || (attempt.status === "IN_PROGRESS" && !isAdmin)) return notFound();
+  // A surprise test stays open to the student for 24 hours after they finish it.
+  const reviewEndsAt = surpriseReviewEndsAt(attempt);
+  if (!isAdmin && surpriseReviewOver(attempt)) {
+    return <SurpriseExpired name={(session.username as string) || (session.name as string) || "Student"} isAdmin={isAdmin} title={attempt.paper.title} />;
+  }
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
@@ -112,6 +119,11 @@ export default async function ResultPage({
           </span>
         </div>
         <h1 className="font-heading text-3xl sm:text-4xl font-semibold text-gray-900 -mt-2">{attempt.paper?.title || "Paper"}</h1>
+        {reviewEndsAt && (
+          <p data-exam-theme="surprise" className="text-sm bg-exam-tint border border-exam-line text-gray-900 rounded-xl px-4 py-3">
+            Your result and solutions for this surprise test disappear in <Countdown target={reviewEndsAt.toISOString()} />. After that the test is closed for you.
+          </p>
+        )}
 
         {/* Score */}
         <section aria-label="Score" className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8">
