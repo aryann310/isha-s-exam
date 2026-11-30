@@ -63,6 +63,11 @@ export default async function PaperInfoPage({
   if (!isAdmin && isPaperClosed(paper)) redirect(`/papers/${paper.id}/solutions`);
   // Not open yet: the Surprise Test tab shows the countdown.
   if (!isAdmin && isPaperUpcoming(paper)) redirect(paper.examPattern === "SURPRISE" ? "/surprise" : "/exams");
+  // A surprise test is taken once; afterwards the Surprise tab shows the result (for 24 hours).
+  if (!isAdmin && paper.examPattern === "SURPRISE") {
+    const done = await prisma.attempt.count({ where: { userId: session.userId as string, paperId: paper.id, status: { not: "IN_PROGRESS" } } });
+    if (done > 0) redirect("/surprise");
+  }
 
   const pattern = getPattern(paper.examPattern);
   const sections = resolvePaperSections(paper, paper.questions);

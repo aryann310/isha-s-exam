@@ -12,6 +12,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ att
 
   const ctx = await loadTestContext(attemptId);
   if (!ctx || ctx.userId !== req.userId) return chatError(404, "Test not found.");
+  if (ctx.reviewOver) return chatError(410, "This surprise test is closed: its 24 hours are up.");
   if (!ctx.unlocked) return chatError(409, "Finish or skip the untimed phase first; the advisor opens with the solutions.");
 
   return runAdvisorChat({

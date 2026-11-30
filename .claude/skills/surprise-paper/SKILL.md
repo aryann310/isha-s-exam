@@ -7,7 +7,12 @@ description: Make a new Surprise Test paper (30 mixed questions, CAT/CMAT/SNAP/N
 
 The Surprise Test tab (`/surprise`) lists papers from the exam with slug `surprise`, pattern `SURPRISE`
 (`src/lib/exam-patterns.ts`): 30 MCQs, one 60-minute timer, free movement, +3 / −1, result and full solutions as
-soon as the test ends (no untimed phase). A paper is a JSON file loaded by `scripts/surprise/push-paper.mjs`.
+soon as the test ends (no untimed phase).
+
+**Per-student 24-hour window** (`src/lib/surprise.ts`): each student can open their own result, solutions and
+advisor for 24 hours after finishing (countdown shown); then the test disappears for them (expired notice, gone
+from the tab, recent tests and analytics) and can't be retaken. Admins always see everything. The attempt rows are
+kept in the database for admin results. A paper is a JSON file loaded by `scripts/surprise/push-paper.mjs`.
 
 **The repo is public.** Paper files hold the answer key: keep them in `X:/ISHU BABY/EXAM-SYSTEM/.surprise-papers/`
 (git-excluded), never in a commit, PR or artifact.
