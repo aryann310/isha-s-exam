@@ -30,6 +30,7 @@ model User {
   // Notifications: everything sent before this moment counts as read (set when the student opens the bell).
   notificationsSeenAt     DateTime?
   notificationTargets     NotificationRecipient[]
+  pushSubscriptions       PushSubscription[]
 }
 
 model Exam {
@@ -251,5 +252,22 @@ model NotificationRecipient {
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([notificationId, userId])
+  @@index([userId])
+}
+
+/// A device (browser or installed app) that turned on alerts: notifications are pushed to it even when the site
+/// is closed. One row per push endpoint; signing in as someone else on the device moves the row to them.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  lastPushAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }

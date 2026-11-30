@@ -1,0 +1,19 @@
+# Every 5 minutes, ask the live site to do its scheduled work: announce papers that just went live or reached
+# their opening time (bell + device alerts) and delete papers past their delete time. Without this, that only
+# happens when someone has the site open. GitHub may start scheduled runs a few minutes late.
+name: Scheduled sweep
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run the sweep on the live site
+        run: curl --fail --silent --show-error --max-time 90 --retry 2 --retry-delay 10 https://isha-s-exam.vercel.app/api/cron/sweep
