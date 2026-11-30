@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { BODY_MAX, TITLE_MAX, announceNewPapers, cleanLink } from "@/server/notifications";
+import { pushNotification, pushTestToUser } from "@/server/push";
 
-type Result = { ok: true; sentTo?: number } | { ok: false; error: string };
+type Result = { ok: true; sentTo?: number; devices?: number; delivered?: number } | { ok: false; error: string };
 
 async function requireAdmin() {
   const session = await getSession();
@@ -50,7 +51,7 @@ export async function sendNotificationAction(input: {
     if (userIds.length === 0) return { ok: false, error: "None of the chosen students can sign in any more." };
   }
 
-  await prisma.notification.create({
+  const created = await prisma.notification.create({
     data: {
       kind: "CUSTOM",
       title,
@@ -62,8 +63,9 @@ export async function sendNotificationAction(input: {
     },
   });
   const sentTo = audience === "ALL" ? await prisma.user.count({ where: { role: "STUDENT", isActive: true } }) : userIds.length;
+  const push = await pushNotification(created.id);
   refresh();
-  return { ok: true, sentTo };
+  return { ok: true, sentTo, ...push };
 }
 
 /** Take a notification back: it disappears from every student's bell. A paper stays announced (no resend). */
@@ -80,4 +82,12 @@ export async function announcePaperNowAction(paperId: string): Promise<Result> {
   const made = await announceNewPapers({ paperId });
   refresh();
   return made ? { ok: true } : { ok: false, error: "This paper is already announced, or students can't see it yet." };
+}
+
+/** Send a test alert to the admin's own devices, to check device alerts end to end. */
+export async function sendTestPushAction(): Promise<Result> {
+  const session = await requireAdmin();
+  const res = await pushTestToUser(session.userId);
+  if (res.devices === 0) return { ok: false, error: "Alerts aren't turned on for any of your devices yet. Turn them on from the bell first." };
+  return { ok: true, ...res };
 }

@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { Bell, Search, Send } from "lucide-react";
-import { announcePaperNowAction, deleteNotificationAction, sendNotificationAction } from "@/server/actions/notifications";
+import { announcePaperNowAction, deleteNotificationAction, sendNotificationAction, sendTestPushAction } from "@/server/actions/notifications";
 import { btnCls } from "@/components/admin/ui";
 
 const TITLE_MAX = 90;
@@ -57,7 +57,8 @@ export function NotificationComposer({
     start(async () => {
       const res = await sendNotificationAction({ title, body, link, audience, userIds: [...chosen] });
       if (res.ok) {
-        setMsg({ ok: true, text: `Sent to ${res.sentTo ?? 0} student${res.sentTo === 1 ? "" : "s"}. They'll see it within a minute.` });
+        const pushed = res.delivered ? ` Popped up on ${res.delivered} device${res.delivered === 1 ? "" : "s"} with alerts on.` : "";
+        setMsg({ ok: true, text: `Sent to ${res.sentTo ?? 0} student${res.sentTo === 1 ? "" : "s"}. They'll see it in the bell within a minute.${pushed}` });
         setTitle("");
         setBody("");
         setLinkChoice("none");
@@ -250,6 +251,34 @@ export function AnnounceNowButton({ paperId }: { paperId: string }) {
       >
         {busy ? "Announcing…" : "Announce now"}
       </button>
+    </span>
+  );
+}
+
+export function TestPushButton() {
+  const [busy, start] = useTransition();
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        disabled={busy}
+        className={btnCls.secondary}
+        onClick={() =>
+          start(async () => {
+            const res = await sendTestPushAction();
+            setMsg(
+              res.ok
+                ? { ok: true, text: `Sent to ${res.delivered} of your ${res.devices} device${res.devices === 1 ? "" : "s"}.` }
+                : { ok: false, text: res.error }
+            );
+          })
+        }
+      >
+        <Bell className="size-4" aria-hidden />
+        {busy ? "Sending…" : "Send a test alert to my devices"}
+      </button>
+      {msg && <span className={`text-xs ${msg.ok ? "text-emerald-700" : "text-rose-700"}`}>{msg.text}</span>}
     </span>
   );
 }

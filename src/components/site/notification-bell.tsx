@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, FileText, Megaphone, X } from "lucide-react";
+import { DeviceAlertsPrompt, DeviceAlertsRow, useDeviceAlerts } from "@/components/site/device-alerts";
 
 interface Item {
   id: string;
@@ -68,6 +69,7 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [toast, setToast] = useState<Item | null>(null);
+  const alerts = useDeviceAlerts();
   // On phones the panel is fixed to the screen, just under the bell (the header may wrap onto two rows).
   const [phoneTop, setPhoneTop] = useState<number | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
@@ -172,6 +174,7 @@ export function NotificationBell() {
               <X className="w-4 h-4" aria-hidden />
             </button>
           </div>
+          <DeviceAlertsRow alerts={alerts} />
           {items.length === 0 ? (
             <p className="px-4 py-10 text-center text-sm text-gray-600">
               {loaded ? "No notifications yet. You'll hear here when a new paper is released." : "Loading…"}
@@ -234,6 +237,7 @@ export function NotificationBell() {
           </button>
         </div>
       )}
+      <DeviceAlertsPrompt alerts={alerts} hidden={open || !!toast} />
     </div>
   );
 }

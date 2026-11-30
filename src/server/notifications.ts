@@ -9,6 +9,7 @@
 // Read state is one timestamp per student (User.notificationsSeenAt): opening the bell marks everything read.
 import { prisma } from "@/lib/prisma";
 import { isSurprisePaper } from "@/lib/surprise";
+import { pushNotification } from "@/server/push";
 
 export const QUIET_MS = 2 * 60 * 1000;
 const FEED_DAYS = 60;
@@ -70,7 +71,7 @@ export async function announceNewPapers({ force = false, paperId }: { force?: bo
     take: 20,
   });
 
-  let made = 0;
+  const made: string[] = [];
   for (const p of ready) {
     const surprise = isSurprisePaper(p);
     const name = surprise || p.title.toLowerCase().includes(p.exam.name.toLowerCase()) ? p.title : `${p.exam.name} ${p.title}`;
@@ -80,15 +81,17 @@ export async function announceNewPapers({ force = false, paperId }: { force?: bo
       await prisma.$transaction(async (tx) => {
         const claimed = await tx.paper.updateMany({ where: { id: p.id, announcedAt: null }, data: { announcedAt: new Date() } });
         if (claimed.count !== 1) return;
-        await tx.notification.create({ data: { kind: "PAPER", title, body, link: `/papers/${p.id}`, paperId: p.id } });
-        made++;
+        const n = await tx.notification.create({ data: { kind: "PAPER", title, body, link: `/papers/${p.id}`, paperId: p.id } });
+        made.push(n.id);
       });
     } catch (err) {
       // A unique-paperId clash means another instance announced it first.
       console.warn(`announceNewPapers: ${p.id} skipped:`, err instanceof Error ? err.message : err);
     }
   }
-  return made;
+  // Device alerts go out once the notice is saved (in the bell), so a failed push never loses the notice.
+  for (const id of made) await pushNotification(id);
+  return made.length;
 }
 
 export interface FeedItem {

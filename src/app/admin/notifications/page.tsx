@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
-import { Bell, FileText, Megaphone, Users } from "lucide-react";
+import { Bell, BellRing, FileText, Megaphone, Users } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { formatDateTime } from "@/lib/admin-format";
 import { Badge, Card, EmptyState, PageHeader, StatCard } from "@/components/admin/ui";
-import { AnnounceNowButton, NotificationComposer, RemoveNotificationButton } from "@/components/admin/notification-composer";
+import { AnnounceNowButton, NotificationComposer, RemoveNotificationButton, TestPushButton } from "@/components/admin/notification-composer";
 import { QUIET_MS, announceNewPapers } from "@/server/notifications";
 import { daysAgo } from "@/server/test-advisor";
+import { formatOpening, isPaperUpcoming } from "@/server/paper-expiry";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export default async function AdminNotificationsPage() {
   // Papers that went live since anyone last looked get their announcement before the list is read.
   await announceNewPapers({ force: true }).catch((err) => console.error("announceNewPapers failed:", err));
 
-  const [students, papers, history, pending] = await Promise.all([
+  const [students, papers, history, pending, devices] = await Promise.all([
     prisma.user.findMany({
       where: { role: "STUDENT", isActive: true },
       orderBy: { name: "asc" },
@@ -47,9 +48,23 @@ export default async function AdminNotificationsPage() {
     prisma.paper.findMany({
       where: { announcedAt: null, isActive: true, exam: { isActive: true }, totalQuestions: { gt: 0 } },
       orderBy: { updatedAt: "desc" },
-      select: { id: true, title: true, updatedAt: true, exam: { select: { name: true } } },
+      select: { id: true, title: true, updatedAt: true, opensAt: true, exam: { select: { name: true } } },
+    }),
+    prisma.pushSubscription.findMany({
+      where: { user: { isActive: true } },
+      select: { userId: true, userAgent: true, lastPushAt: true, user: { select: { name: true, role: true } } },
     }),
   ]);
+
+  // Who gets alerts on their phone or computer (one student may have several devices).
+  const deviceOwners = new Map<string, { name: string; role: string; count: number }>();
+  for (const d of devices) {
+    const o = deviceOwners.get(d.userId) ?? { name: d.user.name, role: d.user.role, count: 0 };
+    o.count++;
+    deviceOwners.set(d.userId, o);
+  }
+  const studentsWithAlerts = [...deviceOwners.values()].filter((o) => o.role === "STUDENT");
+  const myDevices = deviceOwners.get(session.userId)?.count ?? 0;
 
   const nameOf = new Map(students.map((s) => [s.id, s.name]));
   const seenAt = new Map(students.map((s) => [s.id, s.notificationsSeenAt?.getTime() ?? 0]));
@@ -72,13 +87,20 @@ export default async function AdminNotificationsPage() {
         description="Students see these in the bell at the top of every page, with a pop-up for anything new. New papers are announced automatically."
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Students who get them" value={students.length} icon={Users} accent="blue" />
+        <StatCard
+          label="Students with device alerts on"
+          value={studentsWithAlerts.length}
+          hint="They get a pop-up on their phone or computer"
+          icon={BellRing}
+          accent="crimson"
+        />
         <StatCard label="Sent in the last 7 days" value={sentThisWeek} icon={Bell} accent="green" />
         <StatCard
           label="Papers waiting to be announced"
           value={pending.length}
-          hint={pending.length ? `Sent ${quietMin} min after the last change` : "All live papers are announced"}
+          hint={pending.length ? "Scheduled papers are announced when they open" : "All live papers are announced"}
           icon={FileText}
           accent="saffron"
         />
@@ -94,6 +116,23 @@ export default async function AdminNotificationsPage() {
 
         <div className="space-y-6">
           <Card
+            title="Device alerts"
+            description="Students who turn on alerts (from the bell, or the pop-up asking them) get every notification on their phone or computer, even when the site is closed. On iPhone they first add the site to the Home Screen; the bell shows them how."
+          >
+            <p className="text-sm text-slate-700">
+              {studentsWithAlerts.length === 0
+                ? "No student has turned alerts on yet."
+                : `On for: ${studentsWithAlerts.map((o) => (o.count > 1 ? `${o.name} (${o.count} devices)` : o.name)).join(", ")}.`}
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <TestPushButton />
+              <span className="text-xs text-slate-500">
+                {myDevices === 0 ? "Turn alerts on for your own device from the bell (Student view) to test." : `Your devices with alerts on: ${myDevices}.`}
+              </span>
+            </div>
+          </Card>
+
+          <Card
             title="Automatic paper announcements"
             description={`When a paper is published (its exam is published and it has questions), students get "New paper released" about ${quietMin} minutes after the last change to it, so a paper still being filled isn't announced early.`}
             bodyClassName="p-0"
@@ -108,9 +147,11 @@ export default async function AdminNotificationsPage() {
                       <p className="text-sm font-medium text-slate-900">
                         {p.exam.name} · {p.title}
                       </p>
-                      <p className="text-xs text-slate-500">Last changed {formatDateTime(p.updatedAt)}</p>
+                      <p className="text-xs text-slate-500">
+                        {isPaperUpcoming(p) ? `Opens ${formatOpening(p.opensAt!)} IST — announced then, with device alerts` : `Last changed ${formatDateTime(p.updatedAt)}`}
+                      </p>
                     </div>
-                    <AnnounceNowButton paperId={p.id} />
+                    {!isPaperUpcoming(p) && <AnnounceNowButton paperId={p.id} />}
                   </li>
                 ))}
               </ul>
