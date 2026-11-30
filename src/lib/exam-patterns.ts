@@ -222,7 +222,7 @@ export const EXAM_PATTERNS: Record<ExamPatternId, ExamPattern> = {
       "There is one timer of 60 minutes for the whole test and no time limit per section. Use the section tabs at the top to move between sections at any time.",
       "Each correct answer earns 3 marks. Each wrong answer loses 1 mark. Unanswered questions score 0.",
       "Calculators are not allowed; use rough paper.",
-      "When you submit (or the time runs out) you see your result straight away, with the answer and a worked solution for every question.",
+      "When you submit (or the time runs out) you see your result straight away, with the answer and a worked solution for every question. They stay open for 24 hours; after that the test is closed for you and cannot be taken again.",
     ],
     mockOnly: true,
   },
