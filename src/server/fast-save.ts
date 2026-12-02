@@ -18,7 +18,13 @@ import { computeTiming, SAVE_GRACE_SECONDS } from "@/lib/attempt-timing";
 import { getPattern, isAnswerCorrect, isAnswered, resolvePaperSections, sectionKey } from "@/lib/exam-patterns";
 import { availableOptionKeys, parseQuestionOptions } from "@/lib/parse-markdown-questions";
 
+/** Paused long enough ago that a save can't have been sent before the pause. */
+export function pausedTooLong(pausedAt: Date | null | undefined) {
+  return !!pausedAt && Date.now() - pausedAt.getTime() > SAVE_GRACE_SECONDS * 1000;
+}
+
 export type FastResult =
+  | { kind: "paused" }
   | { kind: "saved" }
   | { kind: "ended" }
   | { kind: "refused"; error: string }
@@ -56,6 +62,7 @@ interface ReadRow {
   currentSection: number;
   sectionStartedAt: Date | null;
   sectionExtraSeconds: number;
+  pausedAt: Date | null;
   examPattern: string;
   sectionConfig: string | null;
   durationSeconds: number;
@@ -71,6 +78,7 @@ interface ReadRow {
 type Loaded =
   | { kind: "ok"; row: ReadRow & { qId: string }; open: string | null; linear: boolean; currentSection: number }
   | { kind: "ended" }
+  | { kind: "paused" }
   | { kind: "fallback" };
 
 /** Round trip 1: everything needed to validate a save, in one query. */
@@ -78,7 +86,7 @@ async function load(userId: string, attemptId: string, questionId: string): Prom
   const rows = await prisma.$queryRaw<ReadRow[]>`
     SELECT u."isActive" AS "userActive", u.role AS "userRole",
            a.id, a."userId", a."paperId", a.mode, a.status, a."startedAt", a."endsAt", a."sectionOrder",
-           a."currentSection", a."sectionStartedAt", a."sectionExtraSeconds",
+           a."currentSection", a."sectionStartedAt", a."sectionExtraSeconds", a."pausedAt",
            p."examPattern", p."sectionConfig", p."durationSeconds",
            (SELECT json_agg(json_build_object('section', s.sec, 'questionNumber', s.mn))
               FROM (SELECT COALESCE(NULLIF(btrim(section), ''), 'General') AS sec, MIN("questionNumber") AS mn
@@ -94,6 +102,8 @@ async function load(userId: string, attemptId: string, questionId: string): Prom
   if (!row) return { kind: "fallback" };
   if (!row.userActive) throw new Error("Unauthorized");
   if (row.status !== "IN_PROGRESS") return { kind: "ended" };
+  // Paused by the invigilator: answers already on their way when the pause came are still taken.
+  if (pausedTooLong(row.pausedAt)) return { kind: "paused" };
   if (row.mode !== "MOCK" || !row.qId) return { kind: "fallback" };
 
   const pattern = getPattern(row.examPattern);

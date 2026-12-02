@@ -131,6 +131,8 @@ export async function freshAttemptState(params: {
     currentSection: 0,
     sectionStartedAt: sectional ? now : null,
     sectionExtraSeconds: 0,
+    pausedAt: null,
+    pausedSeconds: 0,
   };
 }
 
@@ -208,7 +210,10 @@ export async function finalizeAttempt(attemptId: string, status: "SUBMITTED" | "
       end = attempt.answers.reduce<Date>((last, a) => (a.answeredAt > last ? a.answeredAt : last), attempt.startedAt);
     }
     const submittedAt = end && end.getTime() < now.getTime() && end.getTime() >= attempt.startedAt.getTime() ? end : now;
-    const timeTaken = Math.max(0, Math.floor((submittedAt.getTime() - attempt.startedAt.getTime()) / 1000));
+    // Time the test stood paused (or closed before an admin reopened it) is not time taken.
+    const pausedSeconds =
+      attempt.pausedSeconds + (attempt.pausedAt ? Math.max(0, Math.round((submittedAt.getTime() - attempt.pausedAt.getTime()) / 1000)) : 0);
+    const timeTaken = Math.max(0, Math.floor((submittedAt.getTime() - attempt.startedAt.getTime()) / 1000) - pausedSeconds);
 
     await tx.attempt.update({
       where: { id: attemptId },
@@ -221,6 +226,8 @@ export async function finalizeAttempt(attemptId: string, status: "SUBMITTED" | "
         unattempted: totals.unattempted,
         accuracy: totals.accuracy,
         timeTaken,
+        pausedAt: null,
+        pausedSeconds,
         // Surprise tests skip the untimed phase: the result and every solution open as soon as the test ends.
         ...(isSurprisePaper(attempt.paper) ? { untimedEndedAt: submittedAt } : {}),
       },

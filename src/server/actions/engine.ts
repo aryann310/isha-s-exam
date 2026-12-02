@@ -5,7 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { SAVE_GRACE_SECONDS } from "@/lib/attempt-timing";
 import { isAnswerCorrect, isAnswered, sectionKey } from "@/lib/exam-patterns";
 import { finalizeAttempt, loadAttemptContext, openSection, questionInOpenSection, whileAttemptOpen } from "@/server/attempts";
-import { attemptStatus, cleanResponse, fastSaveResponse, fastVisit } from "@/server/fast-save";
+import { attemptStatus, cleanResponse, fastSaveResponse, fastVisit, pausedTooLong } from "@/server/fast-save";
+import { PAUSED_MESSAGE } from "@/server/attempt-control";
 
 type Fail = { ok: false; error: string; finished?: boolean };
 
@@ -84,6 +85,7 @@ export async function saveResponseAction(
   const fast = await fastSaveResponse({ attemptId, questionId, answer: response.answer, markedForReview: response.markedForReview, visitId: visitNext });
   if (fast.kind === "saved") return { ok: true };
   if (fast.kind === "ended") return { ok: false, error: "This test has ended.", finished: true };
+  if (fast.kind === "paused") return { ok: false, error: PAUSED_MESSAGE };
   if (fast.kind === "refused") return { ok: false, error: fast.error };
   const res = await saveResponseFull(attemptId, questionId, response);
   if (res.ok && visitNext) await visitFull(attemptId, visitNext).catch(() => undefined);
@@ -101,6 +103,7 @@ async function saveResponseFull(
   if (!ctx) return { ok: false, error: "Attempt not found" };
   if (ctx.attempt.status !== "IN_PROGRESS") return { ok: false, error: "This test has ended.", finished: true };
   if (ctx.attempt.mode !== "MOCK") return { ok: false, error: "Not a mock attempt" };
+  if (pausedTooLong(ctx.attempt.pausedAt)) return { ok: false, error: PAUSED_MESSAGE };
 
   const question = await prisma.question.findFirst({
     where: { id: questionId, paperId: ctx.paper.id },
@@ -192,6 +195,7 @@ export async function submitSectionAction(
   if (!ctx) return { ok: false, error: "Attempt not found" };
   if (ctx.attempt.status !== "IN_PROGRESS") return { ok: true, finished: true };
   if (!ctx.timing.sectional) return { ok: false, error: "This test has no timed sections." };
+  if (ctx.attempt.pausedAt) return { ok: false, error: PAUSED_MESSAGE };
   // The clock already moved the candidate past that section: nothing to do.
   if (ctx.timing.currentSection !== fromSection) return { ok: true, finished: false };
 
@@ -226,6 +230,7 @@ export async function submitExamAction(attemptId: string): Promise<{ ok: true } 
   const ctx = await loadAttemptContext(attemptId, session);
   if (!ctx) return { ok: false, error: "Attempt not found" };
   if (ctx.attempt.status !== "IN_PROGRESS") return { ok: true };
+  if (ctx.attempt.pausedAt) return { ok: false, error: PAUSED_MESSAGE };
 
   if (ctx.attempt.mode === "MOCK") {
     if (ctx.timing.sectional) {

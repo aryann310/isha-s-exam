@@ -60,7 +60,7 @@ const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.l
 export async function countLive(now = new Date()): Promise<number> {
   const since = new Date(now.getTime() - PRACTICE_ACTIVE_MINUTES * 60_000);
   const [mock, practice] = await Promise.all([
-    prisma.attempt.count({ where: { status: "IN_PROGRESS", mode: "MOCK", OR: [{ endsAt: null }, { endsAt: { gt: now } }] } }),
+    prisma.attempt.count({ where: { status: "IN_PROGRESS", mode: "MOCK", OR: [{ endsAt: null }, { endsAt: { gt: now } }, { pausedAt: { not: null } }] } }),
     prisma.attempt.count({
       where: { status: "IN_PROGRESS", mode: "PRACTICE", OR: [{ startedAt: { gte: since } }, { answers: { some: { answeredAt: { gte: since } } } }] },
     }),
@@ -487,6 +487,9 @@ export interface LiveSession {
   section: { name: string; index: number; count: number; answered: number; questions: number } | null;
   sectionDeadline: string | null;
   overallDeadline: string | null;
+  /** Paused by an admin: when, and the time left that stands frozen (ms). */
+  pausedAt: string | null;
+  pausedLeftMs: number | null;
 }
 
 export interface LiveSnapshot {
@@ -504,6 +507,8 @@ export interface LiveSnapshot {
     accuracy: number | null;
     timeTaken: number | null;
     submittedAt: string | null;
+    /** The student has already seen the solutions (matters before reopening the test). */
+    solutionsSeen: boolean;
   }[];
   autoClosed: number;
 }
@@ -514,7 +519,7 @@ function recentCompleted(now: Date) {
     orderBy: { submittedAt: "desc" },
     take: 20,
     select: {
-      id: true, mode: true, status: true, score: true, accuracy: true, timeTaken: true, submittedAt: true, paperId: true,
+      id: true, mode: true, status: true, score: true, accuracy: true, timeTaken: true, submittedAt: true, paperId: true, untimedEndedAt: true,
       user: { select: { name: true } },
       paper: { select: { title: true } },
     },
@@ -622,6 +627,12 @@ export async function getLiveSnapshot(): Promise<LiveSnapshot> {
         : null,
       sectionDeadline: state.sectionDeadline?.toISOString() ?? null,
       overallDeadline: state.overallDeadline?.toISOString() ?? null,
+      pausedAt: att.pausedAt?.toISOString() ?? null,
+      pausedLeftMs: att.pausedAt
+        ? (state.sectionDeadline ?? state.overallDeadline)
+          ? (state.sectionDeadline ?? state.overallDeadline)!.getTime() - att.pausedAt.getTime()
+          : null
+        : null,
     };
     if (att.mode === "PRACTICE" && lastActivity.getTime() < practiceCutoff) idlePractice.push(session);
     else live.push(session);
@@ -645,6 +656,7 @@ export async function getLiveSnapshot(): Promise<LiveSnapshot> {
       accuracy: r.accuracy,
       timeTaken: r.timeTaken,
       submittedAt: r.submittedAt?.toISOString() ?? null,
+      solutionsSeen: !!r.untimedEndedAt && r.untimedEndedAt.getTime() <= now.getTime(),
     })),
     autoClosed,
   };

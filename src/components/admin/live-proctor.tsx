@@ -2,8 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { CircleAlert, Eye, MoreHorizontal, Pause, Play, Plus, Rocket, RotateCcw, Square, Trash2, X } from "lucide-react";
-import { adminAddTimeAction, adminInspectAttemptAction, adminLiveSnapshotAction } from "@/server/actions/admin-live";
+import { CircleAlert, Clock, Eye, MoreHorizontal, Pause, Play, Plus, Rocket, RotateCcw, Square, Timer, Trash2, X } from "lucide-react";
+import {
+  adminAddTimeAction,
+  adminInspectAttemptAction,
+  adminLiveSnapshotAction,
+  adminPauseAction,
+  adminReopenAction,
+  adminResumeAction,
+  adminSetTimeLeftAction,
+} from "@/server/actions/admin-live";
 import { adminDeleteAttemptAction, adminForceSubmitExamAction, adminResetAttemptAction, adminStartExamForStudentAction } from "@/server/actions/admin";
 import type { LiveSession, LiveSnapshot } from "@/server/admin-data";
 import { formatAgo, formatClock, formatDuration, formatMarks, formatPercent, formatTime } from "@/lib/admin-format";
@@ -50,6 +58,7 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
   const [launchOpen, setLaunchOpen] = useState(false);
   const [showIdle, setShowIdle] = useState(false);
   const [confirming, setConfirming] = useState<Confirmation | null>(null);
+  const [asking, setAsking] = useState<MinutesAsk | null>(null);
   const [busy, startTransition] = useTransition();
   const inFlight = useRef(false);
 
@@ -136,6 +145,45 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
   };
   const addTime = (s: LiveSession, minutes: number) =>
     run(`Added ${minutes} min to ${s.student.name}'s ${s.sectional ? "current section" : "test"}.`, () => adminAddTimeAction(s.id, minutes));
+  const setTimeLeft = (s: LiveSession) => {
+    setMenu(null);
+    const deadline = s.sectionDeadline ?? s.overallDeadline;
+    const leftMs = s.pausedAt ? s.pausedLeftMs : deadline ? new Date(deadline).getTime() - serverNow : null;
+    setAsking({
+      title: `Set ${s.student.name}'s time left`,
+      body: `${s.sectional ? "Time left in the current section" : "Time left for the test"}${leftMs !== null ? ` is ${formatClock(Math.max(0, leftMs))} now` : ""}. The student's screen updates within a few seconds.${s.pausedAt ? " The test is paused: the new time starts when you resume it." : ""}`,
+      label: "New time left (minutes)",
+      initial: leftMs !== null ? Math.max(1, Math.round(leftMs / 60_000)) : 10,
+      max: 300,
+      action: "Set time",
+      onSubmit: (m) => run(`${s.student.name} now has ${m} min left${s.sectional ? " in this section" : ""}.`, () => adminSetTimeLeftAction(s.id, m)),
+    });
+  };
+  const pauseTest = (s: LiveSession) => {
+    setMenu(null);
+    setConfirming({
+      title: `Pause ${s.student.name}'s test?`,
+      body: "Their clock stops and their screen shows that the test is paused; they can't answer until you resume it. Their answers stay saved.",
+      action: "Pause test",
+      onConfirm: () => run(`${s.student.name}'s test is paused.`, () => adminPauseAction(s.id)),
+    });
+  };
+  const resumeTest = (s: LiveSession) => {
+    setMenu(null);
+    run(`${s.student.name}'s test has resumed.`, () => adminResumeAction(s.id));
+  };
+  const reopen = (r: LiveSnapshot["recent"][number]) =>
+    setAsking({
+      title: `Reopen ${r.student}'s test?`,
+      body: `"${r.paper}" opens again with the time you give, and every answer is kept. On papers with timed sections they continue in the section they were in when it ended. Their result closes until they submit again, and they get a notification with a link back to the test.${
+        r.solutionsSeen ? " Note: they have already seen the solutions for this test." : ""
+      }`,
+      label: "Extra time (minutes)",
+      initial: 10,
+      max: 300,
+      action: "Reopen test",
+      onSubmit: (m) => run(`${r.student}'s test is open again with ${m} more min.`, () => adminReopenAction(r.id, m)),
+    });
 
   return (
     <div className="space-y-6" onClick={() => menu && setMenu(null)}>
@@ -202,7 +250,7 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
               <tbody className={tableCls.tbody}>
                 {snap.live.map((s) => {
                   const deadline = s.sectionDeadline ?? s.overallDeadline;
-                  const left = deadline ? new Date(deadline).getTime() - serverNow : null;
+                  const left = s.pausedAt ? s.pausedLeftMs : deadline ? new Date(deadline).getTime() - serverNow : null;
                   const isIdle = idle(s);
                   return (
                     <tr key={s.id} className={tableCls.tr}>
@@ -222,8 +270,9 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
                           <span className="text-xs text-slate-500">No limit</span>
                         ) : (
                           <>
-                            <p className={`font-mono text-base font-semibold tabular-nums ${left < 60_000 ? "text-rose-600" : left < 5 * 60_000 ? "text-amber-600" : "text-slate-900"}`}>
+                            <p className={`flex items-center gap-1.5 font-mono text-base font-semibold tabular-nums ${s.pausedAt ? "text-slate-500" : left < 60_000 ? "text-rose-600" : left < 5 * 60_000 ? "text-amber-600" : "text-slate-900"}`}>
                               {formatClock(left)}
+                              {s.pausedAt && <Badge tone="amber"><Pause className="size-3" aria-hidden /> Paused</Badge>}
                             </p>
                             {s.section ? (
                               <p className="text-xs text-slate-500">
@@ -260,7 +309,7 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
                           </button>
                           {s.mode === "MOCK" && (
                             <button type="button" className={btnCls.secondary} disabled={busy} onClick={(e) => toggleMenu(`t:${s.id}`, e.currentTarget)}>
-                              <Plus className="size-4" /> Time
+                              <Clock className="size-4" /> Time
                             </button>
                           )}
                           <button type="button" className={btnCls.ghost} aria-label="More actions" onClick={(e) => toggleMenu(`m:${s.id}`, e.currentTarget)}>
@@ -272,6 +321,13 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
                               {[5, 10, 15, 30].map((m) => (
                                 <MenuItem key={m} onClick={() => addTime(s, m)}>+{m} minutes</MenuItem>
                               ))}
+                              <div className="my-1 border-t border-slate-100" />
+                              <MenuItem onClick={() => setTimeLeft(s)}><Timer className="size-4" /> Set time left…</MenuItem>
+                              {s.pausedAt ? (
+                                <MenuItem onClick={() => resumeTest(s)}><Play className="size-4" /> Resume test</MenuItem>
+                              ) : (
+                                <MenuItem onClick={() => pauseTest(s)}><Pause className="size-4" /> Pause test</MenuItem>
+                              )}
                             </Menu>
                           )}
                           {menu?.key === `m:${s.id}` && (
@@ -349,7 +405,14 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
                     <td className={`${tableCls.td} tabular-nums`}>{formatDuration(r.timeTaken)}</td>
                     <td className={`${tableCls.td} text-slate-500`}>{r.submittedAt ? formatTime(r.submittedAt) : "—"}</td>
                     <td className={`${tableCls.td} text-right`}>
-                      <Link href={`/solutions/${r.id}`} target="_blank" className="text-sm text-slate-600 hover:text-slate-900">Review ↗</Link>
+                      <div className="inline-flex items-center gap-3">
+                        {r.mode === "MOCK" && (
+                          <button type="button" className={btnCls.secondary} disabled={busy} onClick={() => reopen(r)}>
+                            <Plus className="size-4" /> Reopen
+                          </button>
+                        )}
+                        <Link href={`/solutions/${r.id}`} target="_blank" className="text-sm text-slate-600 hover:text-slate-900">Review ↗</Link>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -360,6 +423,7 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
       </Card>
 
       {confirming && <ConfirmDialog c={confirming} onClose={() => setConfirming(null)} />}
+      {asking && <MinutesDialog a={asking} onClose={() => setAsking(null)} />}
       {inspectId && <Inspector attemptId={inspectId} paused={paused} onClose={() => setInspectId(null)} />}
       {launchOpen && (
         <LaunchDialog
@@ -388,6 +452,61 @@ function shortSection(name: string) {
 
 type MenuAnchor = { key: string; top: number; right: number };
 type Confirmation = { title: string; body: string; action: string; danger?: boolean; onConfirm: () => void };
+type MinutesAsk = { title: string; body: string; label: string; initial: number; max: number; action: string; onSubmit: (minutes: number) => void };
+
+/** Asks for a number of minutes (set time left, reopen with more time). */
+function MinutesDialog({ a, onClose }: { a: MinutesAsk; onClose: () => void }) {
+  const [value, setValue] = useState(String(a.initial));
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const minutes = Number(value);
+  const valid = Number.isInteger(minutes) && minutes >= 1 && minutes <= a.max;
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={a.title}>
+      <button type="button" className="absolute inset-0 bg-slate-900/30" aria-label="Cancel" onClick={onClose} />
+      <form
+        className="relative w-full max-w-sm rounded-xl bg-white p-5 shadow-2xl"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!valid) return;
+          onClose();
+          a.onSubmit(minutes);
+        }}
+      >
+        <h2 className="text-base font-semibold text-slate-900">{a.title}</h2>
+        <p className="mt-1.5 text-sm text-slate-600">{a.body}</p>
+        <label className="mt-4 block text-sm font-medium text-slate-800" htmlFor="minutes-input">{a.label}</label>
+        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+          <input
+            id="minutes-input"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={a.max}
+            step={1}
+            value={value}
+            autoFocus
+            onChange={(e) => setValue(e.target.value)}
+            className="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+          />
+          {[5, 10, 15, 30].map((m) => (
+            <button key={m} type="button" onClick={() => setValue(String(m))} className="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-700 hover:bg-slate-50">
+              {m} min
+            </button>
+          ))}
+        </div>
+        {!valid && <p className="mt-1.5 text-xs text-rose-700">Enter whole minutes from 1 to {a.max}.</p>}
+        <div className="mt-5 flex justify-end gap-2">
+          <button type="button" className={btnCls.secondary} onClick={onClose}>Cancel</button>
+          <button type="submit" className={btnCls.primary} disabled={!valid}>{a.action}</button>
+        </div>
+      </form>
+    </div>
+  );
+}
 
 function ConfirmDialog({ c, onClose }: { c: Confirmation; onClose: () => void }) {
   useEffect(() => {
