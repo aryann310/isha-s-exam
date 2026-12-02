@@ -97,6 +97,8 @@ export default async function ExamPage({ params }: { params: Promise<{ attemptId
       initialResponses={initialResponses}
       deadline={deadline ? deadline.toISOString() : null}
       serverNow={new Date().toISOString()}
+      paused={!!ctx.attempt.pausedAt}
+      pausedLeft={ctx.attempt.pausedAt && deadline ? Math.max(0, Math.floor((deadline.getTime() - ctx.attempt.pausedAt.getTime()) / 1000)) : null}
     />
   );
 }

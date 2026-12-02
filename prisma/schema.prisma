@@ -125,6 +125,10 @@ model Attempt {
   // Those answers are kept apart (UntimedAnswer) and never change the score. Set when the phase is finished
   // or skipped; solutions stay hidden until then.
   untimedEndedAt      DateTime?
+  // Paused by an admin: the clock is frozen at this moment until the test is resumed. pausedSeconds adds up
+  // every pause (and the gap before an admin reopened a finished test), so it is left out of the time taken.
+  pausedAt            DateTime?
+  pausedSeconds       Int       @default(0)
   
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   paper         Paper     @relation(fields: [paperId], references: [id], onDelete: Cascade)

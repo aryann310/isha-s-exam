@@ -9,7 +9,7 @@ import { renderMarkdownWithMath } from "@/lib/render-markdown";
 import { ExamCalculator } from "@/components/exam/exam-calculator";
 import { PALETTE_LABELS, PALETTE_ORDER, PaletteSymbol, paletteStatus, type PaletteStatus } from "@/components/exam/palette-symbol";
 import type { ExamTheme } from "@/lib/exam-theme";
-import { Calculator, Check, FileText, Info, Lock, X } from "lucide-react";
+import { Calculator, Check, FileText, Info, Lock, Pause, X } from "lucide-react";
 
 export interface MockQuestion {
   id: string;
@@ -59,7 +59,21 @@ interface Props {
   initialResponses: Record<string, Response>;
   deadline: string | null;
   serverNow: string;
+  /** Paused by the invigilator: the clock stands still with this many seconds left. */
+  paused: boolean;
+  pausedLeft: number | null;
 }
+
+interface ClockCheck {
+  status: string;
+  section: number;
+  deadline: string | null;
+  paused: boolean;
+  pausedLeft: number | null;
+}
+
+/** How often the screen checks the server clock (pause, added time, time set by the invigilator). */
+const CLOCK_CHECK_MS = 10_000;
 
 const KEYPAD = ["7", "8", "9", "4", "5", "6", "1", "2", "3", "0", ".", "-"];
 
@@ -115,8 +129,12 @@ export function MockExamEngine(props: Props) {
     const left = props.deadline ? Math.floor((new Date(props.deadline).getTime() - (Date.now() + skew)) / 1000) : null;
     return { skew, left };
   });
-  const [remaining, setRemaining] = useState<number | null>(clockState.left);
+  const [remaining, setRemaining] = useState<number | null>(props.paused ? props.pausedLeft : clockState.left);
   const timeUpStarted = useRef(false);
+  // The invigilator can pause the test or change the time while it runs: the screen follows the server.
+  const [deadline, setDeadline] = useState<string | null>(props.deadline);
+  const [paused, setPaused] = useState(props.paused);
+  const [pausedLeft, setPausedLeft] = useState<number | null>(props.pausedLeft);
 
   const q = questions[current];
   const currentSection = sections.find((s) => s.name === q?.section) ?? sections[props.currentSectionIndex];
@@ -170,7 +188,51 @@ export function MockExamEngine(props: Props) {
   // Everything the candidate does, for the advisor's review after the test (separate from answer saves).
   const activity = useActivityLog(attemptId);
 
+  /** Asks the server for the clock and follows it. Returns what it found (null when offline). */
+  const checkClock = useCallback(async (): Promise<ClockCheck | null> => {
+    try {
+      const res = await fetch(`/api/attempts/${attemptId}/clock`, { cache: "no-store" });
+      if (!res.ok) return null;
+      const c = (await res.json()) as ClockCheck;
+      if (c.status !== "IN_PROGRESS") {
+        finish();
+        return c;
+      }
+      // The clock moved the candidate to another section (or an admin did): load it.
+      if (sectional && c.section !== props.currentSectionIndex) {
+        setEnding(true);
+        router.refresh();
+        return c;
+      }
+      setPaused(c.paused);
+      setPausedLeft(c.pausedLeft);
+      setDeadline(c.deadline);
+      return c;
+    } catch {
+      return null;
+    }
+  }, [attemptId, finish, props.currentSectionIndex, router, sectional]);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") void checkClock();
+    }, CLOCK_CHECK_MS);
+    const onVisible = () => document.visibilityState === "visible" && void checkClock();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [checkClock]);
+
   const timeUp = useCallback(async () => {
+    // The invigilator may have paused the test or given more time since the last check: ask before ending.
+    const c = await checkClock();
+    if (c && c.status === "IN_PROGRESS" && (c.paused || (c.deadline && new Date(c.deadline).getTime() - (Date.now() + clockState.skew) > 2000))) {
+      timeUpStarted.current = false;
+      return;
+    }
+    if (c && c.status !== "IN_PROGRESS") return;
     setEnding(true);
     activity.log("submit", undefined, "timeup");
     void activity.flush();
@@ -198,11 +260,16 @@ export function MockExamEngine(props: Props) {
       timeUpStarted.current = false;
       setEnding(false);
     }, retryMs);
-  }, [activity, attemptId, finish, flush, props.currentSectionIndex, router, sectional]);
+  }, [activity, attemptId, checkClock, clockState.skew, finish, flush, props.currentSectionIndex, router, sectional]);
 
   useEffect(() => {
-    if (!props.deadline) return;
-    const deadlineMs = new Date(props.deadline).getTime();
+    if (paused) {
+      // Shown frozen while paused; set from a timer callback so it never runs during render.
+      const t = setTimeout(() => setRemaining(pausedLeft), 0);
+      return () => clearTimeout(t);
+    }
+    if (!deadline) return;
+    const deadlineMs = new Date(deadline).getTime();
     const tick = () => {
       const left = Math.floor((deadlineMs - (Date.now() + clockState.skew)) / 1000);
       setRemaining(left);
@@ -211,9 +278,10 @@ export function MockExamEngine(props: Props) {
         void timeUp();
       }
     };
+    tick();
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
-  }, [props.deadline, clockState.skew, timeUp]);
+  }, [deadline, paused, pausedLeft, clockState.skew, timeUp]);
 
   // Tell the server about every question opened, so the palette survives a reload. After Save & Next the
   // save itself carries this (see persist); here it covers the first question and palette jumps.
@@ -781,6 +849,26 @@ export function MockExamEngine(props: Props) {
                   No
                 </button>
               </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {paused && !ending && (
+        <div role="alertdialog" aria-modal="true" aria-labelledby="paused-title" className="fixed inset-0 z-[70] bg-gray-900/70 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center">
+            <span className="mx-auto w-12 h-12 rounded-full bg-exam-tint text-exam-dark flex items-center justify-center">
+              <Pause className="w-6 h-6" aria-hidden />
+            </span>
+            <h2 id="paused-title" className="mt-3 text-lg font-bold text-gray-900">Test paused</h2>
+            <p className="mt-1.5 text-sm text-gray-600">
+              The invigilator has paused your test. Your time has stopped and your answers are saved. The test continues
+              here as soon as it is resumed.
+            </p>
+            {pausedLeft !== null && (
+              <p className="mt-4 text-sm text-gray-700">
+                {sectional ? "Section time left" : "Time left"}: <span className="font-bold tabular-nums text-exam-dark">{clock(pausedLeft)}</span>
+              </p>
             )}
           </div>
         </div>

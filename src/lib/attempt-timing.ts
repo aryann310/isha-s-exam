@@ -10,6 +10,8 @@ export interface AttemptTimingInput {
   currentSection: number;
   sectionStartedAt: Date | null;
   sectionExtraSeconds: number;
+  /** Paused by an admin: the clock stands still at this moment. */
+  pausedAt?: Date | null;
 }
 
 export interface TimingState {
@@ -25,6 +27,8 @@ export interface TimingState {
   overallDeadline: Date | null;
   /** All time is used up; the attempt must be submitted. */
   finished: boolean;
+  /** Paused by an admin: deadlines are as they stood at the pause and do not run out. */
+  paused: boolean;
 }
 
 /** The candidate's section order: the stored order, restricted to real sections, plus any missing ones. */
@@ -52,6 +56,9 @@ export function computeTiming(
   pattern: ExamPattern,
   now: Date
 ): { state: TimingState; changed: boolean } {
+  // While paused, time stands still at the moment of the pause.
+  const paused = !!attempt.pausedAt;
+  if (attempt.pausedAt && attempt.pausedAt.getTime() < now.getTime()) now = attempt.pausedAt;
   const order = attemptOrder(attempt.sectionOrder, sections);
   const isMock = attempt.mode === "MOCK";
 
@@ -67,6 +74,7 @@ export function computeTiming(
         sectionDeadline: null,
         overallDeadline,
         finished: !!overallDeadline && now.getTime() >= overallDeadline.getTime(),
+        paused,
       },
       changed: false,
     };
@@ -102,6 +110,7 @@ export function computeTiming(
       sectionDeadline,
       overallDeadline: new Date(overallMs),
       finished,
+      paused,
     },
     changed,
   };
