@@ -49,7 +49,8 @@ export default async function SurprisePage() {
   // A finished surprise test's solutions are removed 24 hours after it ends; the result stays.
   type Att = (typeof listed)[number]["attempts"][number];
   const reviewEnd = (a: Att) => surpriseReviewEndsAt({ ...a, paper: { examPattern: SURPRISE_PATTERN } });
-  const solutionsGone = (a: Att) => surpriseReviewOver({ ...a, paper: { examPattern: SURPRISE_PATTERN } });
+  // A closed surprise test keeps results only.
+  const solutionsGone = (a: Att, closedAt: Date | null) => surpriseReviewOver({ ...a, paper: { examPattern: SURPRISE_PATTERN, closedAt } });
   const papers = listed;
   const maxMarks = (p: { totalQuestions: number }) => p.totalQuestions * pattern.marks.correct;
   // "New" goes on the newest paper that can still be taken.
@@ -146,15 +147,15 @@ export default async function SurprisePage() {
                         </span>
                       </p>
                     )}
-                    {finished && reviewEnd(finished) && !solutionsGone(finished) && (
+                    {finished && !closed && reviewEnd(finished) && !solutionsGone(finished, paper.closedAt) && (
                       <p className="text-sm text-exam-primary font-medium mt-1">
                         Solutions are removed in <Countdown target={reviewEnd(finished)!.toISOString()} />
                       </p>
                     )}
-                    {finished && solutionsGone(finished) && <p className="text-sm text-gray-600 mt-1">Solutions were removed 24 hours after you finished.</p>}
+                    {finished && !closed && solutionsGone(finished, paper.closedAt) && <p className="text-sm text-gray-600 mt-1">Solutions were removed 24 hours after you finished.</p>}
                     {closed && (
                       <p className="text-sm text-gray-600 mt-1">
-                        This test can no longer be taken; anyone can read its solutions.
+                        This test is closed. Its solutions have been removed; results stay.
                         {paper.deleteAt && (
                           <>
                             {" "}It disappears in <Countdown target={paper.deleteAt.toISOString()} />.
@@ -179,7 +180,7 @@ export default async function SurprisePage() {
                         <Link href={`/results/${finished.id}`} className={secondary}>
                           Result
                         </Link>
-                        {!solutionsGone(finished) && (
+                        {!solutionsGone(finished, paper.closedAt) && (
                           <Link href={`/solutions/${finished.id}`} className={primary}>
                             Solutions
                           </Link>
@@ -193,9 +194,9 @@ export default async function SurprisePage() {
                         <Clock className="w-4 h-4" aria-hidden /> Not open yet
                       </span>
                     ) : closed ? (
-                      <Link href={`/papers/${paper.id}/solutions`} className={primary}>
-                        View solutions
-                      </Link>
+                      <span className="inline-flex items-center justify-center bg-gray-100 text-gray-600 border border-gray-200 rounded-lg px-4 h-10 text-sm font-semibold">
+                        Closed
+                      </span>
                     ) : (
                       <Link href={`/papers/${paper.id}/instructions`} className={primary}>
                         Start test &rarr;

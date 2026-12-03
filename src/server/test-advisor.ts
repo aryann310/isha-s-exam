@@ -120,6 +120,7 @@ export async function loadTestContext(attemptId: string, opts: { statsOnly?: boo
         select: {
           title: true,
           examPattern: true,
+          closedAt: true,
           durationSeconds: true,
           sectionConfig: true,
           correctMarks: true,

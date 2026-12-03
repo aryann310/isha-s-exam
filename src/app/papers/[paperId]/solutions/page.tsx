@@ -7,6 +7,8 @@ import { getPattern } from "@/lib/exam-patterns";
 import { isPaperExpired, isPaperClosed, timeLeft } from "@/server/paper-expiry";
 import { SiteHeader } from "@/components/site/site-header";
 import { ExamBadge } from "@/components/site/exam-badge";
+import { isSurprisePaper } from "@/lib/surprise";
+import { SurpriseExpired } from "@/components/site/surprise-expired";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +26,10 @@ export default async function PaperSolutionsPage({ params }: { params: Promise<{
   });
   if (!paper) return notFound();
   if (!isAdmin && isPaperExpired(paper)) return notFound();
+  // A closed surprise test keeps results only: its solutions are removed for everyone.
+  if (isSurprisePaper(paper) && isPaperClosed(paper)) {
+    return <SurpriseExpired name={(session.username as string) || (session.name as string) || "Student"} isAdmin={isAdmin} title={paper.title} />;
+  }
 
   const mine = await prisma.attempt.findMany({
     where: { userId, paperId: paper.id },

@@ -97,6 +97,7 @@ export async function getStudentAnalytics(userId: string, filter: AnalyticsFilte
         select: {
           title: true,
           examPattern: true,
+          closedAt: true,
           durationSeconds: true,
           correctMarks: true,
           incorrectMarks: true,

@@ -84,13 +84,14 @@ paper cannot be started. Students are notified when it opens. `--opens-at now` o
 If the user wants an earlier paper retired (often when a new one goes out):
 
 ```
-node scripts/surprise/push-paper.mjs --close "Surprise Test 1" --db live --delete-after 24h
+node scripts/surprise/push-paper.mjs --close "Surprise Test 3" --db live
 ```
 
-Closed papers take no new attempts (a test already running may finish), show "Closed · View solutions" in the tab,
-and their solutions open to every student at `/papers/<id>/solutions`. With `--delete-after`, the paper and all its
-attempts are deleted automatically at that time (running `--close` again restarts the timer) (`src/server/paper-expiry.ts`; runs within about a minute). Back up the
-paper's attempts first if anyone has taken it (`.db-backups/`), since the deletion cannot be undone.
+A closed surprise paper takes no new attempts (a test already running may finish) and keeps **results only**: its
+solutions and advisor are removed for every student and for admins (the tab card says "Closed", result pages stay).
+The user also had the stored solution texts deleted for closed papers: back up the paper's questions to
+`.db-backups/` first, then set `Question.explanation` to null for that paper. Never delete the paper itself or its
+attempts (`--delete-after`): results are mandatory, and deleting a paper cascades to its attempts.
 
 ## 7. Report
 
