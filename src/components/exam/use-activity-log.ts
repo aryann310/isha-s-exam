@@ -18,6 +18,7 @@ export type ActivityKind =
   | "focus"
   | "act" // the candidate is active (mouse, touch, keys), at most every 20 s
   | "calc" // calculator opened or closed
+  | "hint" // hint opened
   | "submit" // submitted (v = "section" | "test" | "timeup")
   | "palette"; // question palette opened (phones)
 

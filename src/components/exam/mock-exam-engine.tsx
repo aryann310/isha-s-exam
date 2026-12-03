@@ -10,6 +10,7 @@ import { ExamCalculator } from "@/components/exam/exam-calculator";
 import { PALETTE_LABELS, PALETTE_ORDER, PaletteSymbol, paletteStatus, type PaletteStatus } from "@/components/exam/palette-symbol";
 import type { ExamTheme } from "@/lib/exam-theme";
 import { Calculator, Check, FileText, Info, Lock, Pause, X } from "lucide-react";
+import { HintBox } from "@/components/exam/hint-box";
 
 export interface MockQuestion {
   id: string;
@@ -20,6 +21,8 @@ export interface MockQuestion {
   options: Record<string, string>;
   /** Marks for this question (its type and section decide them). */
   marks: { correct: number; incorrect: number };
+  /** Shown on request ("Show hint"); null when the question has none. */
+  hint?: string | null;
 }
 
 export interface MockSection {
@@ -566,6 +569,7 @@ export function MockExamEngine(props: Props) {
                   className="prose prose-sm max-w-none mb-6 text-[17px] leading-relaxed"
                   dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(q.text) }}
                 />
+                {q.hint && <HintBox key={q.id} hint={q.hint} onOpen={() => activity.log("hint", q.id)} className="mb-6" />}
 
                 {q.type === "MCQ" ? (
                   <div className="space-y-2" role="radiogroup" aria-label="Options">

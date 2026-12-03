@@ -393,6 +393,8 @@ export async function createQuestionAction(formData: FormData) {
   const difficulty = (formData.get("difficulty") as string) || "Medium";
   const correctAnswer = ((formData.get("correctAnswer") as string) ?? "").trim();
   const explanation = (formData.get("explanation") as string) || null;
+  // Only touched when the form sends the field (an older form leaves the stored hint alone).
+  const hint = formData.has("hint") ? ((formData.get("hint") as string) ?? "").trim() || null : undefined;
 
   const optionA = formData.get("optionA") as string;
   const optionB = formData.get("optionB") as string;
@@ -419,6 +421,7 @@ export async function createQuestionAction(formData: FormData) {
       correctAnswer,
       questionType,
       explanation,
+      hint,
       section,
       topic,
       difficulty,
@@ -451,6 +454,8 @@ export async function updateQuestionAction(formData: FormData) {
   const difficulty = (formData.get("difficulty") as string) || "Medium";
   const correctAnswer = ((formData.get("correctAnswer") as string) ?? "").trim();
   const explanation = (formData.get("explanation") as string) || null;
+  // Only touched when the form sends the field (an older form leaves the stored hint alone).
+  const hint = formData.has("hint") ? ((formData.get("hint") as string) ?? "").trim() || null : undefined;
 
   const optionA = formData.get("optionA") as string;
   const optionB = formData.get("optionB") as string;
@@ -489,6 +494,7 @@ export async function updateQuestionAction(formData: FormData) {
       correctAnswer,
       questionType,
       explanation,
+      hint,
       section,
       topic,
       difficulty,

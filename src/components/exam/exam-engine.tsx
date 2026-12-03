@@ -9,6 +9,7 @@ import { parseQuestionOptions } from "@/lib/parse-markdown-questions";
 import { isAnswerCorrect, marksFor } from "@/lib/exam-patterns";
 import type { ExamTheme } from "@/lib/exam-theme";
 import { AlertTriangle, X } from "lucide-react";
+import { HintBox } from "@/components/exam/hint-box";
 
 type OptionType = { [key: string]: string };
 
@@ -272,6 +273,7 @@ export function ExamEngine({ attempt, paper, questions, initialAnswers, theme }:
               className="prose max-w-none text-gray-900 text-[17px] md:text-lg leading-relaxed mb-8"
               dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(currentQuestion.questionText) }}
             />
+            {currentQuestion.hint && <HintBox key={currentQuestion.id} hint={currentQuestion.hint} className="-mt-4 mb-8" />}
 
             {/* Typed answer (TITA) */}
             {currentQuestion.questionType === "TITA" && (

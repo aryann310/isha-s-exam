@@ -20,6 +20,8 @@ export interface QuestionFacts {
   markedForReview: boolean;
   /** Time (ms since epoch) of the last save, if any. */
   lastSaveAt: number | null;
+  /** The candidate opened the question's hint. */
+  hintUsed: boolean;
 }
 
 export interface TestFacts {
@@ -69,7 +71,7 @@ export function analyseActivity(events: ActivityEvent[]): TestFacts {
   const q = (id: string) => {
     let f = facts.questions.get(id);
     if (!f) {
-      f = { questionId: id, timeSec: 0, visits: 0, path: [], firstPickSec: null, markedForReview: false, lastSaveAt: null };
+      f = { questionId: id, timeSec: 0, visits: 0, path: [], firstPickSec: null, markedForReview: false, lastSaveAt: null, hintUsed: false };
       facts.questions.set(id, f);
     }
     return f;
@@ -149,6 +151,9 @@ export function analyseActivity(events: ActivityEvent[]): TestFacts {
         break;
       case "calc":
         facts.calculatorUses++;
+        break;
+      case "hint":
+        if (e.q) q(e.q).hintUsed = true;
         break;
     }
   }

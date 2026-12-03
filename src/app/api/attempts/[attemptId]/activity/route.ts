@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { decrypt } from "@/lib/auth/session";
 
-const KINDS = new Set(["start", "view", "pick", "key", "save", "hide", "show", "blur", "focus", "act", "calc", "submit", "palette"]);
+const KINDS = new Set(["start", "view", "pick", "key", "save", "hide", "show", "blur", "focus", "act", "calc", "hint", "submit", "palette"]);
 const LATE_BATCH_MS = 5 * 60 * 1000;
 const MAX_EVENTS = 500;
 
