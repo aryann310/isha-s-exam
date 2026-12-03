@@ -12,6 +12,7 @@ export function isSurprisePaper(paper: { examPattern?: string | null }): boolean
 // Each student may look at the solutions of their surprise test for 24 hours after finishing. After that the
 // solutions (and the advisor, which knows them) are removed for that attempt, for the student and admins alike.
 // The result (score, sections) always stays. A finished surprise test cannot be retaken.
+// When a surprise test is closed, its solutions are removed for everyone at once (results only).
 // The clock starts when the solutions opened (Attempt.untimedEndedAt, set when a surprise test ends).
 export const SURPRISE_REVIEW_HOURS = 24;
 // The rule started on 30 Nov 2026 at 5:30 pm IST: tests finished before then get their 24 hours from that moment.
@@ -21,7 +22,7 @@ interface ReviewAttempt {
   status: string;
   untimedEndedAt: Date | null;
   submittedAt: Date | null;
-  paper: { examPattern?: string | null };
+  paper: { examPattern?: string | null; closedAt?: Date | null };
 }
 
 /** When this student's 24-hour window ends; null when the attempt is not a finished surprise test. */
@@ -34,6 +35,8 @@ export function surpriseReviewEndsAt(a: ReviewAttempt): Date | null {
 }
 
 export function surpriseReviewOver(a: ReviewAttempt, now = new Date()): boolean {
+  // Once a surprise test is closed, its solutions are gone for everyone straight away; results stay.
+  if (isSurprisePaper(a.paper) && a.status !== "IN_PROGRESS" && a.paper.closedAt && a.paper.closedAt.getTime() <= now.getTime()) return true;
   const end = surpriseReviewEndsAt(a);
   return !!end && end.getTime() <= now.getTime();
 }

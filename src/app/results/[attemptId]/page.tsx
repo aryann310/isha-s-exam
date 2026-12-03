@@ -123,7 +123,7 @@ export default async function ResultPage({
         )}
         {solutionsGone && (
           <p className="text-sm bg-gray-100 border border-gray-200 text-gray-700 rounded-xl px-4 py-3">
-            The solutions for this surprise test were removed 24 hours after it was finished. The result below stays.
+            The solutions for this surprise test have been removed. The result below stays.
           </p>
         )}
 

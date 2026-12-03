@@ -13,8 +13,8 @@ export function SurpriseExpired({ name, isAdmin, title, resultHref }: { name: st
           <Sparkles className="w-8 h-8 mx-auto text-exam-primary" aria-hidden />
           <h1 className="font-heading text-2xl font-semibold text-gray-900">Solutions for {title ?? "this surprise test"} have been removed</h1>
           <p className="text-gray-600">
-            The solutions of a surprise test stay open for {SURPRISE_REVIEW_HOURS} hours after it is finished. That time is up, so they
-            have been removed. The result stays.
+            The solutions of a surprise test stay open for {SURPRISE_REVIEW_HOURS} hours after it is finished, and are removed when
+            the test is closed. They have been removed; the result stays.
           </p>
           {resultHref && (
             <Link
