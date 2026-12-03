@@ -11,6 +11,7 @@ import { useSaveQueue, type SaveJob } from "@/components/exam/use-save-queue";
 import { renderMarkdownWithMath } from "@/lib/render-markdown";
 import { ExamCalculator } from "@/components/exam/exam-calculator";
 import type { ExamTheme } from "@/lib/exam-theme";
+import { HintBox } from "@/components/exam/hint-box";
 
 export interface UntimedQuestion {
   id: string;
@@ -20,6 +21,7 @@ export interface UntimedQuestion {
   text: string;
   options: Record<string, string>;
   marks: { correct: number; incorrect: number };
+  hint?: string | null;
 }
 
 interface Props {
@@ -196,6 +198,7 @@ export function UntimedPhase({ attemptId, theme, paperTitle, patternLabel, calcu
 
           <div className="flex-1 overflow-y-auto px-4 md:px-6 py-5">
             <div className="prose prose-sm max-w-none mb-6" dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(q.text) }} />
+            {q.hint && <HintBox key={q.id} hint={q.hint} className="mb-6" />}
             {q.type === "MCQ" ? (
               <div className="space-y-2.5" role="radiogroup">
                 {optionKeys.map((k) => (

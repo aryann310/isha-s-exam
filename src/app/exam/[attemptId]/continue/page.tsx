@@ -47,6 +47,7 @@ export default async function ContinuePage({ params }: { params: Promise<{ attem
       text: q.questionText,
       options: q.questionType === "TITA" ? {} : parseQuestionOptions(q.options),
       marks: marksFor(ctx.paper, q.questionType, q.section),
+      hint: q.hint,
     }))
     .sort((a, b) => rank(a.section) - rank(b.section) || a.number - b.number);
 

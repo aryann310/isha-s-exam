@@ -69,6 +69,7 @@ export default async function ExamPage({ params }: { params: Promise<{ attemptId
       text: q.questionText,
       options: q.questionType === "TITA" ? {} : parseQuestionOptions(q.options),
       marks: marksFor(ctx.paper, q.questionType, q.section),
+      hint: q.hint,
     }));
 
   const initialResponses = Object.fromEntries(visible.map((q) => [q.id, response(q.id)]));

@@ -218,6 +218,7 @@ export async function loadTestContext(attemptId: string, opts: { statsOnly?: boo
       }
     }
     if (ans?.markedForReview) flags.push("marked for review");
+    if (f?.hintUsed) flags.push("opened the hint");
     if (opts.statsOnly) continue;
 
     // A passage shared with the previous question is written out once.

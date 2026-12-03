@@ -20,6 +20,7 @@ interface QuestionEditorFormProps {
     options?: string | null;
     correctAnswer: string;
     explanation: string | null;
+    hint?: string | null;
     questionType?: string;
   } | null;
   nextQuestionNumber: number;
@@ -66,6 +67,7 @@ export function QuestionEditorForm({
   const [questionType, setQuestionType] = useState<"MCQ" | "TITA">(editingQuestion?.questionType === "TITA" ? "TITA" : "MCQ");
   const [correctAnswer, setCorrectAnswer] = useState<string>(editingQuestion?.correctAnswer || "A");
   const [explanation, setExplanation] = useState<string>(editingQuestion?.explanation || "");
+  const [hint, setHint] = useState<string>(editingQuestion?.hint || "");
 
   const [previewMode, setPreviewMode] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ text: string; isError: boolean } | null>(null);
@@ -183,6 +185,7 @@ export function QuestionEditorForm({
     formData.append("questionType", questionType);
     formData.append("correctAnswer", correctAnswer.trim());
     formData.append("explanation", explanation);
+    formData.append("hint", hint);
 
     startTransition(async () => {
       try {
@@ -306,6 +309,13 @@ export function QuestionEditorForm({
               </div>
             ))}
           </div>
+
+          {hint && (
+            <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-950">
+              <span className="font-bold block mb-1">Hint:</span>
+              <div dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(hint) }} />
+            </div>
+          )}
 
           {explanation && (
             <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-950">
@@ -526,6 +536,17 @@ export function QuestionEditorForm({
               value={explanation}
               onChange={(e) => setExplanation(e.target.value)}
               placeholder="Step-by-step solution shown in Practice mode and post-exam review..."
+              className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-slate-700 mb-1">Hint (optional)</label>
+            <textarea
+              rows={2}
+              value={hint}
+              onChange={(e) => setHint(e.target.value)}
+              placeholder="Shown during the test when the student clicks Show hint. Leave empty for no hint."
               className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
             />
           </div>

@@ -145,6 +145,13 @@ export function SolutionClient({ questions, answers, untimedAnswers = [], viewOn
                     })}
                   </div>
 
+                  {q.hint && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-4">
+                      <h3 className="font-bold text-amber-900 mb-2 text-sm">Hint</h3>
+                      <div className="prose prose-sm max-w-none text-amber-950" dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(q.hint) }} />
+                    </div>
+                  )}
+
                   {q.explanation && (
                     <div className="bg-exam-tint border border-exam-line rounded-xl p-6">
                       <h3 className="font-bold text-exam-dark mb-3 text-sm">Solution</h3>

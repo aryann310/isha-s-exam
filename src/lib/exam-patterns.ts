@@ -1,7 +1,7 @@
 // Exam pattern presets. Each paper picks one; the mock engine, timers and scoring follow it.
 // Patterns describe the publicly documented exam rules (sections, timing, navigation, marking).
 
-export type ExamPatternId = "CAT" | "CAT_RC" | "CMAT" | "NMAT" | "SNAP" | "SURPRISE" | "CUSTOM";
+export type ExamPatternId = "CAT" | "CAT_RC" | "CMAT" | "NMAT" | "NMAT_HINTS" | "SNAP" | "SURPRISE" | "CUSTOM";
 export type QuestionType = "MCQ" | "TITA";
 
 export interface PatternSection {
@@ -144,6 +144,38 @@ export const EXAM_PATTERNS: Record<ExamPatternId, ExamPattern> = {
       "No calculator is allowed; use rough paper. There are no scheduled breaks: the clock keeps running.",
       "The real NMAT is adaptive and reports scaled scores (12–120 per section, 36–360 in total). This mock uses a fixed set of questions and shows raw marks.",
     ],
+  },
+  NMAT_HINTS: {
+    id: "NMAT_HINTS",
+    label: "NMAT",
+    summary:
+      "50 questions under NMAT rules with a hint on every question: Language Skills 17 (15 minutes), Quantitative Skills 17 (25 minutes), Logical Reasoning 16 (20 minutes). You choose the section order. One question at a time, no going back. +3, no negative marking.",
+    timing: "sectional",
+    sectionOrder: "candidate",
+    canSubmitSectionEarly: true,
+    canSubmitEarly: false,
+    navigation: "linear",
+    calculator: false,
+    totalMinutes: 60,
+    marks: { correct: 3, incorrect: 0, unattempted: 0, titaCorrect: 3, titaIncorrect: 0 },
+    sections: [
+      { name: "Language Skills", aliases: ["language", "english", "verbal"], minutes: 15 },
+      { name: "Quantitative Skills", aliases: ["quant", "quantitative"], minutes: 25 },
+      { name: "Logical Reasoning", aliases: ["logical", "reasoning"], minutes: 20 },
+    ],
+    instructions: [
+      "This practice paper follows the NMAT rules with 50 questions: Language Skills (17 questions, 15 minutes), Quantitative Skills (17 questions, 25 minutes) and Logical Reasoning (16 questions, 20 minutes), about the pace of the real NMAT.",
+      "Every question has a hint. Click Show hint under the question to see how to approach it. Using a hint costs no marks.",
+      "Each section is timed separately. Before you start, choose the order in which you will take the sections; the order cannot be changed later.",
+      "You may end a section before its time is up, but the unused time is not added to the next section. Once you leave a section you cannot return to it.",
+      "Every question has five options (A to E). Each correct answer earns 3 marks. There is no negative marking, so answer every question.",
+      "No calculator is allowed; use rough paper.",
+    ],
+    tab: {
+      key: "hints",
+      label: "Papers with Hints",
+      description: "50-question NMAT papers with a hint on every question: click Show hint when you are stuck. NMAT rules, 60 minutes.",
+    },
   },
   CMAT: {
     id: "CMAT",

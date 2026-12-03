@@ -93,7 +93,8 @@ model Question {
   options         String         // Stored as JSON string e.g. {"A":"...","B":"..."}
   correctAnswer   String
   explanation     String?
-  
+  hint            String?        // Shown on request during the test ("Show hint"); null = no hint
+
   paper           Paper          @relation(fields: [paperId], references: [id], onDelete: Cascade)
   attemptAnswers  AttemptAnswer[]
   untimedAnswers  UntimedAnswer[]
