@@ -62,7 +62,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const own = !student;
   const [generalMessages, allowance, unlocked] = await Promise.all([
     prisma.coachMessage.findMany({
-      where: { userId, attemptId: null },
+      where: { userId, attemptId: null, attemptRef: null },
       orderBy: { createdAt: "asc" },
       select: { id: true, role: true, content: true, reported: true },
     }),
@@ -209,6 +209,11 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                       "Make me a plan for my next mock test.",
                     ]}
                   />
+                  <p className="mt-2 text-right text-sm">
+                    <Link href={own ? "/chats" : `/admin/advisor/chats?student=${userId}`} className="font-semibold text-gray-700 hover:text-gray-900 underline-offset-4 hover:underline">
+                      {own ? "All my saved chats →" : "All chats of this student →"}
+                    </Link>
+                  </p>
                   {testAdvisors.length > 0 && (
                     <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:px-8 mt-3">
                       <h3 className="text-sm font-bold uppercase tracking-wide text-gray-900 mb-2">Talk about one test</h3>

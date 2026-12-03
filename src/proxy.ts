@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { decrypt } from '@/lib/auth/session'
 
-const protectedRoutes = ['/exams', '/papers', '/exam', '/results', '/solutions']
+const protectedRoutes = ['/exams', '/papers', '/exam', '/results', '/solutions', '/chats']
 const adminRoutes = ['/admin']
 
 export async function proxy(request: NextRequest) {

@@ -15,6 +15,7 @@ import {
   LogOut,
   Menu,
   MessageCircle,
+  MessagesSquare,
   Radio,
   Upload,
   Users,
@@ -38,7 +39,8 @@ const NAV = [
     group: "People",
     items: [
       { href: "/admin/users", label: "Students", icon: Users },
-      { href: "/admin/advisor", label: "AI advisor", icon: MessageCircle },
+      { href: "/admin/advisor", label: "AI advisor", icon: MessageCircle, exact: true },
+      { href: "/admin/advisor/chats", label: "Advisor chats", icon: MessagesSquare },
       { href: "/admin/notifications", label: "Notifications", icon: Bell },
     ],
   },

@@ -211,6 +211,11 @@ model AttemptActivity {
 model CoachMessage {
   id           String    @id @default(cuid())
   attemptId    String?
+  // Which test the chat is about, kept even if the test is deleted later (attemptId then becomes null), so the
+  // chat stays readable in the chat history. All three are null for the general chat about all tests.
+  attemptRef   String?
+  testTitle    String?
+  testSurprise Boolean   @default(false)
   userId       String
   role         String // user | assistant
   content      String
@@ -221,10 +226,11 @@ model CoachMessage {
   reviewedAt   DateTime?
   createdAt    DateTime  @default(now())
 
-  attempt Attempt? @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  attempt Attempt? @relation(fields: [attemptId], references: [id], onDelete: SetNull)
   user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([attemptId, createdAt])
+  @@index([attemptRef])
   @@index([userId, createdAt])
   @@index([reported])
 }

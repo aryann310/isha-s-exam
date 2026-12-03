@@ -113,6 +113,11 @@ export default async function AdvisorPage({
           allowance={allowance ? { limit: allowance.limit, left: allowance.left, requested: !!allowance.requestedAt } : null}
           suggestions={SUGGESTIONS}
         />
+        <p className="text-right text-sm">
+          <Link href={own ? "/chats" : `/admin/advisor/chats?student=${ctx.userId}`} className="font-semibold text-gray-700 hover:text-gray-900 underline-offset-4 hover:underline">
+            {own ? "All my saved chats →" : "All chats of this student →"}
+          </Link>
+        </p>
       </main>
     </div>
   );
