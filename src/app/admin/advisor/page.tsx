@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/admin-format";
-import { Card, EmptyState, PageHeader, StatCard, tableCls } from "@/components/admin/ui";
+import Link from "next/link";
+import { Card, EmptyState, PageHeader, StatCard, btnCls, tableCls } from "@/components/admin/ui";
 import { AdvisorLimitForm, ReportedAnswer } from "@/components/admin/advisor-admin";
 import { daysAgo, startOfIndianDay } from "@/server/test-advisor";
 
@@ -68,7 +69,11 @@ export default async function AdminAdvisorPage() {
 
   return (
     <>
-      <PageHeader title="AI advisor" description="Students' requests for more advisor messages, answers they reported as wrong, and what the advisor costs." />
+      <PageHeader
+        title="AI advisor"
+        description="Students' requests for more advisor messages, answers they reported as wrong, and what the advisor costs."
+        actions={<Link href="/admin/advisor/chats" className={btnCls.primary}>Read all chats</Link>}
+      />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard label="Questions asked today" value={todayCount} />

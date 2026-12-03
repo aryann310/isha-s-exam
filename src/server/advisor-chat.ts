@@ -6,6 +6,22 @@ import { prisma } from "@/lib/prisma";
 import { decrypt } from "@/lib/auth/session";
 import { anthropicClient } from "@/lib/anthropic";
 import { ADVISOR_MODEL, advisorConfigured, chatAllowance, friendlyError } from "@/server/test-advisor";
+import { isSurprisePaper } from "@/lib/surprise";
+
+/** What a chat message records about its test, so the chat stays readable even if the test is deleted later. */
+async function testSnapshot(attemptId: string | null) {
+  if (!attemptId) return { attemptRef: null, testTitle: null, testSurprise: false };
+  const a = await prisma.attempt.findUnique({
+    where: { id: attemptId },
+    select: { paper: { select: { title: true, examPattern: true, exam: { select: { name: true } } } } },
+  });
+  const p = a?.paper;
+  return {
+    attemptRef: attemptId,
+    testTitle: p ? (p.title.toLowerCase().includes(p.exam.name.toLowerCase()) ? p.title : `${p.exam.name} · ${p.title}`) : null,
+    testSurprise: p ? isSurprisePaper(p) : false,
+  };
+}
 
 const MAX_MESSAGE = 1500;
 const HISTORY = 40;
@@ -46,14 +62,17 @@ export async function runAdvisorChat(opts: {
   const allowance = await chatAllowance(userId);
   if (allowance.left <= 0) return chatError(429, `You have used all ${allowance.limit} advisor chats for today. You can ask the admin for more.`);
 
-  const [system, history] = await Promise.all([
+  const [system, history, snapshot] = await Promise.all([
     opts.system(),
     prisma.coachMessage.findMany({
-      where: { userId, attemptId },
+      // The general chat is only the messages that were never about a test (a deleted test's chat also has
+      // attemptId null, but keeps its attemptRef).
+      where: attemptId ? { userId, attemptId } : { userId, attemptId: null, attemptRef: null },
       orderBy: { createdAt: "desc" },
       take: HISTORY,
       select: { role: true, content: true },
     }),
+    testSnapshot(attemptId),
   ]);
   const messages: Anthropic.MessageParam[] = history
     .reverse()
@@ -63,7 +82,7 @@ export async function runAdvisorChat(opts: {
   while (messages.length && messages[0].role === "assistant") messages.shift();
   messages.push({ role: "user", content: message });
 
-  const saved = await prisma.coachMessage.create({ data: { attemptId, userId, role: "user", content: message } });
+  const saved = await prisma.coachMessage.create({ data: { attemptId, userId, role: "user", content: message, ...snapshot } });
   const client = anthropicClient();
   const encoder = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({
@@ -88,6 +107,7 @@ export async function runAdvisorChat(opts: {
         await prisma.coachMessage.create({
           data: {
             attemptId,
+            ...snapshot,
             userId,
             role: "assistant",
             content: text,
