@@ -149,22 +149,22 @@ export const EXAM_PATTERNS: Record<ExamPatternId, ExamPattern> = {
     id: "NMAT_HINTS",
     label: "NMAT",
     summary:
-      "50 questions under NMAT rules with a hint on every question: Language Skills 17 (15 minutes), Quantitative Skills 17 (25 minutes), Logical Reasoning 16 (20 minutes). You choose the section order. One question at a time, no going back. +3, no negative marking.",
+      "50 questions under NMAT rules with a hint on every question: Language Skills 17 (23 minutes), Quantitative Skills 17 (37 minutes), Logical Reasoning 16 (30 minutes); 90 minutes in all. You choose the section order. One question at a time, no going back. +3, no negative marking.",
     timing: "sectional",
     sectionOrder: "candidate",
     canSubmitSectionEarly: true,
     canSubmitEarly: false,
     navigation: "linear",
     calculator: false,
-    totalMinutes: 60,
+    totalMinutes: 90,
     marks: { correct: 3, incorrect: 0, unattempted: 0, titaCorrect: 3, titaIncorrect: 0 },
     sections: [
-      { name: "Language Skills", aliases: ["language", "english", "verbal"], minutes: 15 },
-      { name: "Quantitative Skills", aliases: ["quant", "quantitative"], minutes: 25 },
-      { name: "Logical Reasoning", aliases: ["logical", "reasoning"], minutes: 20 },
+      { name: "Language Skills", aliases: ["language", "english", "verbal"], minutes: 23 },
+      { name: "Quantitative Skills", aliases: ["quant", "quantitative"], minutes: 37 },
+      { name: "Logical Reasoning", aliases: ["logical", "reasoning"], minutes: 30 },
     ],
     instructions: [
-      "This practice paper follows the NMAT rules with 50 questions: Language Skills (17 questions, 15 minutes), Quantitative Skills (17 questions, 25 minutes) and Logical Reasoning (16 questions, 20 minutes), about the pace of the real NMAT.",
+      "This practice paper follows the NMAT rules with 50 questions: Language Skills (17 questions, 23 minutes), Quantitative Skills (17 questions, 37 minutes) and Logical Reasoning (16 questions, 30 minutes): 90 minutes in all, more time per question than the real NMAT so you can use the hints.",
       "Every question has a hint. Click Show hint under the question to see how to approach it. Using a hint costs no marks.",
       "Each section is timed separately. Before you start, choose the order in which you will take the sections; the order cannot be changed later.",
       "You may end a section before its time is up, but the unused time is not added to the next section. Once you leave a section you cannot return to it.",
@@ -174,7 +174,7 @@ export const EXAM_PATTERNS: Record<ExamPatternId, ExamPattern> = {
     tab: {
       key: "hints",
       label: "Papers with Hints",
-      description: "50-question NMAT papers with a hint on every question: click Show hint when you are stuck. NMAT rules, 60 minutes.",
+      description: "50-question NMAT papers with a hint on every question: click Show hint when you are stuck. NMAT rules, 90 minutes.",
     },
   },
   CMAT: {
