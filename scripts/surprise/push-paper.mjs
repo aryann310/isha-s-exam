@@ -90,10 +90,19 @@ export function validatePaper(paper) {
   });
 
   // The mix the Surprise Test promises: every exam style, most subjects, every difficulty.
+  // A focused paper sets "onlyStyle" (e.g. "NMAT" just before the real exam): every question must then be in that
+  // style, and it may leave out Easy questions (it still needs Hard ones).
+  const only = paper.onlyStyle;
+  if (only !== undefined && !STYLES.includes(only)) err("onlyStyle", `must be one of ${STYLES.join(" | ")} (got ${JSON.stringify(only)})`);
   if (qs.length) {
     const count = (field, value) => qs.filter((q) => q[field] === value).length;
-    for (const s of STYLES) if (!count("style", s)) err("mix", `no ${s}-style question`);
-    for (const d of DIFFICULTIES) if (!count("difficulty", d)) err("mix", `no ${d} question`);
+    if (only) {
+      qs.forEach((q, i) => { if (q.style !== only) err(`Q${i + 1}`, `style must be ${only} in an ${only}-only paper (got ${JSON.stringify(q.style)})`); });
+      if (!count("difficulty", "Hard")) err("mix", "no Hard question");
+    } else {
+      for (const s of STYLES) if (!count("style", s)) err("mix", `no ${s}-style question`);
+      for (const d of DIFFICULTIES) if (!count("difficulty", d)) err("mix", `no ${d} question`);
+    }
     const sections = SECTIONS.filter((s) => count("section", s));
     if (sections.length < 4) err("mix", `only ${sections.length} subjects covered; use at least 4 of ${SECTIONS.join(", ")}`);
     const answers = "ABCDE".split("").map((k) => qs.filter((q) => q.answer === k).length);
