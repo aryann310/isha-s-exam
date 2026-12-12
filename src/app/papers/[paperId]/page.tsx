@@ -85,6 +85,13 @@ export default async function PaperInfoPage({
   const surprise = isSurprisePaper(paper);
   // Some papers are only taken as a timed mock (Surprise Test, CAT RC sets).
   const mockOnly = !!pattern.mockOnly;
+  // A practice the student left part-way: the Practice button resumes it.
+  const runningPractice = mockOnly
+    ? null
+    : await prisma.attempt.findFirst({
+        where: { userId: session.userId as string, paperId: paper.id, status: "IN_PROGRESS", mode: "PRACTICE" },
+        select: { _count: { select: { answers: { where: { selectedAnswer: { not: null } } } } } },
+      });
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -139,9 +146,11 @@ export default async function PaperInfoPage({
                   value="PRACTICE"
                   className="w-full bg-white text-gray-900 border-2 border-gray-300 hover:border-exam-primary p-5 rounded-xl text-left transition-colors"
                 >
-                  <span className="block text-lg font-bold text-gray-900 mb-1">Practice</span>
+                  <span className="block text-lg font-bold text-gray-900 mb-1">{runningPractice ? "Continue practice" : "Practice"}</span>
                   <span className="block text-sm text-gray-600 leading-relaxed">
-                    Pick an answer, confirm it, and see the solution straight away, one question at a time.
+                    {runningPractice
+                      ? `Pick up where you left off: ${runningPractice._count.answers} of ${paper.totalQuestions} answered. Leave and come back any time.`
+                      : "Pick an answer, confirm it, and see the solution straight away. Jump to any question or section, and leave and come back any time."}
                   </span>
                 </button>}
 

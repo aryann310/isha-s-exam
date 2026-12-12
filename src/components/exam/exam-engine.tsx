@@ -8,7 +8,7 @@ import { renderMarkdownWithMath } from "@/lib/render-markdown";
 import { parseQuestionOptions } from "@/lib/parse-markdown-questions";
 import { isAnswerCorrect, marksFor } from "@/lib/exam-patterns";
 import type { ExamTheme } from "@/lib/exam-theme";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, LogOut, X } from "lucide-react";
 import { HintBox } from "@/components/exam/hint-box";
 
 type OptionType = { [key: string]: string };
@@ -131,6 +131,25 @@ export function ExamEngine({ attempt, paper, questions, initialAnswers, theme }:
   }
 
   const currentQuestion = questions[currentIndex];
+  // Sections in paper order, each with the index of its first question, so the student can jump between them.
+  const sectionStarts: { name: string; start: number; count: number }[] = [];
+  questions.forEach((q, i) => {
+    const name = q.section?.trim();
+    if (!name) return;
+    const found = sectionStarts.find((s) => s.name === name);
+    if (found) found.count += 1;
+    else sectionStarts.push({ name, start: i, count: 1 });
+  });
+  const showSectionTabs = sectionStarts.length > 1;
+  const currentSectionName = currentQuestion?.section?.trim() ?? null;
+
+  // Practice has no time limit and every confirmed answer is already saved, so the student may leave
+  // and resume later from the dashboard. A selected but unconfirmed answer is not saved.
+  const handleLeave = () => {
+    const pending = !!answers[currentQuestion.id] && !results[currentQuestion.id];
+    if (pending && !window.confirm("Your selected answer for this question is not confirmed yet and will not be saved. Leave anyway?")) return;
+    router.push(`/papers/${paper.id}`);
+  };
   const isConfirmed = !!results[currentQuestion?.id];
 
   const optionsObj: OptionType = parseQuestionOptions(currentQuestion?.options);
@@ -230,6 +249,20 @@ export function ExamEngine({ attempt, paper, questions, initialAnswers, theme }:
             </div>
           )}
 
+          {!attempt.endsAt && (
+            <button
+              type="button"
+              onClick={handleLeave}
+              disabled={submitting}
+              title="Your confirmed answers are saved. Resume this practice any time from your dashboard."
+              className="flex items-center gap-1.5 border border-white/40 text-white font-semibold px-3 md:px-4 py-2 rounded-md text-sm hover:bg-white/10 transition-colors disabled:opacity-50"
+            >
+              <LogOut className="w-4 h-4" aria-hidden />
+              <span className="hidden sm:inline">Save &amp; leave</span>
+              <span className="sm:hidden">Leave</span>
+            </button>
+          )}
+
           <button
             onClick={() => setShowSubmitModal(true)}
             disabled={submitting}
@@ -245,6 +278,31 @@ export function ExamEngine({ attempt, paper, questions, initialAnswers, theme }:
         {/* LEFT MAIN: QUESTION */}
         <div className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col justify-between">
           <div className="max-w-4xl w-full mx-auto pb-24">
+            {/* Section tabs: jump straight to any part of the paper */}
+            {showSectionTabs && (
+              <nav aria-label="Sections" className="flex flex-wrap gap-2 mb-5">
+                {sectionStarts.map((s) => {
+                  const active = s.name === currentSectionName;
+                  const done = questions.filter((q) => q.section?.trim() === s.name && results[q.id]).length;
+                  return (
+                    <button
+                      key={s.name}
+                      type="button"
+                      onClick={() => navigateTo(s.start)}
+                      aria-current={active ? "true" : undefined}
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                        active
+                          ? "bg-exam-primary text-white border-exam-primary"
+                          : "bg-white text-gray-700 border-gray-300 hover:border-exam-primary hover:text-exam-primary"
+                      }`}
+                    >
+                      {s.name} <span className={active ? "opacity-80" : "text-gray-400"}>{done}/{s.count}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            )}
+
             {/* Question Meta Bar */}
             <div className="flex justify-between items-center pb-4 mb-6 border-b border-gray-200">
               <div className="flex items-center gap-3">
