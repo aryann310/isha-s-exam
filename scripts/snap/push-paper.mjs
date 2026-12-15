@@ -4,6 +4,7 @@
 // Quantitative, Data Interpretation & Data Sufficiency 20, Ethics, Morality and Values 10). The paper is a folder of
 // per-section JSON arrays (ge.json, alr.json, qa.json, emv.json) plus paper.json with { "title", "description" },
 // or one JSON file with { title, description, questions }.
+// A topic test (any number of questions from any of the sections) sets "kind": "topic" and "durationMinutes".
 //
 //   node scripts/snap/push-paper.mjs <folder> --check                 validate only, no database
 //   node scripts/snap/push-paper.mjs <folder> --blind <out-dir>       question files without answers, for blind solvers
@@ -62,7 +63,13 @@ export function validatePaper(paper) {
   const names = SECTIONS.map((s) => s.name);
   for (const sec of SECTIONS) {
     const n = qs.filter((q) => q.section === sec.name).length;
-    if (n !== sec.count) err("sections", `${sec.name}: need ${sec.count} questions, found ${n}`);
+    if (paper.kind !== "topic" && n !== sec.count) err("sections", `${sec.name}: need ${sec.count} questions, found ${n}`);
+  }
+  if (paper.kind === "topic") {
+    if (!qs.length) err("questions", "none found");
+    if (!Number.isInteger(paper.durationMinutes) || paper.durationMinutes < 1) err("durationMinutes", "a topic test needs a whole number of minutes");
+  } else if (paper.durationMinutes !== undefined) {
+    err("durationMinutes", 'only for a topic test ("kind": "topic"); a full mock is always 60 minutes');
   }
   const seen = new Set();
   qs.forEach((q, i) => {
@@ -101,12 +108,12 @@ export function validatePaper(paper) {
 
   if (qs.length) {
     const answers = "ABCD".split("").map((k) => qs.filter((q) => q.answer === k).length);
-    if (Math.max(...answers) > 21 || Math.min(...answers) < 10) warnings.push(`answer keys are lopsided (A–D counts ${answers.join("/")})`);
+    if (Math.max(...answers) > qs.length * 0.35 || Math.min(...answers) < qs.length / 6) warnings.push(`answer keys are lopsided (A–D counts ${answers.join("/")})`);
   }
   return { errors, warnings };
 }
 
-/** Questions in exam order (section by section, file order within a section), numbered 1..60. */
+/** Questions in exam order (section by section, file order within a section), numbered from 1. */
 export function orderedQuestions(paper) {
   const rank = (q) => SECTIONS.findIndex((s) => s.name === q.section);
   return paper.questions
@@ -119,7 +126,7 @@ export function orderedQuestions(paper) {
 function writeBlind(paper, outDir) {
   mkdirSync(resolve(outDir), { recursive: true });
   const qs = orderedQuestions(paper);
-  for (const s of SECTIONS) {
+  for (const s of SECTIONS.filter((sec) => qs.some((q) => q.section === sec.name))) {
     const body = qs
       .filter((q) => q.section === s.name)
       .map((q) => `### Question ${q.number}\n\n${q.question.trim()}\n\n${Object.entries(q.options).map(([k, v]) => `(${k}) ${v}`).join("\n")}\n`)
@@ -179,7 +186,7 @@ async function push(paper, { target, publish, replace }) {
             year: 0,
             shift: null,
             description: paper.description?.trim() || null,
-            durationSeconds: DURATION_SECONDS,
+            durationSeconds: paper.kind === "topic" ? paper.durationMinutes * 60 : DURATION_SECONDS,
             totalQuestions: questions.length,
             isActive: !!publish,
             correctMarks: 1,
