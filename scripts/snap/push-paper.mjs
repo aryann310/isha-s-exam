@@ -39,6 +39,32 @@ const DURATION_SECONDS = 60 * 60;
 const EXAM = { slug: "snap" };
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/;
 
+/** An option as the student reads it: no markdown or LaTeX wrappers, ₹/Rs alike, no digit-group commas, lower case. */
+const plainOption = (v) =>
+  String(v ?? "")
+    .replace(/\\dfrac/g, "\\frac")
+    .replace(/\$|\*\*|\*|__/g, "")
+    .replace(/₹|Rs\.?/gi, "rs ")
+    .replace(/(\d),(?=\d{2,3}(?!\d))/g, "$1")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/[. ]+$/, "")
+    .trim();
+
+/** The number an option stands for (with its unit text), or null when it is not a plain number. */
+function optionValue(v) {
+  const t = plainOption(v).replace(/\s+/g, "");
+  let m = t.match(/^(-?\d+)\\frac\{(\d+)\}\{(\d+)\}(.*)$/);
+  if (m) return { value: Math.sign(+m[1] || 1) * (Math.abs(+m[1]) + +m[2] / +m[3]), unit: m[4] };
+  m = t.match(/^(rs)?(-?)\\frac\{([\d.]+)\}\{([\d.]+)\}(.*)$/);
+  if (m) return { value: ((m[2] ? -1 : 1) * +m[3]) / +m[4], unit: (m[1] ?? "") + m[5] };
+  m = t.match(/^(rs)?(-?[\d.]+)\/([\d.]+)(\D*)$/);
+  if (m) return { value: +m[2] / +m[3], unit: (m[1] ?? "") + m[4] };
+  m = t.match(/^(rs)?(-?\d+(?:\.\d+)?)(\D*)$/);
+  if (m) return { value: +m[2], unit: (m[1] ?? "") + m[3] };
+  return null;
+}
+
 /** Reads a paper from one JSON file or a folder of per-section files. */
 export function readPaper(path) {
   const full = resolve(path);
@@ -86,8 +112,16 @@ export function validatePaper(paper) {
     } else {
       const values = Object.values(opts).map((v) => String(v ?? "").trim());
       if (values.some((v) => !v)) err(at, "an option is empty");
-      const norm = values.map((v) => v.toLowerCase().replace(/\s+/g, " "));
+      const norm = values.map(plainOption);
       if (new Set(norm).size !== norm.length) err(at, "two options are the same");
+      const nums = values.map(optionValue);
+      for (let a = 0; a < nums.length; a++) {
+        for (let b = a + 1; b < nums.length; b++) {
+          if (nums[a] && nums[b] && nums[a].unit === nums[b].unit && Math.abs(nums[a].value - nums[b].value) < 1e-9 && norm[a] !== norm[b]) {
+            err(at, `options ${"ABCD"[a]} and ${"ABCD"[b]} are equal in value (${values[a]} / ${values[b]})`);
+          }
+        }
+      }
       if (!"ABCD".includes(q.answer) || !q.answer) err(at, `answer ${JSON.stringify(q.answer)} is not A–D`);
       for (const v of values) if (CONTROL.test(v)) err(at, "control character in an option (lost backslash in LaTeX?)");
     }
@@ -105,6 +139,24 @@ export function validatePaper(paper) {
       else if (named[named.length - 1] !== q.answer) err(at, `solution says Answer ${named[named.length - 1]} but the key is ${q.answer}`);
     }
   });
+
+  // The same four options in two questions: with short options and the same answer, one question answers the
+  // other (a mistake). Standard sets (data sufficiency, syllogism conclusions) repeat by design, so they only warn.
+  const optionSets = new Map();
+  qs.forEach((q, i) => {
+    if (!q.options || typeof q.options !== "object" || Array.isArray(q.options)) return;
+    const values = Object.values(q.options).map(plainOption);
+    const key = [...values].sort().join(" | ");
+    if (!optionSets.has(key)) optionSets.set(key, []);
+    optionSets.get(key).push({ n: i + 1, answer: plainOption(q.options[q.answer]), short: values.every((v) => v.split(" ").length <= 3) });
+  });
+  for (const [key, list] of optionSets) {
+    if (list.length < 2) continue;
+    const where = list.map((x) => `#${x.n}`).join(", ");
+    const sameAnswer = new Set(list.map((x) => x.answer)).size < list.length;
+    if (list[0].short && sameAnswer) err("options", `${where} use the same four options with the same answer (${key}); change one of them`);
+    else warnings.push(`${where} use the same four options (${key.length > 90 ? key.slice(0, 90) + "…" : key})`);
+  }
 
   if (qs.length) {
     const answers = "ABCD".split("").map((k) => qs.filter((q) => q.answer === k).length);
