@@ -233,7 +233,7 @@ export const EXAM_PATTERNS: Record<ExamPatternId, ExamPattern> = {
     id: "SURPRISE",
     label: "Surprise Test",
     summary:
-      "30 mixed questions from every subject (Quant, Verbal, Reasoning, DI, General Awareness) in NMAT, SNAP and CMAT style, all difficulties. One 60-minute timer, move freely. +3 / −1. Result and full solutions as soon as you submit.",
+      "30 questions in NMAT, SNAP and CMAT style, all difficulties: mixed from every subject (Quant, Verbal, Reasoning, DI, General Awareness, Ethics) or all from one subject. One 60-minute timer, move freely. +3 / −1. Result and full solutions as soon as you submit.",
     timing: "overall",
     sectionOrder: "fixed",
     canSubmitSectionEarly: true,
@@ -248,10 +248,11 @@ export const EXAM_PATTERNS: Record<ExamPatternId, ExamPattern> = {
       { name: "Logical Reasoning", aliases: ["logical", "reasoning"], minutes: 0 },
       { name: "Data Interpretation", aliases: ["data interpretation", "di"], minutes: 0 },
       { name: "General Awareness", aliases: ["general awareness", "awareness", "gk"], minutes: 0 },
+      { name: "Ethics, Morality and Values", aliases: ["ethics", "morality", "values"], minutes: 0 },
     ],
     instructions: [
-      "This surprise test has 30 questions mixed from every subject and every difficulty, written in the style of NMAT, SNAP and CMAT.",
-      "There is one timer of 60 minutes for the whole test and no time limit per section. Use the section tabs at the top to move between sections at any time.",
+      "This surprise test has 30 questions of every difficulty, written in the style of NMAT, SNAP and CMAT. Some surprise tests mix every subject; others are on one subject only. You find out which when you start.",
+      "There is one timer of 60 minutes for the whole test and no time limit per section. If the test has more than one section, use the section tabs at the top to move between them at any time.",
       "Each correct answer earns 3 marks. Each wrong answer loses 1 mark. Unanswered questions score 0.",
       "Calculators are not allowed; use rough paper.",
       "When you submit (or the time runs out) you see your result straight away, with the answer and a worked solution for every question. They stay open for 24 hours; after that the test is closed for you and cannot be taken again.",
