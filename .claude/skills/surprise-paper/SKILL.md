@@ -41,6 +41,19 @@ Default blueprint; vary it a little each time so it stays a surprise:
 - `difficulty`: about 9 Easy, 13 Medium, 8 Hard.
 - Spread answer keys across A–D (E only on NMAT 5-option questions).
 
+### Single-subject papers
+
+The user may ask for surprise tests "of each subject separately" (a quant test, a grammar test, …) that are still
+named `Surprise Test <n>`. Set `"onlySection": "<section>"` in the paper JSON (with `"onlyStyle"` if it is for one
+exam): all 30 questions are then in that section and the four-subject mix check is skipped. Sections:
+Quantitative Aptitude, Verbal Ability, Logical Reasoning, Data Interpretation (data sufficiency goes here too),
+General Awareness, and Ethics, Morality and Values (SNAP 2026). Keep the title and the description free of the
+subject name, so the subject stays a surprise until the test starts.
+
+The loader also refuses two options that are equal in value inside a question, and two questions that share the
+same short options with the same answer (standard data-sufficiency and syllogism sets only warn). The user wants
+every question checked for repeating options before a paper goes live.
+
 ## 3. Find and write the questions
 
 - Search the web for each exam's recent question types and topics (official sample papers, previous papers, forums) and for GA facts. Questions may be adapted from public sources, but **rewrite them** (new numbers, names, wording) — never paste coaching-site text verbatim. Original questions are fine and preferred. Record `source` (URL you adapted from, or `"original"`).

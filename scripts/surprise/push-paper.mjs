@@ -14,6 +14,9 @@
 //
 // Options: --publish (visible to students; default hidden), --replace (replace a paper with the same title
 // that nobody has attempted yet).
+//
+// Paper file: { title, description?, onlyStyle?, onlySection?, questions: [...] }. "onlyStyle" (NMAT | SNAP | CMAT)
+// makes a one-exam paper; "onlySection" (one of SECTIONS) makes a single-subject paper.
 
 import { readFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
@@ -23,7 +26,15 @@ import { createRequire } from "node:module";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const require = createRequire(import.meta.url);
 
-export const SECTIONS = ["Quantitative Aptitude", "Verbal Ability", "Logical Reasoning", "Data Interpretation", "General Awareness"];
+export const SECTIONS = [
+  "Quantitative Aptitude",
+  "Verbal Ability",
+  "Logical Reasoning",
+  "Data Interpretation",
+  "General Awareness",
+  // SNAP 2026 added this section; it is used by single-subject papers ("onlySection").
+  "Ethics, Morality and Values",
+];
 // CAT is over for these students (30 Nov 2026), so surprise papers no longer use CAT-style questions.
 export const STYLES = ["NMAT", "SNAP", "CMAT"];
 export const DIFFICULTIES = ["Easy", "Medium", "Hard"];
@@ -37,6 +48,32 @@ const EXAM = { slug: "surprise", name: "Surprise Test", description: "30 mixed q
 // ---------------------------------------------------------------------------
 
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/;
+
+/** An option as the student reads it: no markdown or LaTeX wrappers, ₹/Rs alike, no digit-group commas, lower case. */
+const plainOption = (v) =>
+  String(v ?? "")
+    .replace(/\\dfrac/g, "\\frac")
+    .replace(/\$|\*\*|\*|__/g, "")
+    .replace(/₹|Rs\.?/gi, "rs ")
+    .replace(/(\d),(?=\d{2,3}(?!\d))/g, "$1")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/[. ]+$/, "")
+    .trim();
+
+/** The number an option stands for (with its unit text), or null when it is not a plain number. */
+function optionValue(v) {
+  const t = plainOption(v).replace(/\s+/g, "");
+  let m = t.match(/^(-?\d+)\\frac\{(\d+)\}\{(\d+)\}(.*)$/);
+  if (m) return { value: Math.sign(+m[1] || 1) * (Math.abs(+m[1]) + +m[2] / +m[3]), unit: m[4] };
+  m = t.match(/^(rs)?(-?)\\frac\{([\d.]+)\}\{([\d.]+)\}(.*)$/);
+  if (m) return { value: ((m[2] ? -1 : 1) * +m[3]) / +m[4], unit: (m[1] ?? "") + m[5] };
+  m = t.match(/^(rs)?(-?[\d.]+)\/([\d.]+)(\D*)$/);
+  if (m) return { value: +m[2] / +m[3], unit: (m[1] ?? "") + m[4] };
+  m = t.match(/^(rs)?(-?\d+(?:\.\d+)?)(\D*)$/);
+  if (m) return { value: +m[2], unit: (m[1] ?? "") + m[3] };
+  return null;
+}
 
 export function validatePaper(paper) {
   const errors = [];
@@ -68,8 +105,16 @@ export function validatePaper(paper) {
       if (keys.length < 4 || keys.length > 5 || keys.join("") !== expected.join("")) err(at, `options must be A–D or A–E in order (got ${keys.join(",")})`);
       const values = keys.map((k) => String(opts[k] ?? "").trim());
       if (values.some((v) => !v)) err(at, "an option is empty");
-      const norm = values.map((v) => v.toLowerCase().replace(/\s+/g, " "));
+      const norm = values.map(plainOption);
       if (new Set(norm).size !== norm.length) err(at, "two options are the same");
+      const nums = values.map(optionValue);
+      for (let a = 0; a < nums.length; a++) {
+        for (let b = a + 1; b < nums.length; b++) {
+          if (nums[a] && nums[b] && nums[a].unit === nums[b].unit && Math.abs(nums[a].value - nums[b].value) < 1e-9 && norm[a] !== norm[b]) {
+            err(at, `options ${keys[a]} and ${keys[b]} are equal in value (${values[a]} = ${values[b]})`);
+          }
+        }
+      }
       if (!keys.includes(q.answer)) err(at, `answer ${JSON.stringify(q.answer)} is not one of the options`);
       for (const v of values) if (CONTROL.test(v)) err(at, "control character in an option (lost backslash in LaTeX?)");
     }
@@ -89,11 +134,32 @@ export function validatePaper(paper) {
     }
   });
 
+  // The same options in two questions: with short options and the same answer, one question answers the other
+  // (a mistake). Standard sets (data sufficiency, syllogism conclusions) repeat by design, so they only warn.
+  const optionSets = new Map();
+  qs.forEach((q, i) => {
+    if (!q.options || typeof q.options !== "object" || Array.isArray(q.options)) return;
+    const values = Object.values(q.options).map(plainOption);
+    const key = [...values].sort().join(" | ");
+    if (!optionSets.has(key)) optionSets.set(key, []);
+    optionSets.get(key).push({ n: i + 1, answer: plainOption(q.options[q.answer]), short: values.every((v) => v.split(" ").length <= 3) });
+  });
+  for (const [key, list] of optionSets) {
+    if (list.length < 2) continue;
+    const where = list.map((x) => `Q${x.n}`).join(", ");
+    const sameAnswer = new Set(list.map((x) => x.answer)).size < list.length;
+    if (list[0].short && sameAnswer) err("options", `${where} use the same options with the same answer (${key}); change one of them`);
+    else warnings.push(`${where} use the same options (${key.length > 90 ? key.slice(0, 90) + "…" : key})`);
+  }
+
   // The mix the Surprise Test promises: every exam style, most subjects, every difficulty.
   // A focused paper sets "onlyStyle" (e.g. "NMAT" just before the real exam): every question must then be in that
   // style, and it may leave out Easy questions (it still needs Hard ones).
+  // A single-subject paper sets "onlySection" (e.g. "Quantitative Aptitude"): every question is in that section.
   const only = paper.onlyStyle;
   if (only !== undefined && !STYLES.includes(only)) err("onlyStyle", `must be one of ${STYLES.join(" | ")} (got ${JSON.stringify(only)})`);
+  const onlySection = paper.onlySection;
+  if (onlySection !== undefined && !SECTIONS.includes(onlySection)) err("onlySection", `must be one of ${SECTIONS.join(" | ")} (got ${JSON.stringify(onlySection)})`);
   if (qs.length) {
     const count = (field, value) => qs.filter((q) => q[field] === value).length;
     if (only) {
@@ -104,7 +170,11 @@ export function validatePaper(paper) {
       for (const d of DIFFICULTIES) if (!count("difficulty", d)) err("mix", `no ${d} question`);
     }
     const sections = SECTIONS.filter((s) => count("section", s));
-    if (sections.length < 4) err("mix", `only ${sections.length} subjects covered; use at least 4 of ${SECTIONS.join(", ")}`);
+    if (onlySection) {
+      qs.forEach((q, i) => { if (q.section !== onlySection) err(`Q${i + 1}`, `section must be ${onlySection} in a single-subject paper (got ${JSON.stringify(q.section)})`); });
+    } else if (sections.length < 4) {
+      err("mix", `only ${sections.length} subjects covered; use at least 4 of ${SECTIONS.join(", ")} (or set "onlySection" for a single-subject paper)`);
+    }
     const answers = "ABCDE".split("").map((k) => qs.filter((q) => q.answer === k).length);
     if (Math.max(...answers) > 12) warnings.push(`mix: answer keys are lopsided (A–E counts ${answers.join("/")})`);
   }
