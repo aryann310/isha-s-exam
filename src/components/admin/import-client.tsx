@@ -292,7 +292,7 @@ export function ImportClient({ papers }: { papers: Array<{ id: string; title: st
         <p className="text-[13px] text-slate-500">
           Supports LaTeX formulas (<code className="bg-slate-100 px-1 py-0.5 rounded text-slate-700">$...$</code>), Markdown tables, options, and step-by-step explanations.
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => runImport(true)}
             disabled={loading}
