@@ -14,7 +14,7 @@ export const PALETTE_ORDER: PaletteStatus[] = ["answered", "notAnswered", "notVi
 
 const SHAPES: Record<PaletteStatus, string> = {
   notVisited: "bg-st-not-visited text-gray-900 border border-st-not-visited-line rounded-[4px]",
-  notAnswered: "bg-white text-st-not-answered-text border-2 border-st-not-answered rounded-t-[14px] rounded-b-[4px]",
+  notAnswered: "bg-card text-st-not-answered-text border-2 border-st-not-answered rounded-t-[14px] rounded-b-[4px]",
   answered: "bg-st-answered text-white border-2 border-st-answered rounded-t-[4px] rounded-b-[14px]",
   marked: "bg-st-marked text-white border-2 border-st-marked rounded-full",
   answeredMarked: "bg-st-marked text-white border-2 border-st-marked rounded-full",

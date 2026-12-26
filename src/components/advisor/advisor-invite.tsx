@@ -71,14 +71,14 @@ export function AdvisorInvite({ attemptId, paperTitle, firstName, pendingUntimed
           ref={inDialog ? (el) => void (first.current = el) : undefined}
           href={`/exam/${attemptId}/continue`}
           onClick={inDialog ? close : undefined}
-          className="inline-flex items-center justify-center bg-gray-900 hover:bg-gray-800 text-white font-semibold px-5 h-11 rounded-lg"
+          className="btn btn-exam"
         >
           Try them first
         </Link>
         <form action={skipUntimedFormAction} onSubmit={inDialog ? close : undefined}>
           <input type="hidden" name="attemptId" value={attemptId} />
           <input type="hidden" name="next" value="advisor" />
-          <button type="submit" className="w-full inline-flex items-center justify-center border border-gray-300 bg-white hover:bg-gray-50 text-gray-900 font-semibold px-5 h-11 rounded-lg">
+          <button type="submit" className="btn btn-line w-full">
             Skip them and guide me
           </button>
         </form>
@@ -89,14 +89,14 @@ export function AdvisorInvite({ attemptId, paperTitle, firstName, pendingUntimed
           ref={inDialog ? (el) => void (first.current = el) : undefined}
           href={guideHref}
           onClick={inDialog ? close : undefined}
-          className="inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white font-semibold px-5 h-11 rounded-lg"
+          className="btn btn-exam"
         >
           <Sparkles className="w-4 h-4" aria-hidden /> Yes, guide me
         </Link>
         <Link
           href={`/results/${attemptId}/advisor#chat`}
           onClick={inDialog ? close : undefined}
-          className="inline-flex items-center justify-center border border-gray-300 bg-white hover:bg-gray-50 text-gray-900 font-semibold px-5 h-11 rounded-lg"
+          className="btn btn-line"
         >
           I have a question
         </Link>
@@ -112,45 +112,36 @@ export function AdvisorInvite({ attemptId, paperTitle, firstName, pendingUntimed
     <>
       {/* While questions wait in the untimed phase, the result page's own Continue box is the lasting option. */}
       {pendingUntimed === 0 && (
-      <section aria-labelledby="advisor" className="bg-white border-2 border-gray-900 rounded-2xl p-6 sm:p-8">
-        <div className="flex gap-4">
-          <span className="shrink-0 w-11 h-11 rounded-full bg-gray-900 text-white flex items-center justify-center" aria-hidden>
-            <MessageCircle className="w-5 h-5" />
-          </span>
-          <div className="space-y-3 min-w-0">
-            <h2 id="advisor" className="font-heading text-2xl font-semibold text-gray-900">
-              Your advisor
-            </h2>
-            <p className="text-gray-800">{configured ? message : "Your advisor is not switched on yet. The admin needs to add the Anthropic API key."}</p>
-            {configured && actions(false)}
-            {configured && remaining}
-          </div>
-        </div>
-      </section>
+        <section aria-labelledby="advisor" className="rounded-3xl bg-exam-tint p-6 sm:p-8">
+          <h2 id="advisor" className="font-heading text-3xl font-bold text-gray-900">
+            Go through it with your advisor
+          </h2>
+          <p className="mb-5 mt-2 max-w-2xl text-gray-700">{configured ? message : "Your advisor is not switched on yet. The admin needs to add the Anthropic API key."}</p>
+          {configured && actions(false)}
+          {configured && <div className="mt-4">{remaining}</div>}
+        </section>
       )}
 
       {open && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-4" onClick={close}>
+        <div className="fixed inset-0 z-50 flex animate-in items-end justify-center bg-black/55 fade-in sm:items-center sm:p-4" onClick={close}>
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="advisor-invite-title"
-            className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4"
+            className="w-full max-w-lg animate-sheet space-y-5 rounded-t-3xl bg-lift p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift sm:rounded-3xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-3">
-              <span className="w-10 h-10 rounded-full bg-gray-900 text-white flex items-center justify-center" aria-hidden>
-                <MessageCircle className="w-5 h-5" />
-              </span>
-              <h2 id="advisor-invite-title" className="font-heading text-xl font-semibold text-gray-900">
-                Your advisor
-              </h2>
-            </div>
-            <p className="text-gray-800">{message}</p>
+            <span className="flex size-14 items-center justify-center rounded-full bg-exam-primary text-white" aria-hidden>
+              <MessageCircle className="size-7" />
+            </span>
+            <h2 id="advisor-invite-title" className="font-heading text-3xl font-bold text-gray-900">
+              Want to go through it together?
+            </h2>
+            <p className="text-gray-700">{message}</p>
             {actions(true)}
             <div className="flex items-center justify-between gap-3">
               {remaining}
-              <button type="button" onClick={close} className="text-sm font-semibold text-gray-600 hover:text-gray-900 underline underline-offset-2">
+              <button type="button" onClick={close} className="btn btn-sm text-gray-700 hover:bg-gray-100">
                 Not now
               </button>
             </div>

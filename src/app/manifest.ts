@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/exams",
     scope: "/",
     display: "standalone",
-    background_color: "#F7F7F5",
-    theme_color: "#1C1F23",
+    background_color: "#ffffff",
+    theme_color: "#17171d",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

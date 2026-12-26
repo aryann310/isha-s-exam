@@ -417,7 +417,7 @@ export function MockExamEngine(props: Props) {
 
   if (!q) {
     return (
-      <div data-exam-theme={props.theme} className="h-screen flex items-center justify-center font-exam text-gray-600">
+      <div data-exam-theme={props.theme} className="light h-dvh flex items-center justify-center font-exam text-gray-600">
         {ending ? "Loading the next section…" : "This section has no questions."}
       </div>
     );
@@ -425,22 +425,22 @@ export function MockExamEngine(props: Props) {
 
   const marks = q.marks;
   const optionKeys = Object.keys(q.options).filter((k) => q.options[k]?.trim());
-  const toolButton = "flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-medium text-white hover:bg-white/10";
+  const toolButton = "flex items-center gap-1.5 h-10 px-3.5 rounded-full text-sm font-medium text-white hover:bg-white/15";
   const barButton =
-    "h-10 px-4 rounded-md border border-gray-400 bg-white text-sm font-semibold text-gray-900 hover:bg-gray-100 disabled:opacity-50";
-  const primaryButton = "h-10 px-6 rounded-md bg-exam-primary hover:bg-exam-primary-hover text-white text-sm font-bold disabled:opacity-50";
-  const submitButton = "w-full h-11 rounded-md font-bold text-white bg-exam-dark hover:opacity-90 disabled:bg-gray-400 disabled:cursor-not-allowed";
+    "h-11 px-4 sm:px-5 rounded-full border border-gray-300 bg-card text-sm font-semibold text-gray-900 transition-colors hover:border-gray-900 disabled:opacity-45";
+  const primaryButton = "h-11 px-7 rounded-full bg-exam-primary hover:bg-exam-primary-hover text-white text-sm font-bold transition-colors disabled:opacity-45";
+  const submitButton = "w-full h-12 rounded-full font-bold text-white bg-exam-dark hover:opacity-90 disabled:bg-gray-400 disabled:cursor-not-allowed";
 
   return (
     <div
       data-exam-theme={props.theme}
-      className="h-screen flex flex-col bg-white text-gray-900 font-exam select-none"
+      className="light h-dvh flex flex-col text-gray-900 font-exam select-none"
       onContextMenu={(e) => e.preventDefault()}
     >
       {/* Top bar */}
       <header className="flex-none bg-exam-dark text-white flex flex-wrap items-center justify-between px-3 md:px-5 py-2 gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="shrink-0 px-2 py-1 rounded bg-white text-exam-dark text-xs font-bold leading-none">{props.patternLabel}</span>
+          <span className="shrink-0 px-2.5 py-1.5 rounded-full bg-white text-exam-dark text-xs font-bold leading-none">{props.patternLabel}</span>
           <h1 className="font-semibold truncate">
             {props.paperTitle} <span className="hidden sm:inline font-normal text-exam-on-dark">· Mock test</span>
           </h1>
@@ -487,8 +487,8 @@ export function MockExamEngine(props: Props) {
                 disabled={!clickable || firstOfSection === -1}
                 onClick={() => clickable && goTo(firstOfSection)}
                 title={s.state === "done" ? "Section submitted" : s.state === "upcoming" ? "Opens after the current section" : s.name}
-                className={`flex items-center gap-1.5 px-4 py-2.5 text-[13px] font-semibold whitespace-nowrap ${
-                  active ? "bg-exam-dark text-white" : clickable ? "text-exam-dark hover:bg-white" : "text-gray-500 cursor-not-allowed"
+                className={`flex items-center gap-1.5 px-5 py-3 text-sm font-semibold whitespace-nowrap ${
+                  active ? "bg-exam-dark text-white" : clickable ? "text-exam-ink hover:bg-card" : "text-gray-500 cursor-not-allowed"
                 }`}
               >
                 {s.state === "done" && <Check className="w-3.5 h-3.5" aria-label="Submitted" />}
@@ -508,8 +508,8 @@ export function MockExamEngine(props: Props) {
           </span>
           {remaining !== null && (
             <div className="flex items-baseline gap-2 whitespace-nowrap">
-              <span className="text-xs font-semibold text-gray-600">{sectional ? "Section time left" : "Time left"}</span>
-              <span className={`text-xl font-bold tabular-nums ${remaining <= 300 ? "text-st-not-answered" : "text-exam-dark"}`}>{clock(remaining)}</span>
+              <span className="text-[13px] font-semibold text-gray-600">{sectional ? "Section time left" : "Time left"}</span>
+              <span className={`text-2xl font-bold tabular-nums ${remaining <= 300 ? "text-st-not-answered-text" : "text-exam-ink"}`}>{clock(remaining)}</span>
             </div>
           )}
         </div>
@@ -546,18 +546,18 @@ export function MockExamEngine(props: Props) {
         ) : (
           <main className="flex-1 flex flex-col min-w-0">
             <div className="flex-none flex flex-wrap items-center justify-between gap-2 px-4 md:px-7 py-3 border-b border-gray-200">
-              <h2 className="font-bold text-[17px]">
+              <h2 className="font-bold text-xl">
                 Question {q.number}
                 {linear && <span className="font-normal text-gray-600"> · {current + 1} of {questions.length}</span>}
               </h2>
               <span className="text-[13px] text-gray-600">
                 {q.type === "TITA" ? "Type in the answer" : "Multiple choice"} ·{" "}
-                <strong className="text-st-answered">+{marks.correct}</strong> correct ·{" "}
+                <strong className="text-st-answered-text">+{marks.correct}</strong> correct ·{" "}
                 {marks.incorrect === 0 ? (
                   "no negative marking"
                 ) : (
                   <>
-                    <strong className="text-st-not-answered">{marks.incorrect}</strong> wrong
+                    <strong className="text-st-not-answered-text">{marks.incorrect}</strong> wrong
                   </>
                 )}
               </span>
@@ -576,8 +576,8 @@ export function MockExamEngine(props: Props) {
                     {optionKeys.map((k) => (
                       <label
                         key={k}
-                        className={`flex items-start gap-3 px-3.5 py-3 rounded-lg border cursor-pointer text-base ${
-                          draft === k ? "border-exam-primary bg-exam-tint" : "border-transparent hover:bg-gray-50"
+                        className={`flex items-start gap-3 px-4 py-3.5 rounded-xl border-[1.5px] cursor-pointer text-base ${
+                          draft === k ? "border-exam-primary bg-exam-tint" : "border-gray-200 hover:border-gray-400"
                         }`}
                       >
                         <input
@@ -588,7 +588,7 @@ export function MockExamEngine(props: Props) {
                             setDraft(k);
                             activity.log("pick", q.id, k);
                           }}
-                          className="mt-1 w-[18px] h-[18px] accent-exam-primary"
+                          className="mt-0.5 size-5 accent-exam-primary"
                         />
                         <span className="font-bold w-5">{k}.</span>
                         <span className="flex-1" dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(q.options[k]) }} />
@@ -601,7 +601,7 @@ export function MockExamEngine(props: Props) {
                       readOnly
                       value={draft ?? ""}
                       aria-label="Your answer"
-                      className="w-full border-2 border-gray-400 rounded-md px-3 py-2 font-mono text-lg bg-white"
+                      className="w-full border-2 border-gray-400 rounded-xl px-4 h-14 font-mono text-xl bg-card"
                     />
                     <div className="grid grid-cols-3 gap-1.5">
                       {KEYPAD.map((k) => (
@@ -612,7 +612,7 @@ export function MockExamEngine(props: Props) {
                             setDraft((d) => ((d ?? "").length < 20 ? `${d ?? ""}${k}` : d));
                             activity.log("key", q.id);
                           }}
-                          className="h-11 rounded-md border border-gray-300 bg-white font-semibold hover:bg-gray-100"
+                          className="h-12 rounded-xl border border-gray-300 bg-card text-lg font-semibold hover:bg-gray-100"
                         >
                           {k}
                         </button>
@@ -620,14 +620,14 @@ export function MockExamEngine(props: Props) {
                       <button
                         type="button"
                         onClick={() => setDraft((d) => (d ? d.slice(0, -1) || null : null))}
-                        className="h-11 col-span-2 rounded-md border border-gray-300 bg-gray-100 text-sm font-semibold hover:bg-gray-200"
+                        className="h-12 col-span-2 rounded-xl border border-gray-300 bg-gray-100 text-sm font-semibold hover:bg-gray-200"
                       >
                         Backspace
                       </button>
                       <button
                         type="button"
                         onClick={() => setDraft(null)}
-                        className="h-11 rounded-md border border-gray-300 bg-gray-100 text-sm font-semibold hover:bg-gray-200"
+                        className="h-12 rounded-xl border border-gray-300 bg-gray-100 text-sm font-semibold hover:bg-gray-200"
                       >
                         Clear All
                       </button>
@@ -639,7 +639,7 @@ export function MockExamEngine(props: Props) {
 
             {/* Action bar */}
             {linear ? (
-              <div className="flex-none border-t border-gray-200 bg-gray-50 px-4 md:px-7 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex-none border-t border-gray-200 bg-gray-50 px-4 md:px-7 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[13px] text-gray-600">Pick an answer to continue. You cannot come back to this question.</span>
                 <div className="flex gap-2">
                   <button
@@ -657,7 +657,7 @@ export function MockExamEngine(props: Props) {
                 </div>
               </div>
             ) : (
-              <div className="flex-none border-t border-gray-200 bg-gray-50 px-3 md:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex-none border-t border-gray-200 bg-gray-50 px-3 md:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-2">
                   <button onClick={markAndNext} disabled={busy} className={barButton}>
                     Mark for Review &amp; Next
@@ -694,7 +694,7 @@ export function MockExamEngine(props: Props) {
           className={`${paletteOpen ? "fixed inset-0 z-40 flex" : "hidden"} md:static md:flex md:z-auto w-full md:w-[340px] flex-col border-l border-exam-line bg-gray-50`}
         >
           <div className="flex-none flex items-center gap-3 px-4 py-3.5 border-b border-gray-200">
-            <div className="w-11 h-11 rounded-md bg-exam-tint border border-exam-line flex items-center justify-center text-lg font-bold text-exam-dark">
+            <div className="size-11 rounded-full bg-exam-tint flex items-center justify-center text-lg font-bold text-exam-ink">
               {props.candidateName.slice(0, 1).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
@@ -762,22 +762,22 @@ export function MockExamEngine(props: Props) {
           <div
             role="dialog"
             aria-modal="true"
-            className="bg-white rounded-lg shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden"
+            className="bg-card rounded-3xl shadow-lift w-full max-w-3xl max-h-[85dvh] flex flex-col overflow-hidden animate-pop"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex-none flex justify-between items-center bg-exam-dark text-white px-5 py-3">
-              <h2 className="font-bold">
+            <div className="flex-none flex justify-between items-center bg-exam-dark text-white px-6 py-4">
+              <h2 className="text-lg font-bold">
                 {modal === "submit" ? (sectional && !props.isLastSection ? "Submit Section" : "Exam Summary") : modal === "instructions" ? "Instructions" : "Question Paper"}
               </h2>
               <button onClick={() => !busy && setModal(null)} aria-label="Close">
                 <X className="w-5 h-5" aria-hidden />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-5 text-sm">
+            <div className="flex-1 overflow-y-auto p-5 sm:p-6 text-[15px]">
               {modal === "submit" && (
                 <>
                   <div className="overflow-x-auto">
-                    <table className="w-full border border-gray-300 text-center text-xs">
+                    <table className="w-full border border-gray-300 text-center text-sm">
                       <thead className="bg-exam-tint">
                         <tr>
                           <th className="border border-gray-300 px-2 py-2 text-left">Section</th>
@@ -845,7 +845,7 @@ export function MockExamEngine(props: Props) {
               )}
             </div>
             {modal === "submit" && (
-              <div className="flex-none flex justify-center gap-3 p-3 border-t border-gray-200">
+              <div className="flex-none flex justify-center gap-3 p-4 border-t border-gray-200">
                 <button onClick={submit} disabled={busy} className={`${primaryButton} px-10`}>
                   {busy ? "Submitting…" : "Yes"}
                 </button>
@@ -859,19 +859,19 @@ export function MockExamEngine(props: Props) {
       )}
 
       {paused && !ending && (
-        <div role="alertdialog" aria-modal="true" aria-labelledby="paused-title" className="fixed inset-0 z-[70] bg-gray-900/70 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center">
-            <span className="mx-auto w-12 h-12 rounded-full bg-exam-tint text-exam-dark flex items-center justify-center">
+        <div role="alertdialog" aria-modal="true" aria-labelledby="paused-title" className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-card rounded-3xl shadow-lift max-w-sm w-full p-8 text-center">
+            <span className="mx-auto w-12 h-12 rounded-full bg-exam-tint text-exam-ink flex items-center justify-center">
               <Pause className="w-6 h-6" aria-hidden />
             </span>
-            <h2 id="paused-title" className="mt-3 text-lg font-bold text-gray-900">Test paused</h2>
-            <p className="mt-1.5 text-sm text-gray-600">
+            <h2 id="paused-title" className="mt-4 text-2xl font-bold text-gray-900">Test paused</h2>
+            <p className="mt-2 text-gray-700">
               The invigilator has paused your test. Your time has stopped and your answers are saved. The test continues
               here as soon as it is resumed.
             </p>
             {pausedLeft !== null && (
-              <p className="mt-4 text-sm text-gray-700">
-                {sectional ? "Section time left" : "Time left"}: <span className="font-bold tabular-nums text-exam-dark">{clock(pausedLeft)}</span>
+              <p className="mt-4 text-gray-700">
+                {sectional ? "Section time left" : "Time left"}: <span className="font-bold tabular-nums text-exam-ink">{clock(pausedLeft)}</span>
               </p>
             )}
           </div>

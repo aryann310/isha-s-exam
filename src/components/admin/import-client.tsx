@@ -172,16 +172,16 @@ export function ImportClient({ papers }: { papers: Array<{ id: string; title: st
   };
 
   return (
-    <div className="bg-white p-6 md:p-8 rounded-xl border border-slate-200 shadow-xs space-y-6">
+    <div className="space-y-7 rounded-3xl bg-card p-5 md:p-7">
       <div className="grid md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+          <label className="block text-[13px] font-bold text-slate-700 mb-1">
             Target Paper
           </label>
           <select
             value={selectedPaperId}
             onChange={(e) => setSelectedPaperId(e.target.value)}
-            className="w-full border border-slate-300 rounded-lg p-2.5 bg-white text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-slate-900 outline-none"
+            className="w-full border border-slate-300 rounded-lg p-2.5 bg-card text-sm font-semibold text-slate-900 outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
           >
             {papers.map((p) => (
               <option key={p.id} value={p.id}>
@@ -192,50 +192,22 @@ export function ImportClient({ papers }: { papers: Array<{ id: string; title: st
         </div>
 
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+          <label className="block text-[13px] font-bold text-slate-700 mb-1">
             Data Format
           </label>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => handleFormatChange("markdown")}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg border transition-colors ${
-                format === "markdown"
-                  ? "bg-slate-900 text-white border-slate-900"
-                  : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-              }`}
-            >
-              Markdown (.md)
-            </button>
-            <button
-              type="button"
-              onClick={() => handleFormatChange("json")}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg border transition-colors ${
-                format === "json"
-                  ? "bg-slate-900 text-white border-slate-900"
-                  : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-              }`}
-            >
-              JSON
-            </button>
-            <button
-              type="button"
-              onClick={() => handleFormatChange("csv")}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg border transition-colors ${
-                format === "csv"
-                  ? "bg-slate-900 text-white border-slate-900"
-                  : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-              }`}
-            >
-              CSV
-            </button>
+          <div className="seg" role="group" aria-label="Data format">
+            {(["markdown", "json", "csv"] as const).map((v) => (
+              <button key={v} type="button" aria-pressed={format === v} onClick={() => handleFormatChange(v)}>
+                {{ markdown: "Markdown", json: "JSON", csv: "CSV" }[v]}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
       <div>
-        <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Import Mode</label>
-        <div className="flex gap-2">
+        <label className="block text-[13px] font-bold text-slate-700 mb-1">Import Mode</label>
+        <div className="grid gap-2 sm:grid-cols-2">
           {(
             [
               ["append", "Add to paper", "Adds new questions. Blocked if a question number or question already exists in the paper."],
@@ -246,17 +218,18 @@ export function ImportClient({ papers }: { papers: Array<{ id: string; title: st
               key={value}
               type="button"
               onClick={() => setMode(value)}
-              className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg border text-left transition-colors ${
-                mode === value ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+              aria-pressed={mode === value}
+              className={`rounded-2xl border-[1.5px] px-4 py-3 text-left text-[15px] font-semibold text-slate-900 transition-colors ${
+                mode === value ? "border-slate-900 bg-slate-100" : "border-slate-200 hover:border-slate-400"
               }`}
             >
               {label}
-              <span className={`block font-normal mt-0.5 ${mode === value ? "text-slate-300" : "text-slate-500"}`}>{help}</span>
+              <span className="mt-0.5 block text-sm font-normal text-slate-600">{help}</span>
             </button>
           ))}
         </div>
         {mode === "replace" && (
-          <p className="mt-2 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+          <p className="mt-2 text-[13px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
             Questions in &quot;{selectedPaper?.title}&quot; that are not in this file will be deleted, along with any student answers to them.
           </p>
         )}
@@ -270,25 +243,25 @@ export function ImportClient({ papers }: { papers: Array<{ id: string; title: st
 
       <div>
         <div className="flex flex-wrap justify-between items-center gap-2 mb-1">
-          <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
-            Paste or Upload PYQ Data ({format.toUpperCase()})
+          <label className="text-[13px] font-bold text-slate-700">
+            Questions
           </label>
           <div className="flex items-center gap-3">
-            <label className="text-xs text-slate-600 hover:text-slate-900 font-semibold cursor-pointer border border-slate-300 px-2.5 py-1 rounded bg-slate-50 hover:bg-slate-100 transition-colors">
-              📁 Upload File (.md, .json, .csv)
+            <label className="btn btn-sm btn-line">
+              Upload a file
               <input
                 type="file"
                 accept=".md,.txt,.json,.csv"
                 onChange={handleFileUpload}
-                className="hidden"
+                className="sr-only"
               />
             </label>
             <button
               type="button"
               onClick={() => setRawData(getSample(format))}
-              className="text-xs text-blue-600 hover:underline font-semibold"
+              className="btn btn-sm text-slate-700 hover:bg-slate-100"
             >
-              Load Sample Template
+              Load a sample
             </button>
           </div>
         </div>
@@ -296,7 +269,7 @@ export function ImportClient({ papers }: { papers: Array<{ id: string; title: st
           rows={15}
           value={rawData}
           onChange={(e) => setRawData(e.target.value)}
-          className="w-full font-mono text-xs border border-slate-300 rounded-xl p-3.5 bg-slate-50 text-slate-900 focus:bg-white focus:ring-2 focus:ring-slate-900 outline-none"
+          className="w-full font-mono text-[13px] border border-slate-300 rounded-xl p-3.5 bg-slate-50 text-slate-900 focus:bg-card outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
           placeholder={`Paste ${format.toUpperCase()} questions here...`}
         />
       </div>
@@ -309,29 +282,29 @@ export function ImportClient({ papers }: { papers: Array<{ id: string; title: st
               : "bg-emerald-50 text-emerald-800 border border-emerald-200"
           }`}
         >
-          {status.isError ? "✕ " : "✓ "} {status.message}
+          {status.message}
         </div>
       )}
 
       {preview && <ImportPreview result={preview.result} stale={!previewIsCurrent} />}
 
       <div className="flex flex-wrap justify-between items-center gap-3 pt-2">
-        <p className="text-xs text-slate-500">
+        <p className="text-[13px] text-slate-500">
           Supports LaTeX formulas (<code className="bg-slate-100 px-1 py-0.5 rounded text-slate-700">$...$</code>), Markdown tables, options, and step-by-step explanations.
         </p>
         <div className="flex gap-2">
           <button
             onClick={() => runImport(true)}
             disabled={loading}
-            className="bg-white text-slate-900 border border-slate-300 font-bold text-sm px-5 py-3 rounded-lg hover:bg-slate-50 transition-colors disabled:opacity-50"
+            className="btn btn-line bg-card"
           >
-            {loading ? "Checking..." : "1. Check & Preview"}
+            {loading ? "Checking..." : "Check and preview"}
           </button>
           <button
             onClick={() => runImport(false)}
             disabled={loading || !previewIsCurrent || !preview?.result.success}
             title={!previewIsCurrent ? "Run Check & Preview on the current input first" : undefined}
-            className="bg-slate-900 text-white font-bold text-sm px-5 py-3 rounded-lg hover:bg-slate-800 transition-colors shadow-sm disabled:opacity-40"
+            className="btn btn-solid"
           >
             {loading ? "Working..." : `2. Import ${previewIsCurrent && preview ? preview.result.count : ""} Questions`}
           </button>
@@ -349,7 +322,7 @@ function ImportPreview({ result, stale }: { result: ImportResult; stale: boolean
   return (
     <div className={`space-y-4 ${stale ? "opacity-50" : ""}`}>
       {stale && (
-        <p className="text-xs font-semibold text-amber-800">The input changed since this check. Run Check &amp; Preview again.</p>
+        <p className="text-[13px] font-semibold text-amber-800">The input changed since this check. Run Check &amp; Preview again.</p>
       )}
       {result.success && (
         <div className="grid grid-cols-3 gap-3 text-center">
@@ -362,7 +335,7 @@ function ImportPreview({ result, stale }: { result: ImportResult; stale: boolean
           ).map(([label, n]) => (
             <div key={label} className="border border-slate-200 rounded-xl p-3">
               <div className="text-2xl font-semibold text-slate-900">{n}</div>
-              <div className="text-xs font-semibold text-slate-500">{label}</div>
+              <div className="text-[13px] font-semibold text-slate-500">{label}</div>
             </div>
           ))}
         </div>
@@ -370,7 +343,7 @@ function ImportPreview({ result, stale }: { result: ImportResult; stale: boolean
       {issues.length > 0 && (
         <div className="border border-slate-200 rounded-xl max-h-72 overflow-y-auto divide-y divide-slate-100">
           {issues.map((issue, i) => (
-            <div key={i} className="px-3 py-2 text-xs flex gap-2">
+            <div key={i} className="px-3 py-2 text-[13px] flex gap-2">
               <span className={`font-semibold shrink-0 ${issue.level === "error" ? "text-rose-700" : "text-amber-700"}`}>
                 {issue.level === "error" ? "ERROR" : "WARN"}
               </span>
@@ -384,12 +357,12 @@ function ImportPreview({ result, stale }: { result: ImportResult; stale: boolean
       )}
       {result.preview.length > 0 && (
         <details className="border border-slate-200 rounded-xl">
-          <summary className="px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer">
+          <summary className="px-3 py-2 text-[13px] font-bold text-slate-700 cursor-pointer">
             Preview parsed questions ({result.preview.length})
           </summary>
           <div className="max-h-[28rem] overflow-y-auto divide-y divide-slate-100">
             {result.preview.map((q, i) => (
-              <div key={i} className="p-3 text-xs space-y-1.5">
+              <div key={i} className="p-3 text-[13px] space-y-1.5">
                 <div className="font-bold text-slate-900">
                   Q{q.questionNumber}
                   {q.section && <span className="ml-2 font-normal text-slate-500">{q.section}</span>}
@@ -411,7 +384,7 @@ function ImportPreview({ result, stale }: { result: ImportResult; stale: boolean
                       }`}
                     >
                       <span className="font-semibold mr-1">{k}.</span>
-                      {q.options[k] || <em className="text-rose-600">empty</em>}
+                      {q.options[k] || <em className="text-rose-700">empty</em>}
                     </li>
                   ))}
                 </ul>

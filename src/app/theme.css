@@ -1,0 +1,282 @@
+/* ==========================================================================
+   TOKENS. Every colour in the portal comes from here, once for light and once
+   for dark. ".light" can also be put on part of a page (the mock exam room) to
+   keep it light while the rest of the portal is dark.
+   ========================================================================== */
+:root,
+.light {
+  color-scheme: light;
+
+  --background: #ffffff;
+  --foreground: #17171d;
+  --card: #ffffff;
+  --lift: #ffffff; /* menus, dialogs, toasts */
+  --ink: #17171d; /* the main button */
+  --ink-hover: #32323d;
+  --on-ink: #ffffff;
+  --admin-ground: #f1f1f4;
+  --side: #17171d; /* admin sidebar */
+
+  --g-50: #f5f5f7;
+  --g-100: #ececef;
+  --g-200: #dedee3;
+  --g-300: #c4c4cd;
+  --g-400: #85858f;
+  --g-500: #686873;
+  --g-600: #52525d;
+  --g-700: #3f3f4a;
+  --g-800: #292932;
+  --g-900: #17171d;
+  --g-950: #0d0d12;
+
+  /* right / wrong / careful / information */
+  --ok-50: #e9f7ee;
+  --ok-100: #d5efdd;
+  --ok-200: #b4e0c3;
+  --ok-300: #86cb9e;
+  --ok-500: #2c9a55;
+  --ok-600: #1b7f42;
+  --ok-700: #176b38;
+  --ok-800: #14582f;
+  --ok-900: #104726;
+  --bad-50: #fdeeee;
+  --bad-100: #fadcdc;
+  --bad-200: #f4bfbf;
+  --bad-300: #ea9797;
+  --bad-500: #d63b3b;
+  --bad-600: #c22a2a;
+  --bad-700: #a92121;
+  --bad-800: #8d1d1d;
+  --bad-900: #701919;
+  --warn-50: #fff6df;
+  --warn-100: #feebb9;
+  --warn-200: #f8d98a;
+  --warn-300: #efc257;
+  --warn-500: #d89410;
+  --warn-600: #b27405;
+  --warn-700: #8f5b04;
+  --warn-800: #744a07;
+  --warn-900: #5a3a09;
+  --info-50: #edf2fd;
+  --info-100: #dae5fb;
+  --info-200: #bcd0f7;
+  --info-500: #3a72dd;
+  --info-600: #235bc6;
+  --info-700: #1d4ca6;
+  --info-800: #1a3f87;
+  --vio-50: #f1effd;
+  --vio-200: #d3ccf7;
+  --vio-500: #6a55dd;
+  --vio-600: #523dc9;
+  --vio-700: #4330aa;
+
+  /* Question statuses: the same in every exam, so students never relearn them. */
+  --st-answered: #1b7f42;
+  --st-answered-text: #176b38;
+  --st-wrong: #c22a2a;
+  --st-wrong-text: #a92121;
+  --st-marked: #5b3fa0;
+  --st-not-visited: #ececef;
+  --st-not-visited-line: #b5b5c0;
+
+  --raise: 0 1px 2px rgb(13 13 18 / 0.06), 0 12px 32px -8px rgb(13 13 18 / 0.18);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0f0f13;
+  --foreground: #f1f1f5;
+  --card: #18181e;
+  --lift: #22222a;
+  --ink: #f1f1f5;
+  --ink-hover: #ffffff;
+  --on-ink: #17171d;
+  --admin-ground: #0f0f13;
+  --side: #15151b;
+
+  --g-50: #1a1a21;
+  --g-100: #25252e;
+  --g-200: #30303b;
+  --g-300: #464653;
+  --g-400: #82828f;
+  --g-500: #9a9aa7;
+  --g-600: #b2b2be;
+  --g-700: #c9c9d3;
+  --g-800: #dedee6;
+  --g-900: #f1f1f5;
+  --g-950: #ffffff;
+
+  --ok-50: #11261a;
+  --ok-100: #173523;
+  --ok-200: #1f4a30;
+  --ok-300: #2d6b45;
+  --ok-500: #2c9a55;
+  --ok-600: #1b7f42;
+  --ok-700: #6fd394;
+  --ok-800: #93e0b0;
+  --ok-900: #b9edcc;
+  --bad-50: #2d1517;
+  --bad-100: #401b1e;
+  --bad-200: #5a2529;
+  --bad-300: #803439;
+  --bad-500: #e05252;
+  --bad-600: #c22a2a;
+  --bad-700: #ff9c9c;
+  --bad-800: #ffb5b5;
+  --bad-900: #ffcfcf;
+  --warn-50: #2a200c;
+  --warn-100: #3b2d10;
+  --warn-200: #544016;
+  --warn-300: #785c1e;
+  --warn-500: #dda02a;
+  --warn-600: #e4ac3f;
+  --warn-700: #f0c060;
+  --warn-800: #f5cf82;
+  --warn-900: #fadfa8;
+  --info-50: #131f38;
+  --info-100: #1a2b4d;
+  --info-200: #25406f;
+  --info-500: #5a8df0;
+  --info-600: #235bc6;
+  --info-700: #9abcff;
+  --info-800: #b6cfff;
+  --vio-50: #1e1a38;
+  --vio-200: #3a3168;
+  --vio-500: #8672f0;
+  --vio-600: #523dc9;
+  --vio-700: #bdb1ff;
+
+  --st-answered: #1f8f4b;
+  --st-answered-text: #6fd394;
+  --st-wrong: #d23c3c;
+  --st-wrong-text: #ff9c9c;
+  --st-marked: #7455c4;
+  --st-not-visited: #25252e;
+  --st-not-visited-line: #464653;
+
+  --raise: 0 0 0 1px rgb(255 255 255 / 0.06), 0 16px 40px -8px rgb(0 0 0 / 0.7);
+}
+
+/* ==========================================================================
+   EXAM COLOURS. data-exam-theme on any element paints what is inside it.
+     exam-dark     big colour fields (white text)
+     exam-primary  buttons and bars (white text)
+     exam-ink      coloured text and icons on the page
+     exam-tint     soft background      exam-line  its border
+     exam-on-dark  secondary text on a colour field
+     exam-pop      a filled bubble on a colour field
+   ========================================================================== */
+:root,
+[data-exam-theme="main"] {
+  --exam-dark: #1f1f28;
+  --exam-primary: #33333f;
+  --exam-primary-hover: #17171d;
+  --exam-ink: #292932;
+  --exam-tint: #f0f0f3;
+  --exam-line: #d6d6dd;
+  --exam-on-dark: #c6c6d2;
+  --exam-pop: #ffffff;
+  --exam-font: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+[data-exam-theme="cat"] {
+  --exam-dark: #0f2f6b;
+  --exam-primary: #1a56c4;
+  --exam-primary-hover: #1446a3;
+  --exam-ink: #1449ad;
+  --exam-tint: #eaf1fd;
+  --exam-line: #c5d6f5;
+  --exam-on-dark: #bcd2fb;
+  --exam-pop: #a3c8ff;
+  --exam-font: var(--font-noto), ui-sans-serif, system-ui, sans-serif;
+}
+[data-exam-theme="nmat"] {
+  --exam-dark: #06473a;
+  --exam-primary: #08775a;
+  --exam-primary-hover: #065f48;
+  --exam-ink: #066249;
+  --exam-tint: #e4f5ee;
+  --exam-line: #b9dfd1;
+  --exam-on-dark: #b5e5d4;
+  --exam-pop: #7ce5bf;
+  --exam-font: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+}
+[data-exam-theme="snap"] {
+  --exam-dark: #7d0f3d;
+  --exam-primary: #b81a55;
+  --exam-primary-hover: #971245;
+  --exam-ink: #a3154a;
+  --exam-tint: #fdebf1;
+  --exam-line: #f2c3d4;
+  --exam-on-dark: #ffc9dc;
+  --exam-pop: #ffa3c1;
+  --exam-font: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
+}
+[data-exam-theme="cmat"] {
+  --exam-dark: #a33806;
+  --exam-primary: #bc480a;
+  --exam-primary-hover: #9a3906;
+  --exam-ink: #a03b06;
+  --exam-tint: #fff0e5;
+  --exam-line: #f6cfb3;
+  --exam-on-dark: #ffdfca;
+  --exam-pop: #ffc873;
+  --exam-font: var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
+}
+[data-exam-theme="surprise"] {
+  --exam-dark: #35249b;
+  --exam-primary: #4b36d1;
+  --exam-primary-hover: #3b29ad;
+  --exam-ink: #4330bf;
+  --exam-tint: #efedfd;
+  --exam-line: #d3ccf7;
+  --exam-on-dark: #d6cfff;
+  --exam-pop: #bfb3ff;
+  --exam-font: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Dark: colour fields and buttons keep their colour; soft backgrounds, lines and text change. */
+.dark,
+.dark [data-exam-theme="main"]:not(.light, .light *) {
+  --exam-dark: #26262f;
+  --exam-primary: #565666;
+  --exam-primary-hover: #676779;
+  --exam-ink: #dedee6;
+  --exam-tint: #23232b;
+  --exam-line: #3b3b47;
+}
+.dark [data-exam-theme="cat"]:not(.light, .light *) {
+  --exam-primary: #2a66d6;
+  --exam-primary-hover: #3b77e6;
+  --exam-ink: #9cc0ff;
+  --exam-tint: #14213b;
+  --exam-line: #29426f;
+}
+.dark [data-exam-theme="nmat"]:not(.light, .light *) {
+  --exam-primary: #0b7d5f;
+  --exam-primary-hover: #0f8c6b;
+  --exam-ink: #74dab6;
+  --exam-tint: #0e2a22;
+  --exam-line: #1d4d3f;
+}
+.dark [data-exam-theme="snap"]:not(.light, .light *) {
+  --exam-primary: #c4245f;
+  --exam-primary-hover: #d5326e;
+  --exam-ink: #ff9fbe;
+  --exam-tint: #34131f;
+  --exam-line: #662640;
+}
+.dark [data-exam-theme="cmat"]:not(.light, .light *) {
+  --exam-primary: #c04b0c;
+  --exam-primary-hover: #cf5510;
+  --exam-ink: #ffb07c;
+  --exam-tint: #331b0c;
+  --exam-line: #663617;
+}
+.dark [data-exam-theme="surprise"]:not(.light, .light *) {
+  --exam-primary: #5b46e0;
+  --exam-primary-hover: #6c58ee;
+  --exam-ink: #bdb1ff;
+  --exam-tint: #1f1a3d;
+  --exam-line: #41367e;
+}

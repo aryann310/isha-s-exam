@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Flag, MessageCircle, Send } from "lucide-react";
+import { Flag, Send } from "lucide-react";
+import { Notice } from "@/components/advisor/parts";
 import { renderMarkdownWithMath } from "@/lib/render-markdown";
 import { reportAdvisorMessageAction, requestMoreAdvisorMessagesAction } from "@/server/actions/test-advisor";
 
@@ -41,8 +42,9 @@ export function AdvisorChat({ endpoint, greeting, description, emptyReadOnly, me
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "nearest" });
-  }, [messages]);
+    // Follow a new message, but leave the page where it is when it first opens.
+    if (messages !== initial) end.current?.scrollIntoView({ block: "nearest" });
+  }, [messages, initial]);
 
   const left = allowance?.left ?? 0;
   const canSend = configured && !readOnly && !streaming && left > 0;
@@ -100,85 +102,83 @@ export function AdvisorChat({ endpoint, greeting, description, emptyReadOnly, me
   };
 
   return (
-    <section aria-labelledby="chat" className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="chat" className="font-heading text-2xl font-semibold text-gray-900 flex items-center gap-2">
-          <MessageCircle className="w-5 h-5 text-gray-700" aria-hidden /> Talk to your advisor
-        </h2>
+    <section aria-labelledby="chat" className="overflow-hidden rounded-3xl border border-gray-200">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 p-6 pb-0 sm:p-9 sm:pb-0">
+        <div className="max-w-2xl">
+          <h2 id="chat" className="font-heading text-3xl font-bold text-gray-900">
+            Talk to your advisor
+          </h2>
+          <p className="mt-1.5 text-gray-600">
+            {description ?? "Ask about any question in this test, your timing, your mistakes or your next test. Answers follow the official solutions."}
+          </p>
+        </div>
         {allowance && !readOnly && (
-          <span className={`text-sm font-semibold rounded-full px-3 py-1 ${left > 0 ? "bg-gray-100 text-gray-900" : "bg-amber-100 text-amber-900"}`}>
+          <span className={`chip h-8! px-3.5! text-sm! ${left > 0 ? "" : "bg-amber-100! text-amber-900!"}`}>
             {left} of {allowance.limit} chats left today
           </span>
         )}
       </div>
-      <p className="text-sm text-gray-600 mt-1">
-        {description ?? "Ask about any question in this test, your timing, your mistakes or your next test. Answers follow the official solutions."}
-      </p>
 
-      <div className="mt-5 space-y-4" aria-live="polite">
-        {greeting && !readOnly && configured && (
-          <div className="max-w-[95%] bg-gray-50 border border-gray-200 rounded-2xl rounded-bl-md px-4 py-3 text-gray-900">{greeting}</div>
-        )}
+      <div className="space-y-4 p-6 sm:p-9" aria-live="polite">
+        {greeting && !readOnly && configured && <p className="max-w-[92%] rounded-3xl rounded-bl-lg bg-gray-100 px-5 py-3.5 text-gray-900 sm:max-w-[80%]">{greeting}</p>}
         {messages.length === 0 && !readOnly && configured && (
           <div className="flex flex-wrap gap-2">
-            {suggestions.map((s) => (
+            {suggestions.map((x) => (
               <button
-                key={s}
+                key={x}
                 type="button"
                 disabled={!canSend}
-                onClick={() => void send(s)}
-                className="text-sm text-gray-800 bg-gray-50 border border-gray-200 hover:bg-gray-100 rounded-full px-3 py-1.5 text-left disabled:opacity-50"
+                onClick={() => void send(x)}
+                className="rounded-full border border-gray-300 px-4 py-2 text-left text-[15px] font-medium text-gray-900 transition-colors hover:border-exam-primary hover:bg-exam-tint disabled:opacity-50"
               >
-                {s}
+                {x}
               </button>
             ))}
           </div>
         )}
-        {messages.length === 0 && readOnly && <p className="text-sm text-gray-600">{emptyReadOnly ?? "No conversation for this test yet."}</p>}
+        {messages.length === 0 && readOnly && <p className="text-gray-600">{emptyReadOnly ?? "No conversation for this test yet."}</p>}
 
         {messages.map((m) =>
           m.role === "user" ? (
             <div key={m.id} className="flex justify-end">
-              <p className="max-w-[85%] bg-gray-900 text-white rounded-2xl rounded-br-md px-4 py-2.5 whitespace-pre-wrap break-words">{m.content}</p>
+              <p className="max-w-[92%] whitespace-pre-wrap break-words rounded-3xl rounded-br-lg bg-exam-primary text-white px-5 py-3 sm:max-w-[80%]">{m.content}</p>
             </div>
           ) : (
-            <div key={m.id} className="max-w-[95%]">
-              <div className="bg-gray-50 border border-gray-200 rounded-2xl rounded-bl-md px-4 py-3">
+            <div key={m.id} className="max-w-[92%] sm:max-w-[80%]">
+              <div className="w-fit max-w-full rounded-3xl rounded-bl-lg bg-gray-100 text-gray-900 px-5 py-3.5">
                 {m.content ? (
-                  <div className="prose prose-sm max-w-none text-gray-900 break-words" dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(m.content) }} />
+                  <div className="prose max-w-none overflow-x-auto break-words text-gray-900" dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(m.content) }} />
                 ) : (
-                  <p className="text-sm text-gray-500">Thinking…</p>
+                  <p role="status" className="flex h-6 items-center gap-1.5">
+                    <span className="sr-only">Your advisor is thinking</span>
+                    {[0, 1, 2].map((i) => (
+                      <span key={i} aria-hidden className="size-2.5 animate-pulse rounded-full bg-gray-500" style={{ animationDelay: `${i * 200}ms` }} />
+                    ))}
+                  </p>
                 )}
               </div>
               {m.id !== "streaming" && !m.id.startsWith("local-") && (
-                <div className="mt-1 ml-1 text-xs">
+                <div className="ml-2 mt-1.5 text-sm">
                   {m.reported ? (
-                    <span className="text-gray-500">Reported. An admin will check this answer.</span>
+                    <span className="text-gray-600">Reported. An admin will check this answer.</span>
                   ) : readOnly ? null : reporting === m.id ? (
-                    <div className="flex flex-col sm:flex-row gap-2 mt-1">
+                    <div className="mt-1 flex flex-col gap-2 sm:flex-row">
                       <label className="sr-only" htmlFor={`note-${m.id}`}>
                         What is wrong with this answer?
                       </label>
-                      <input
-                        id={`note-${m.id}`}
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                        placeholder="What is wrong? (optional)"
-                        className="flex-1 border border-gray-300 rounded-lg px-3 h-9 text-sm"
-                        maxLength={500}
-                      />
+                      <input id={`note-${m.id}`} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What is wrong? (optional)" className="field h-10! flex-1" maxLength={500} />
                       <div className="flex gap-2">
-                        <button type="button" onClick={() => void report(m.id)} className="h-9 px-3 rounded-lg bg-gray-900 text-white text-sm font-semibold">
+                        <button type="button" onClick={() => void report(m.id)} className="btn btn-solid btn-sm">
                           Send report
                         </button>
-                        <button type="button" onClick={() => setReporting(null)} className="h-9 px-3 rounded-lg border border-gray-300 text-sm">
+                        <button type="button" onClick={() => setReporting(null)} className="btn btn-line btn-sm">
                           Cancel
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => setReporting(m.id)} className="inline-flex items-center gap-1 text-gray-500 hover:text-gray-900">
-                      <Flag className="w-3 h-3" aria-hidden /> Report this answer
+                    <button type="button" onClick={() => setReporting(m.id)} className="inline-flex min-h-8 items-center gap-1.5 text-gray-600 hover:text-gray-900">
+                      <Flag className="size-3.5" aria-hidden /> Report this answer
                     </button>
                   )}
                 </div>
@@ -187,32 +187,28 @@ export function AdvisorChat({ endpoint, greeting, description, emptyReadOnly, me
           )
         )}
         <div ref={end} />
+
+        {error && <Notice tone="bad">{error}</Notice>}
+        {!readOnly && !configured && <Notice>The advisor is not switched on yet. The admin needs to add the Anthropic API key.</Notice>}
+        {!readOnly && configured && left <= 0 && (
+          <Notice tone="careful">
+            <span className="flex flex-wrap items-center justify-between gap-3">
+              You have no advisor chats left today. They reset at midnight.
+              {requested ? (
+                <strong className="font-semibold">Request sent to the admin.</strong>
+              ) : (
+                <button type="button" onClick={() => void askForMore()} className="btn btn-solid btn-sm">
+                  Ask the admin for more
+                </button>
+              )}
+            </span>
+          </Notice>
+        )}
       </div>
-
-      {error && (
-        <p role="alert" className="text-sm text-st-not-answered-text bg-red-50 border border-red-200 rounded-lg px-4 py-3 mt-4">
-          {error}
-        </p>
-      )}
-
-      {!readOnly && !configured && <p className="text-sm text-gray-600 mt-4">The advisor is not switched on yet. The admin needs to add the Anthropic API key.</p>}
-
-      {!readOnly && configured && left <= 0 && (
-        <div className="mt-4 bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-sm text-gray-800 flex flex-wrap items-center justify-between gap-3">
-          <span>You have no advisor chats left today. They reset at midnight.</span>
-          {requested ? (
-            <span className="font-semibold">Request sent to the admin.</span>
-          ) : (
-            <button type="button" onClick={() => void askForMore()} className="h-9 px-3 rounded-lg bg-gray-900 text-white font-semibold">
-              Ask the admin for more
-            </button>
-          )}
-        </div>
-      )}
 
       {!readOnly && configured && left > 0 && (
         <form
-          className="mt-5 flex gap-2"
+          className="flex items-end gap-2 border-t border-gray-200 p-3 sm:p-4"
           onSubmit={(e) => {
             e.preventDefault();
             void send(input);
@@ -231,18 +227,13 @@ export function AdvisorChat({ endpoint, greeting, description, emptyReadOnly, me
                 void send(input);
               }
             }}
-            rows={2}
+            rows={1}
             maxLength={1500}
-            placeholder="e.g. Why is the answer to Q14 C and not B?"
-            className="flex-1 resize-none border border-gray-300 rounded-xl px-3 py-2 text-[15px] focus:outline-none focus:ring-2 focus:ring-gray-900"
+            placeholder="Why is the answer to Q14 C and not B?"
+            className="field h-auto! max-h-40 min-h-12 flex-1 resize-none rounded-3xl! py-3 [field-sizing:content]"
           />
-          <button
-            type="submit"
-            disabled={!canSend || !input.trim()}
-            className="self-end inline-flex items-center gap-1.5 h-11 px-4 rounded-xl bg-gray-900 text-white font-semibold disabled:opacity-50"
-          >
-            <Send className="w-4 h-4" aria-hidden />
-            {streaming ? "…" : "Send"}
+          <button type="submit" disabled={!canSend || !input.trim()} aria-label="Send" className="btn btn-exam size-12! px-0!">
+            <Send className="size-5" aria-hidden />
           </button>
         </form>
       )}

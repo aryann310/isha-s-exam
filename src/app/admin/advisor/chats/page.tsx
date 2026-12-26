@@ -28,16 +28,15 @@ export default async function AdminChatsPage({ searchParams }: { searchParams: P
   return (
     <>
       <PageHeader
-        eyebrow="People"
         title="Advisor chats"
         description="Every conversation students have had with the AI advisor, saved. Open one to read it in full."
         actions={<Link href="/admin/advisor" className={btnCls.secondary}>Advisor settings and reports</Link>}
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <StatCard label="Conversations" value={chats.length} icon={MessagesSquare} accent="blue" hint={`${questions} question${questions === 1 ? "" : "s"} asked`} />
-        <StatCard label="Students who chatted" value={people} icon={Users} accent="green" />
-        <StatCard label="Answers waiting to be checked" value={openReports} icon={Flag} accent="saffron" hint={openReports ? "Reported by students" : "Nothing reported"} href={openReports ? "/admin/advisor" : undefined} />
+        <StatCard label="Conversations" value={chats.length} icon={MessagesSquare} hint={`${questions} question${questions === 1 ? "" : "s"} asked`} />
+        <StatCard label="Students who chatted" value={people} icon={Users} />
+        <StatCard label="Answers waiting to be checked" value={openReports} icon={Flag} hint={openReports ? "Reported by students" : "Nothing reported"} href={openReports ? "/admin/advisor" : undefined} />
       </div>
 
       <Card
@@ -45,7 +44,7 @@ export default async function AdminChatsPage({ searchParams }: { searchParams: P
         action={
           <form className="flex items-center gap-2" action="/admin/advisor/chats">
             <label htmlFor="student" className="sr-only">Student</label>
-            <select id="student" name="student" defaultValue={studentId ?? ""} className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm">
+            <select id="student" name="student" defaultValue={studentId ?? ""} className="rounded-lg border border-slate-300 bg-card px-2.5 py-1.5 text-sm">
               <option value="">All students</option>
               {students.map((s) => (
                 <option key={s.id} value={s.id}>{s.name}{s.username ? ` (@${s.username})` : ""}</option>
@@ -83,9 +82,9 @@ export default async function AdminChatsPage({ searchParams }: { searchParams: P
                         {c.openReports > 0 && <Badge tone="amber"><Flag className="size-3" aria-hidden /> {c.openReports} reported</Badge>}
                       </p>
                       {c.closed ? (
-                        <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500"><Lock className="size-3" aria-hidden /> Closed with the surprise test&apos;s solutions (24 h after the test)</p>
+                        <p className="mt-0.5 flex items-center gap-1 text-[13px] text-slate-500"><Lock className="size-3" aria-hidden /> Closed with the surprise test&apos;s solutions (24 h after the test)</p>
                       ) : (
-                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">{c.lastRole === "assistant" ? "Advisor: " : "Student: "}{c.lastPreview}</p>
+                        <p className="mt-0.5 line-clamp-1 text-[13px] text-slate-500">{c.lastRole === "assistant" ? "Advisor: " : "Student: "}{c.lastPreview}</p>
                       )}
                     </td>
                     <td className={`${tableCls.td} tabular-nums text-slate-700`}>{c.questions}</td>

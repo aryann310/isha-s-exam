@@ -35,4 +35,3 @@ export function FilterForm({ children, className = "" }: { children: ReactNode; 
   );
 }
 
-export const filterFieldCls = "rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:outline-none";

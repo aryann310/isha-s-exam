@@ -1,5 +1,6 @@
 "use client";
 
+import { X, ImageIcon } from "lucide-react";
 import { useState, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -219,13 +220,13 @@ export function QuestionEditorForm({
   };
 
   return (
-    <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs h-fit space-y-4">
+    <div className="bg-card p-6 rounded-2xl h-fit space-y-4">
       <div className="flex justify-between items-center pb-2 border-b border-slate-100">
         <div>
-          <h3 className="text-lg font-semibold text-slate-900">
+          <h3 className="font-heading text-xl font-bold text-slate-900">
             {editingQuestion ? `Edit Question #${editingQuestion.questionNumber}` : "Add Question"}
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-[13px] text-slate-500">
             {editingQuestion ? "Updating question in:" : "Adding to:"}{" "}
             <span className="font-bold text-slate-800">{currentPaperTitle}</span>
           </p>
@@ -234,18 +235,15 @@ export function QuestionEditorForm({
           <button
             type="button"
             onClick={() => setPreviewMode(!previewMode)}
-            className={`text-xs font-bold px-2.5 py-1.5 rounded-lg border transition-colors ${
-              previewMode
-                ? "bg-slate-900 text-white border-slate-900"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200"
-            }`}
+            aria-pressed={previewMode}
+            className={`btn btn-sm ${previewMode ? "btn-solid" : "btn-line"}`}
           >
-            {previewMode ? "✏️ Edit Mode" : "👁️ Live Preview"}
+            {previewMode ? "Edit" : "Preview"}
           </button>
           {editingQuestion && (
             <Link
               href={`/admin/questions?paperId=${paperId}`}
-              className="text-xs text-rose-600 hover:underline font-semibold"
+              className="text-[13px] text-rose-700 hover:underline font-semibold"
             >
               Cancel Edit
             </Link>
@@ -255,7 +253,7 @@ export function QuestionEditorForm({
 
       {statusMessage && (
         <div
-          className={`p-3 rounded-xl text-xs font-bold flex justify-between items-center ${
+          className={`p-3 rounded-xl text-[13px] font-bold flex justify-between items-center ${
             statusMessage.isError
               ? "bg-rose-50 text-rose-800 border border-rose-200"
               : "bg-emerald-50 text-emerald-800 border border-emerald-200"
@@ -263,17 +261,17 @@ export function QuestionEditorForm({
         >
           <span>{statusMessage.text}</span>
           <button type="button" onClick={() => setStatusMessage(null)} className="ml-2 font-semibold">
-            ✕
+            <X className="size-4" aria-label="Close" />
           </button>
         </div>
       )}
 
       {/* Live Preview Mode */}
       {previewMode ? (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-500 pb-2 border-b border-slate-200">
+        <div className="bg-slate-100 rounded-xl p-5 space-y-4">
+          <div className="flex items-center justify-between text-[13px] font-bold text-slate-500 pb-2 border-b border-slate-200">
             <span>Student Live Preview (Question #{questionNumber})</span>
-            <span className="bg-white border px-2 py-0.5 rounded text-slate-800">{difficulty}</span>
+            <span className="bg-card border px-2 py-0.5 rounded text-slate-800">{difficulty}</span>
           </div>
 
           <div
@@ -282,7 +280,7 @@ export function QuestionEditorForm({
           />
 
           {questionType === "TITA" && (
-            <div className="p-2.5 rounded-lg border text-xs bg-emerald-50 border-emerald-400 font-bold text-emerald-950">
+            <div className="p-2.5 rounded-lg border text-[13px] bg-emerald-50 border-emerald-400 font-bold text-emerald-950">
               Typed answer: <span className="font-mono">{correctAnswer || "(not set)"}</span>
             </div>
           )}
@@ -291,10 +289,10 @@ export function QuestionEditorForm({
             {questionType !== "TITA" && Object.entries(options).filter(([key, val]) => key !== "E" || val?.trim()).map(([key, val]) => (
               <div
                 key={key}
-                className={`p-2.5 rounded-lg border text-xs flex items-start gap-2 ${
+                className={`p-2.5 rounded-lg border text-[13px] flex items-start gap-2 ${
                   correctAnswer === key
                     ? "bg-emerald-50 border-emerald-400 font-bold text-emerald-950"
-                    : "bg-white border-slate-200 text-slate-800"
+                    : "bg-card border-slate-200 text-slate-800"
                 }`}
               >
                 <span className="w-5 h-5 rounded bg-slate-100 font-bold flex items-center justify-center shrink-0">
@@ -302,7 +300,7 @@ export function QuestionEditorForm({
                 </span>
                 <span dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(val || "(Empty)") }} />
                 {correctAnswer === key && (
-                  <span className="ml-auto text-[10px] bg-emerald-600 text-white px-1.5 py-0.5 rounded">
+                  <span className="ml-auto text-xs bg-emerald-600 text-white px-1.5 py-0.5 rounded">
                     Correct Key
                   </span>
                 )}
@@ -311,21 +309,21 @@ export function QuestionEditorForm({
           </div>
 
           {hint && (
-            <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-950">
+            <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-[13px] text-amber-950">
               <span className="font-bold block mb-1">Hint:</span>
               <div dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(hint) }} />
             </div>
           )}
 
           {explanation && (
-            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-950">
+            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-[13px] text-blue-950">
               <span className="font-bold block mb-1">Explanation:</span>
               <div dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(explanation) }} />
             </div>
           )}
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs font-semibold">
+        <form onSubmit={handleSubmit} className="space-y-4 text-[13px] font-semibold">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-slate-700 mb-1">Question Number</label>
@@ -334,7 +332,7 @@ export function QuestionEditorForm({
                 value={questionNumber}
                 onChange={(e) => setQuestionNumber(parseInt(e.target.value, 10) || 1)}
                 required
-                className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
               />
             </div>
             <div>
@@ -342,7 +340,7 @@ export function QuestionEditorForm({
               <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg p-2.5 text-sm bg-white focus:ring-2 focus:ring-slate-900 outline-none"
+                className="w-full border border-slate-300 rounded-lg p-2.5 text-sm bg-card outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
               >
                 <option value="Easy">Easy</option>
                 <option value="Medium">Medium</option>
@@ -358,7 +356,7 @@ export function QuestionEditorForm({
                 value={section}
                 onChange={(e) => setSection(e.target.value)}
                 placeholder="e.g. Quantitative Techniques"
-                className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
               />
             </div>
             <div>
@@ -367,7 +365,7 @@ export function QuestionEditorForm({
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
                 placeholder="e.g. Geometry & Diagrams"
-                className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
               />
             </div>
           </div>
@@ -382,19 +380,19 @@ export function QuestionEditorForm({
               value={questionText}
               onChange={(e) => setQuestionText(e.target.value)}
               placeholder="Enter the question text statement (e.g. In the figure below, find the area of shaded region...)"
-              className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+              className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
             />
           </div>
 
           {/* Diagram Attachment Box */}
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+          <div className="bg-slate-100 rounded-xl p-3.5 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-base">🖼️</span>
-                <span className="font-bold text-slate-900">Question Diagram / Image</span>
+                <ImageIcon className="size-5 shrink-0 text-slate-600" aria-hidden />
+                <span className="font-bold text-slate-900">Diagram</span>
                 {attachedDiagram && (
-                  <span className="bg-emerald-100 text-emerald-800 text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                    ✓ Attached (Will be saved)
+                  <span className="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2 py-0.5 rounded-full">
+                    Saved with the question
                   </span>
                 )}
               </div>
@@ -404,19 +402,19 @@ export function QuestionEditorForm({
                 type="file"
                 accept="image/*"
                 onChange={handleImageSelect}
-                className="hidden"
+                className="sr-only"
                 id="question-diagram-picker"
               />
               <label
                 htmlFor="question-diagram-picker"
-                className="cursor-pointer bg-white border border-slate-300 hover:border-slate-900 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg transition-colors shadow-2xs hover:bg-slate-50"
+                className="btn btn-sm btn-line bg-card"
               >
-                {attachedDiagram ? "Change Image" : "+ Attach Diagram"}
+                {attachedDiagram ? "Change" : "Attach"}
               </label>
             </div>
 
             {isProcessingImage && (
-              <div className="text-xs text-slate-500 flex items-center gap-2 py-1">
+              <div className="text-[13px] text-slate-500 flex items-center gap-2 py-1">
                 <span className="w-3.5 h-3.5 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
                 Optimizing and embedding diagram...
               </div>
@@ -425,24 +423,24 @@ export function QuestionEditorForm({
             {attachedDiagram && !isProcessingImage && (
               <div className="space-y-2.5 pt-2 border-t border-slate-200">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold text-slate-600 shrink-0">Caption:</span>
+                  <span className="text-xs font-bold text-slate-600 shrink-0">Caption:</span>
                   <input
                     type="text"
                     value={diagramCaption}
                     onChange={(e) => setDiagramCaption(e.target.value)}
                     placeholder="e.g. Figure 1"
-                    className="text-xs border border-slate-300 rounded px-2 py-1 bg-white flex-1 focus:ring-1 focus:ring-slate-900 outline-none"
+                    className="text-[13px] border border-slate-300 rounded px-2 py-1 bg-card flex-1 focus:ring-1 focus:ring-slate-900 outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleRemoveDiagram}
-                    className="text-xs text-rose-600 hover:text-rose-800 font-bold px-2 py-1 rounded hover:bg-rose-50"
+                    className="text-[13px] text-rose-700 hover:text-rose-800 font-bold px-2 py-1 rounded hover:bg-rose-50"
                   >
-                    ✕ Remove
+                    Remove
                   </button>
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-lg p-2 flex justify-center items-center max-h-40 overflow-hidden">
+                <div className="bg-card border border-slate-200 rounded-lg p-2 flex justify-center items-center max-h-40 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={attachedDiagram}
@@ -472,7 +470,7 @@ export function QuestionEditorForm({
                     if (value === "MCQ" && !["A", "B", "C", "D", "E"].includes(correctAnswer)) setCorrectAnswer("A");
                     if (value === "TITA" && ["A", "B", "C", "D", "E"].includes(correctAnswer)) setCorrectAnswer("");
                   }}
-                  className={`py-2 rounded-lg border text-xs font-bold ${questionType === value ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-300"}`}
+                  className={`py-2 rounded-lg border text-[13px] font-bold ${questionType === value ? "bg-ink text-on-ink border-slate-900" : "bg-card text-slate-700 border-slate-300"}`}
                 >
                   {label}
                 </button>
@@ -493,7 +491,7 @@ export function QuestionEditorForm({
                     optKey === "E" ? "Option E (optional, for five-option papers such as NMAT)" : `Option ${optKey} text (supports math $...$)`
                   }
                   required={questionType === "MCQ" && optKey !== "E"}
-                  className="flex-1 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                  className="flex-1 border border-slate-300 rounded-lg p-2 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
                 />
               </div>
             ))}
@@ -507,7 +505,7 @@ export function QuestionEditorForm({
                 onChange={(e) => setCorrectAnswer(e.target.value)}
                 placeholder="e.g. 42 (use | for alternatives, e.g. 0.5|1/2)"
                 required
-                className="w-full border border-slate-300 rounded-lg p-2.5 bg-white text-sm font-mono focus:ring-2 focus:ring-slate-900 outline-none"
+                className="w-full border border-slate-300 rounded-lg p-2.5 bg-card text-sm font-mono outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
               />
             </div>
           ) : (
@@ -516,7 +514,7 @@ export function QuestionEditorForm({
             <select
               value={correctAnswer}
               onChange={(e) => setCorrectAnswer(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg p-2.5 bg-white text-sm font-bold focus:ring-2 focus:ring-slate-900 outline-none"
+              className="w-full border border-slate-300 rounded-lg p-2.5 bg-card text-sm font-bold outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
             >
               <option value="A">Option A</option>
               <option value="B">Option B</option>
@@ -536,7 +534,7 @@ export function QuestionEditorForm({
               value={explanation}
               onChange={(e) => setExplanation(e.target.value)}
               placeholder="Step-by-step solution shown in Practice mode and post-exam review..."
-              className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+              className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
             />
           </div>
 
@@ -547,7 +545,7 @@ export function QuestionEditorForm({
               value={hint}
               onChange={(e) => setHint(e.target.value)}
               placeholder="Shown during the test when the student clicks Show hint. Leave empty for no hint."
-              className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+              className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
             />
           </div>
 
@@ -555,13 +553,13 @@ export function QuestionEditorForm({
             <button
               type="submit"
               disabled={isPending}
-              className="flex-1 bg-slate-900 text-white font-bold py-3 rounded-lg hover:bg-slate-800 disabled:opacity-50 transition-colors text-sm shadow-sm flex items-center justify-center gap-2"
+              className="btn btn-solid flex-1"
             >
               {isPending
                 ? "Saving to Database..."
                 : editingQuestion
                 ? "Save Changes"
-                : "+ Add Question"}
+                : "Add question"}
             </button>
           </div>
         </form>

@@ -84,7 +84,7 @@ export function ExamCalculator({ onClose }: { onClose: () => void }) {
     setFresh(true);
   };
 
-  const key = "h-9 rounded border border-gray-300 bg-gradient-to-b from-white to-gray-100 hover:from-gray-50 hover:to-gray-200 text-sm font-semibold text-gray-800 active:translate-y-px";
+  const key = "h-10 rounded-lg bg-card text-sm font-semibold text-gray-900 shadow-[0_1px_1px_rgb(0_0_0/0.12)] hover:bg-gray-50 active:translate-y-px active:shadow-none";
   const keys: Array<[string, () => void, string?]> = [
     ["MC", () => setMemory(0)],
     ["MR", () => show(memory)],
@@ -110,28 +110,28 @@ export function ExamCalculator({ onClose }: { onClose: () => void }) {
   ];
 
   return (
-    <div className="fixed z-50 top-28 right-4 md:right-[22rem] w-72 bg-gray-200 border border-gray-400 rounded shadow-2xl select-none">
-      <div className="flex justify-between items-center bg-exam-dark text-white px-3 py-1.5 rounded-t">
-        <span className="text-xs font-bold">Calculator</span>
-        <button onClick={onClose} className="text-white/90 hover:text-white text-sm font-bold" aria-label="Close calculator">
+    <div className="fixed z-50 top-28 right-4 md:right-[22rem] w-76 overflow-hidden rounded-3xl bg-gray-200 font-sans shadow-lift select-none">
+      <div className="flex justify-between items-center bg-exam-dark text-white pl-5 pr-2 py-1.5">
+        <span className="font-semibold">Calculator</span>
+        <button onClick={onClose} className="size-9 rounded-full text-white hover:bg-white/15 text-sm font-bold" aria-label="Close calculator">
           ✕
         </button>
       </div>
-      <div className="p-2 space-y-2">
-        <div className="bg-white border border-gray-400 rounded px-2 py-1 text-right font-mono">
-          <div className="text-[11px] text-gray-500 h-4 flex justify-between">
+      <div className="p-3 space-y-3">
+        <div className="rounded-xl bg-card px-3 py-2 text-right font-mono">
+          <div className="text-xs text-gray-600 h-4 flex justify-between">
             <span>{memory !== 0 ? "M" : ""}</span>
             <span>{expr}</span>
           </div>
-          <div className="text-xl text-gray-900 truncate">{display}</div>
+          <div className="text-2xl text-gray-900 truncate">{display}</div>
         </div>
-        <div className="grid grid-cols-5 gap-1">
+        <div className="grid grid-cols-5 gap-1.5">
           {keys.map(([label, fn, kind]) => (
             <button
               key={label}
               type="button"
               onClick={fn}
-              className={`${key} ${kind === "op" ? "text-exam-dark" : ""} ${kind === "eq" ? "row-span-2 h-auto bg-none bg-exam-dark text-white hover:opacity-90" : ""} ${
+              className={`${key} ${kind === "op" ? "text-exam-ink" : ""} ${kind === "eq" ? "row-span-2 h-auto bg-exam-dark! text-white hover:opacity-90" : ""} ${
                 kind === "zero" ? "col-span-2" : ""
               }`}
             >

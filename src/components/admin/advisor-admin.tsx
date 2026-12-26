@@ -34,11 +34,11 @@ export function AdvisorLimitForm({ userId, limit, suggested }: { userId: string;
         onChange={(e) => setValue(e.target.value)}
         className="w-20 rounded-lg border border-slate-200 px-2 py-1.5 text-sm tabular-nums"
       />
-      <span className="text-xs text-slate-500">/ day</span>
+      <span className="text-[13px] text-slate-500">/ day</span>
       <button type="submit" disabled={busy} className={btnCls.secondary}>
         {busy ? "Saving…" : "Save"}
       </button>
-      {msg && <span className="text-xs text-slate-600">{msg}</span>}
+      {msg && <span className="text-[13px] text-slate-600">{msg}</span>}
     </form>
   );
 }

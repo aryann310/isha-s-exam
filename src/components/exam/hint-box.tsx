@@ -12,12 +12,12 @@ export function HintBox({ hint, onOpen, className = "" }: { hint: string; onOpen
   return (
     <div className={className}>
       {open ? (
-        <div role="note" aria-label="Hint" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950">
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-800 mb-1.5">
+        <div role="note" aria-label="Hint" className="rounded-2xl bg-amber-50 p-5">
+          <p className="mb-1.5 flex items-center gap-2 font-semibold text-amber-900">
             <Lightbulb className="w-4 h-4" aria-hidden />
             Hint
           </p>
-          <div className="prose prose-sm max-w-none text-amber-950" dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(hint) }} />
+          <div className="prose max-w-none text-gray-900" dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(hint) }} />
         </div>
       ) : (
         <button
@@ -26,7 +26,7 @@ export function HintBox({ hint, onOpen, className = "" }: { hint: string; onOpen
             setOpen(true);
             onOpen?.();
           }}
-          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md border border-amber-300 bg-amber-50 text-amber-900 text-sm font-semibold hover:bg-amber-100"
+          className="btn btn-sm bg-amber-100 text-amber-900 hover:bg-amber-200"
         >
           <Lightbulb className="w-4 h-4" aria-hidden />
           Show hint

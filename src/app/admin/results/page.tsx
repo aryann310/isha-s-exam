@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { getResults, RESULTS_PAGE_SIZE, type ResultsFilter } from "@/server/admin-data";
 import { formatDateTime, formatDuration, formatMarks, formatPercent, isCompleted } from "@/lib/admin-format";
-import { Card, EmptyState, ModeBadge, PageHeader, StatusBadge, btnCls, tableCls } from "@/components/admin/ui";
-import { FilterForm, filterFieldCls } from "@/components/admin/filter-form";
+import { Card, EmptyState, ModeBadge, PageHeader, StatusBadge, btnCls, tableCls, filterFieldCls } from "@/components/admin/ui";
+import { FilterForm } from "@/components/admin/filter-form";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -91,24 +91,24 @@ export default async function AdminResultsPage({ searchParams }: { searchParams:
                     <tr key={a.id} className={tableCls.tr}>
                       <td className={tableCls.td}>
                         <p className="font-medium text-slate-900">{a.user.name}</p>
-                        <p className="text-xs text-slate-500">{a.user.email}</p>
+                        <p className="text-[13px] whitespace-nowrap text-slate-500">{a.user.email}</p>
                       </td>
                       <td className={tableCls.td}>
                         <p className="text-slate-800">{a.paper.title}</p>
-                        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500"><ModeBadge mode={a.mode} />{a.paper.exam.name}</div>
+                        <div className="mt-0.5 flex items-center gap-1.5 text-[13px] text-slate-500"><ModeBadge mode={a.mode} />{a.paper.exam.name}</div>
                       </td>
-                      <td className={`${tableCls.td} text-right tabular-nums`}>
+                      <td className={`${tableCls.td} whitespace-nowrap text-right tabular-nums`}>
                         {done ? (
                           <>
                             <span className="font-medium text-slate-900">{formatMarks(a.score)}</span>
                             <span className="text-slate-400"> / {formatMarks(a.maxMarks)}</span>
-                            <p className="text-xs text-slate-500">{formatPercent(a.percent, 1)}</p>
+                            <p className="text-[13px] text-slate-500">{formatPercent(a.percent, 1)}</p>
                           </>
                         ) : (
                           <span className="text-slate-400">—</span>
                         )}
                       </td>
-                      <td className={`${tableCls.td} text-right tabular-nums`}>
+                      <td className={`${tableCls.td} whitespace-nowrap text-right tabular-nums`}>
                         {done ? (
                           <>
                             <span className="text-emerald-700">{a.correct ?? 0}</span>
@@ -121,15 +121,15 @@ export default async function AdminResultsPage({ searchParams }: { searchParams:
                           <span className="text-slate-400">—</span>
                         )}
                       </td>
-                      <td className={`${tableCls.td} text-right tabular-nums`}>{done ? formatPercent(a.accuracy) : "—"}</td>
-                      <td className={`${tableCls.td} text-right tabular-nums`}>{done ? formatDuration(a.timeTaken) : "—"}</td>
+                      <td className={`${tableCls.td} whitespace-nowrap text-right tabular-nums`}>{done ? formatPercent(a.accuracy) : "—"}</td>
+                      <td className={`${tableCls.td} whitespace-nowrap text-right tabular-nums`}>{done ? formatDuration(a.timeTaken) : "—"}</td>
                       <td className={tableCls.td}><StatusBadge status={a.status} /></td>
                       <td className={`${tableCls.td} whitespace-nowrap text-slate-500`}>{formatDateTime(a.startedAt)}</td>
                       <td className={`${tableCls.td} text-right`}>
                         {done ? (
-                          <Link href={`/solutions/${a.id}`} className="text-sm text-slate-600 hover:text-slate-900">Review →</Link>
+                          <Link href={`/solutions/${a.id}`} className="font-semibold text-slate-900 underline-offset-4 hover:underline">Review</Link>
                         ) : (
-                          <Link href="/admin/live" className="text-sm text-slate-600 hover:text-slate-900">Live →</Link>
+                          <Link href="/admin/live" className="font-semibold text-slate-900 underline-offset-4 hover:underline">Live</Link>
                         )}
                       </td>
                     </tr>

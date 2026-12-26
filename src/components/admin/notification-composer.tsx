@@ -11,7 +11,7 @@ const BODY_MAX = 600;
 type LinkChoice = "none" | "paper" | "surprise" | "analytics" | "exams" | "custom";
 const FIXED_LINKS: Record<string, string> = { surprise: "/surprise", analytics: "/analytics", exams: "/exams" };
 
-const inputCls = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900";
+const inputCls = "w-full rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900";
 const labelCls = "block text-sm font-medium text-slate-800 mb-1.5";
 
 export function NotificationComposer({
@@ -101,7 +101,7 @@ export function NotificationComposer({
           className={`${inputCls} resize-y`}
           required
         />
-        <p className="mt-1 text-right text-xs tabular-nums text-slate-500">
+        <p className="mt-1 text-right text-[13px] tabular-nums text-slate-500">
           {body.length} / {BODY_MAX}
         </p>
       </div>
@@ -146,7 +146,7 @@ export function NotificationComposer({
           {(["ALL", "SELECTED"] as const).map((a) => (
             <label
               key={a}
-              className={`cursor-pointer rounded-lg border px-3 py-2 text-sm font-medium ${audience === a ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"}`}
+              className={`cursor-pointer rounded-lg border px-3 py-2 text-sm font-medium ${audience === a ? "border-slate-900 bg-ink text-on-ink" : "border-slate-300 bg-card text-slate-800 hover:bg-slate-50"}`}
             >
               <input type="radio" name="audience" value={a} checked={audience === a} onChange={() => setAudience(a)} className="sr-only" />
               {a === "ALL" ? `All students (${students.length})` : "Chosen students"}
@@ -178,26 +178,26 @@ export function NotificationComposer({
                   <label className="flex cursor-pointer items-center gap-2.5 px-3 py-1.5 text-sm hover:bg-slate-50">
                     <input type="checkbox" checked={chosen.has(s.id)} onChange={() => toggle(s.id)} className="size-4 accent-slate-900" />
                     <span className="text-slate-900">{s.name}</span>
-                    {s.username && <span className="text-xs text-slate-500">@{s.username}</span>}
+                    {s.username && <span className="text-[13px] text-slate-500">@{s.username}</span>}
                   </label>
                 </li>
               ))}
             </ul>
-            <p className="border-t border-slate-200 px-3 py-2 text-xs text-slate-600">{chosen.size} chosen</p>
+            <p className="border-t border-slate-200 px-3 py-2 text-[13px] text-slate-600">{chosen.size} chosen</p>
           </div>
         )}
       </fieldset>
 
       <div>
         <p className={labelCls}>Preview</p>
-        <div className="flex gap-3 rounded-2xl bg-slate-900 p-4 text-white">
+        <div className="flex gap-3 rounded-2xl bg-ink p-4 text-on-ink">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15">
             <Bell className="size-4" aria-hidden />
           </span>
           <div className="min-w-0">
             <p className="text-sm font-semibold">{title.trim() || "Your title"}</p>
             <p className="mt-0.5 whitespace-pre-line break-words text-sm text-white/75">{body.trim() || "Your message"}</p>
-            {link && <span className="mt-2.5 inline-flex h-8 items-center rounded-lg bg-white px-3 text-sm font-semibold text-slate-900">Open →</span>}
+            {link && <span className="mt-2.5 inline-flex h-8 items-center rounded-lg bg-card px-3 text-sm font-semibold text-slate-900">Open</span>}
           </div>
         </div>
       </div>
@@ -237,7 +237,7 @@ export function AnnounceNowButton({ paperId }: { paperId: string }) {
   const [err, setErr] = useState<string | null>(null);
   return (
     <span className="flex items-center gap-2">
-      {err && <span className="text-xs text-rose-700">{err}</span>}
+      {err && <span className="text-[13px] text-rose-700">{err}</span>}
       <button
         type="button"
         disabled={busy}
@@ -278,7 +278,7 @@ export function TestPushButton() {
         <Bell className="size-4" aria-hidden />
         {busy ? "Sending…" : "Send a test alert to my devices"}
       </button>
-      {msg && <span className={`text-xs ${msg.ok ? "text-emerald-700" : "text-rose-700"}`}>{msg.text}</span>}
+      {msg && <span className={`text-[13px] ${msg.ok ? "text-emerald-700" : "text-rose-700"}`}>{msg.text}</span>}
     </span>
   );
 }
