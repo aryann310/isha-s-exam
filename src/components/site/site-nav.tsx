@@ -2,18 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, MessagesSquare, Sparkles } from "lucide-react";
+import { BarChart3, MessagesSquare, RotateCcw, Sparkles } from "lucide-react";
 
-/** Student tabs in the site header: the exam list, the Surprise Test, the student's analytics and advisor chats. */
+/** Student tabs in the site header: the exam list, the Surprise Test, revision of past mistakes, the student's analytics and advisor chats. */
 export function SiteNav() {
   const path = usePathname() ?? "";
   const surprise = path.startsWith("/surprise");
   const analytics = path.startsWith("/analytics");
+  const revise = path.startsWith("/revise");
   const chats = path.startsWith("/chats");
   const exams = !surprise && path.startsWith("/exams");
-  const tab = "inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors";
+  const tab = "inline-flex items-center gap-1.5 h-9 px-2 sm:px-3 rounded-lg text-[13px] sm:text-sm font-semibold whitespace-nowrap transition-colors";
   return (
-    <nav aria-label="Sections" className="flex items-center gap-1">
+    <nav aria-label="Sections" className="flex items-center justify-between sm:justify-start sm:gap-1 min-w-0 overflow-x-auto [scrollbar-width:none]">
       <Link
         href="/exams"
         aria-current={exams ? "page" : undefined}
@@ -28,8 +29,15 @@ export function SiteNav() {
         className={`${tab} ${surprise ? "bg-exam-primary text-white" : "text-exam-primary hover:bg-exam-tint"}`}
       >
         <Sparkles className="w-4 h-4 hidden sm:block" aria-hidden />
-        <span className="sm:hidden">Surprise</span>
-        <span className="hidden sm:inline">Surprise Test</span>
+        Surprise
+      </Link>
+      <Link
+        href="/revise"
+        aria-current={revise ? "page" : undefined}
+        className={`${tab} ${revise ? "bg-gray-900 text-white" : "text-gray-700 hover:bg-gray-100"}`}
+      >
+        <RotateCcw className="w-4 h-4 hidden sm:block" aria-hidden />
+        Revise
       </Link>
       <Link
         href="/analytics"
@@ -37,8 +45,7 @@ export function SiteNav() {
         className={`${tab} ${analytics ? "bg-gray-900 text-white" : "text-gray-700 hover:bg-gray-100"}`}
       >
         <BarChart3 className="w-4 h-4 hidden sm:block" aria-hidden />
-        <span className="sm:hidden">Analytics</span>
-        <span className="hidden sm:inline">My analytics</span>
+        Analytics
       </Link>
       <Link
         href="/chats"
@@ -46,8 +53,7 @@ export function SiteNav() {
         className={`${tab} ${chats ? "bg-gray-900 text-white" : "text-gray-700 hover:bg-gray-100"}`}
       >
         <MessagesSquare className="w-4 h-4 hidden sm:block" aria-hidden />
-        <span className="sm:hidden">Chats</span>
-        <span className="hidden sm:inline">My chats</span>
+        Chats
       </Link>
     </nav>
   );

@@ -7,7 +7,7 @@ function fetchCF(path) {
       path: '/client/v4/accounts/6eebbfe31dffd79ddc350f1be6218bca' + path,
       method: 'GET',
       headers: {
-        'Authorization': 'Bearer d5b6515fd7d58606e2c21c046e32dff9',
+        'Authorization': `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`,
         'Content-Type': 'application/json'
       }
     }, res => {

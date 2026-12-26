@@ -15,6 +15,7 @@ import {
 } from "@/lib/exam-patterns";
 import type { Attempt, Paper } from "@prisma/client";
 import { isSurprisePaper } from "@/lib/surprise";
+import { timeTakenOf } from "@/lib/active-time";
 
 export interface AttemptContext {
   attempt: Attempt;
@@ -213,7 +214,9 @@ export async function finalizeAttempt(attemptId: string, status: "SUBMITTED" | "
     // Time the test stood paused (or closed before an admin reopened it) is not time taken.
     const pausedSeconds =
       attempt.pausedSeconds + (attempt.pausedAt ? Math.max(0, Math.round((submittedAt.getTime() - attempt.pausedAt.getTime()) / 1000)) : 0);
-    const timeTaken = Math.max(0, Math.floor((submittedAt.getTime() - attempt.startedAt.getTime()) / 1000) - pausedSeconds);
+    const clockTime = Math.max(0, Math.floor((submittedAt.getTime() - attempt.startedAt.getTime()) / 1000) - pausedSeconds);
+    // Practice may sit open for days: only the time spent answering counts.
+    const timeTaken = timeTakenOf({ ...attempt, timeTaken: clockTime });
 
     await tx.attempt.update({
       where: { id: attemptId },
