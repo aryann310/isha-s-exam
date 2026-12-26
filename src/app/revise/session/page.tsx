@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
@@ -6,9 +7,31 @@ import { themeForPaper } from "@/lib/exam-theme";
 import { SiteHeader } from "@/components/site/site-header";
 import { RevisionSession, type RevisionQuestion } from "@/components/revise/revision-session";
 import { canHideOptions, dailyProgress, pickAhead, pickChosen, pickSitting, SITTING_SIZE, splitPassage } from "@/lib/revision-plan";
+import { DAY_MS, inDays, istDayStart } from "@/lib/revision";
 import { countItems, filterPool, getRevision } from "@/server/revision";
 
 export const dynamic = "force-dynamic";
+
+function NothingReady({ title, count, days, dailyLeft }: { title: string; count: number; days: number | null; dailyLeft: number }) {
+  return (
+    <section className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 text-center">
+      <h1 className="font-heading text-3xl font-semibold text-gray-900">Up to date</h1>
+      <p className="mt-3 text-gray-700">
+        You have revised every mistake from {title} for now ({count}).{days ? ` The next ones come back ${inDays(days)}.` : ""}
+      </p>
+      <div className="mt-6 flex flex-col sm:flex-row justify-center gap-3">
+        {dailyLeft > 0 && (
+          <Link href="/revise/session" className="inline-flex items-center justify-center bg-gray-900 hover:bg-gray-800 text-white font-semibold px-6 h-11 rounded-lg">
+            Continue today&apos;s set &rarr;
+          </Link>
+        )}
+        <Link href="/revise" className="inline-flex items-center justify-center border border-gray-300 bg-white hover:bg-gray-100 text-gray-900 font-semibold px-6 h-11 rounded-lg">
+          Back to Revise
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 export default async function RevisionSessionPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const session = await getSession();
@@ -21,14 +44,26 @@ export default async function RevisionSessionPage({ searchParams }: { searchPara
 
   // Either the next part of today's set, or the section, topic or paper the student picked.
   const now = new Date();
-  const { items: all, focus } = await getRevision(session.userId as string);
+  const { items: all, focus, goal } = await getRevision(session.userId as string);
   const items = filterPool(all, filter);
-  const today = dailyProgress(all, focus?.slug ?? null, now);
+  const today = dailyProgress(all, focus?.slug ?? null, now, goal);
   let queue;
   if (chosen) queue = pickChosen(items, SITTING_SIZE);
   else {
-    queue = pickSitting(all, focus?.slug ?? null, now, extra ? SITTING_SIZE : Math.min(SITTING_SIZE, today.left));
+    queue = pickSitting(all, focus?.slug ?? null, now, extra ? SITTING_SIZE : Math.min(SITTING_SIZE, today.left), goal);
     if (extra && !queue.length) queue = pickAhead(all, now, SITTING_SIZE);
+  }
+  if (!queue.length && chosen && items.length) {
+    // Nothing of what was picked is ready: say so, and when it comes back.
+    const back = items.flatMap((i) => (i.dueAt ? [i.dueAt.getTime()] : [])).sort((a, b) => a - b)[0];
+    return (
+      <div className="min-h-screen bg-gray-50 flex flex-col">
+        <SiteHeader name={(session.username as string) || (session.name as string) || "Student"} isAdmin={session.role === "ADMIN"} back={{ href: "/revise", label: "Revise" }} />
+        <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+          <NothingReady title={filter.paper ? items[0].paperTitle : filter.topic ?? filter.section ?? items[0].examName} count={items.length} days={back ? Math.max(1, Math.round((back - istDayStart(now).getTime()) / DAY_MS)) : null} dailyLeft={today.left} />
+        </main>
+      </div>
+    );
   }
   if (!queue.length) redirect(filter.exam ? `/revise?exam=${encodeURIComponent(filter.exam)}` : "/revise");
 

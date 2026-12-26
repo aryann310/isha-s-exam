@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import type { Attempt, Paper, Question, AttemptAnswer } from "@prisma/client";
 import { saveAnswerAction, submitExamAction } from "@/server/actions/engine";
@@ -88,10 +88,18 @@ export function ExamEngine({ attempt, paper, questions, initialAnswers, theme }:
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  // The solution opens below the options, often off screen: bring it into view, and start the next question at its top.
+  const solutionRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [justChecked, setJustChecked] = useState<string | null>(null);
+  useEffect(() => {
+    if (justChecked) solutionRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [justChecked]);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
 
   const navigateTo = (idx: number) => {
     setCurrentIndex(idx);
+    panelRef.current?.scrollTo({ top: 0 });
     const q = questions[idx];
     if (q) {
       setVisited((prev) => (prev.has(q.id) ? prev : new Set(prev).add(q.id)));
@@ -202,6 +210,7 @@ export function ExamEngine({ attempt, paper, questions, initialAnswers, theme }:
             explanation: res.explanation,
           },
         }));
+        setJustChecked(currentQuestion.id);
       }
     } catch {
       setSaveStatus("error");
@@ -302,7 +311,7 @@ export function ExamEngine({ attempt, paper, questions, initialAnswers, theme }:
       {/* BODY */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* LEFT MAIN: QUESTION */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col justify-between">
+        <div ref={panelRef} className="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col justify-between">
           <div className="max-w-4xl w-full mx-auto pb-24">
             {/* Section tabs: jump straight to any part of the paper */}
             {showSectionTabs && (
@@ -471,7 +480,7 @@ export function ExamEngine({ attempt, paper, questions, initialAnswers, theme }:
             {/* ON-THE-SPOT SOLUTION CARD (Shown after clicking confirm) */}
             {isConfirmed && results[currentQuestion.id] && (
               <div className="mt-8 p-6 md:p-8 bg-gray-50 border border-gray-200 rounded-2xl shadow-xs animate-in fade-in duration-300">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-gray-200">
+                <div ref={solutionRef} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-gray-200">
                   <div className="space-y-1">
                     <span
                       className={`text-2xl font-bold ${

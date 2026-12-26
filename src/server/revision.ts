@@ -7,9 +7,10 @@ import { prisma } from "@/lib/prisma";
 import { isAnswerCorrect, isAnswered, sectionKey } from "@/lib/exam-patterns";
 import { examDayStatus } from "@/lib/exam-date";
 import { hasRelapsed, LEARNED_BOX, revisionState } from "@/lib/revision";
-import { heldBack, type PlanItem } from "@/lib/revision-plan";
+import { DAILY_GOAL, heldBack, type PlanItem } from "@/lib/revision-plan";
+import { buildPlan, type PlanFinish, type PlanPaper, type StudyPlan } from "@/lib/study-plan";
 import { isSurprisePaper, surpriseReviewOver } from "@/lib/surprise";
-import { isPaperExpired } from "@/server/paper-expiry";
+import { isPaperClosed, isPaperExpired, isPaperUpcoming, notExpired } from "@/server/paper-expiry";
 import { untimedPending } from "@/server/untimed";
 
 export interface RevisionItem extends PlanItem {
@@ -33,6 +34,10 @@ export interface Revision {
   waiting: WaitingTest[];
   /** The exam being prepared for: the next one with a date, else the one practised last. */
   focus: { slug: string; name: string } | null;
+  /** The day-by-day plan to that exam, when it has a date. */
+  plan: StudyPlan | null;
+  /** Questions to revise today. */
+  goal: number;
 }
 
 export interface RevisionFilter {
@@ -54,7 +59,6 @@ async function loadAttempts({ userId, paperId, questionId }: Scope) {
       status: true,
       endsAt: true,
       pausedAt: true,
-      incorrect: true,
       unattempted: true,
       untimedEndedAt: true,
       startedAt: true,
@@ -85,7 +89,70 @@ async function loadAttempts({ userId, paperId, questionId }: Scope) {
       return !surpriseReviewOver(g.attempt, now);
     })
     .map((g) => g.attempt);
-  return { all: gates.map((g) => g.attempt), open, waiting: held.waiting.map((g) => g.attempt) };
+  return { all: gates.map((g) => g.attempt), open, waiting: held.waiting.map((g) => g.attempt), live: new Set(gates.filter((g) => g.live).map((g) => g.attempt.id)) };
+}
+
+type Loaded = Awaited<ReturnType<typeof loadAttempts>>;
+
+/** How many different questions were missed in papers held back, over all their tries. */
+async function heldMistakes(loaded: Loaded): Promise<Map<string, number>> {
+  const count = new Map<string, number>();
+  const papers = loaded.waiting.map((a) => a.paperId);
+  if (!papers.length) return count;
+  const keys = new Map(
+    (await prisma.question.findMany({ where: { paperId: { in: papers } }, select: { id: true, questionType: true, correctAnswer: true } })).map((q) => [q.id, q])
+  );
+  for (const paperId of papers) {
+    const last = new Map<string, { at: Date; right: boolean }>();
+    for (const x of loaded.all.filter((a) => a.paperId === paperId).flatMap((a) => [...a.answers, ...a.untimedAnswers])) {
+      const q = keys.get(x.questionId);
+      if (!q || !isAnswered(x.selectedAnswer)) continue;
+      const cur = last.get(q.id);
+      if (!cur || x.answeredAt > cur.at) last.set(q.id, { at: x.answeredAt, right: isAnswerCorrect(q.questionType, q.correctAnswer, String(x.selectedAnswer)) });
+    }
+    count.set(paperId, [...last.values()].filter((x) => !x.right).length);
+  }
+  return count;
+}
+
+/** A try counts as having taken the paper once this share of it was answered; a practice this far in is worth finishing. */
+const TAKEN_SHARE = 0.3;
+const UNDER_WAY_SHARE = 0.1;
+
+interface DatedExam {
+  slug: string;
+  examDate: Date | null;
+  papers: Array<{ id: string; title: string; year: number; totalQuestions: number; durationSeconds: number; opensAt: Date | null; closedAt: Date | null }>;
+}
+
+function planFor(exam: DatedExam, loaded: Loaded, items: RevisionItem[], now: Date): StudyPlan | null {
+  if (!exam.examDate) return null;
+  const byId = new Map(exam.papers.map((p) => [p.id, p]));
+  const answered = (a: Loaded["all"][number]) => a.answers.length / Math.max(1, byId.get(a.paperId)?.totalQuestions ?? 1);
+  const mine = loaded.all.filter((a) => byId.has(a.paperId));
+  const underWay = new Map(
+    mine.filter((a) => a.status === "IN_PROGRESS" && (loaded.live.has(a.id) || (a.mode === "PRACTICE" && answered(a) >= UNDER_WAY_SHARE))).map((a) => [a.paperId, a.id])
+  );
+  const held = new Set(loaded.waiting.map((a) => a.id));
+  const papers: PlanPaper[] = exam.papers
+    .filter((p) => !isPaperUpcoming(p, now) && !isPaperClosed(p, now))
+    .map((p) => ({ id: p.id, title: p.title, year: p.year, minutes: Math.round(p.durationSeconds / 60), openAttemptId: underWay.get(p.id) ?? null }));
+  const finished: PlanFinish[] = mine
+    .filter((a) => a.status !== "IN_PROGRESS" && answered(a) >= TAKEN_SHARE)
+    .map((a) => {
+      const endedAt = a.submittedAt ?? a.startedAt;
+      const missed = items.filter((i) => i.paperId === a.paperId && i.lastWrongAt);
+      return {
+        attemptId: a.id,
+        paperId: a.paperId,
+        title: byId.get(a.paperId)!.title,
+        endedAt,
+        pending: held.has(a.id),
+        mistakes: missed.length,
+        redone: missed.filter((i) => i.lastReviewedAt && i.lastReviewedAt > endedAt).length,
+      };
+    });
+  return buildPlan({ examDate: exam.examDate, now, papers, finished });
 }
 
 async function buildPool(scope: Scope, attempts: Awaited<ReturnType<typeof loadAttempts>>["open"]): Promise<RevisionItem[]> {
@@ -157,15 +224,30 @@ export const getRevision = cache(async (userId: string): Promise<Revision> => {
   const now = new Date();
   const [loaded, dated] = await Promise.all([
     loadAttempts({ userId }),
-    prisma.exam.findMany({ where: { isActive: true, examDate: { gt: now } }, orderBy: { examDate: "asc" }, select: { slug: true, name: true }, take: 1 }),
+    prisma.exam.findMany({
+      where: { isActive: true, examDate: { gt: now } },
+      orderBy: { examDate: "asc" },
+      take: 1,
+      select: {
+        slug: true,
+        name: true,
+        examDate: true,
+        papers: { where: { isActive: true, ...notExpired() }, select: { id: true, title: true, year: true, totalQuestions: true, durationSeconds: true, opensAt: true, closedAt: true } },
+      },
+    }),
   ]);
   const last = loaded.all
     .filter((a) => !isSurprisePaper(a.paper) && (!a.paper.exam.examDate || examDayStatus(a.paper.exam.examDate, now) !== "past"))
     .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())[0];
+  const [items, missed] = await Promise.all([buildPool({ userId }, loaded.open), heldMistakes(loaded)]);
+  const next = dated[0] ?? null;
+  const plan = next && planFor(next, loaded, items, now);
   return {
-    items: await buildPool({ userId }, loaded.open),
-    waiting: loaded.waiting.filter((a) => (a.incorrect ?? 0) > 0).map((a) => ({ attemptId: a.id, title: a.paper.title, wrong: a.incorrect ?? 0 })),
-    focus: dated[0] ?? (last ? { slug: last.paper.exam.slug, name: last.paper.exam.name } : null),
+    items,
+    waiting: loaded.waiting.map((a) => ({ attemptId: a.id, title: a.paper.title, wrong: missed.get(a.paperId) ?? 0 })).filter((w) => w.wrong > 0),
+    focus: next ? { slug: next.slug, name: next.name } : last ? { slug: last.paper.exam.slug, name: last.paper.exam.name } : null,
+    plan,
+    goal: plan?.goal ?? DAILY_GOAL,
   };
 });
 

@@ -12,10 +12,10 @@ export default async function RevisePage({ searchParams }: { searchParams: Promi
   const session = await getSession();
   if (!session) redirect("/login");
   const sp = await searchParams;
-  const { items: pool, waiting, focus } = await getRevision(session.userId as string);
+  const { items: pool, waiting, focus, goal, plan } = await getRevision(session.userId as string);
   const now = new Date();
-  const today = dailyProgress(pool, focus?.slug ?? null, now);
-  const extra = pickSitting(pool, focus?.slug ?? null, now, 10).length || pickAhead(pool, now, 10).length;
+  const today = dailyProgress(pool, focus?.slug ?? null, now, goal);
+  const extra = pickSitting(pool, focus?.slug ?? null, now, 10, goal).length || pickAhead(pool, now, 10).length;
   const ownExam = !!focus && pool.some((i) => i.examSlug === focus.slug);
   const others = focus ? [...new Set(relevantTo(pool, focus.slug).filter((i) => i.examSlug !== focus.slug).map((i) => i.examName))].sort() : [];
 
@@ -120,6 +120,15 @@ export default async function RevisePage({ searchParams }: { searchParams: Promi
                 <div className="h-full bg-white" style={{ width: `${today.goal ? (Math.min(today.done, today.goal) / today.goal) * 100 : 100}%` }} />
               </div>
             </section>
+
+            {plan && (
+              <p className="text-sm text-gray-700">
+                {plan.today.kind === "paper" ? "A short set today, because a full paper is the main job. " : ""}
+                <Link href="/plan" className="inline-flex items-center min-h-9 font-semibold text-gray-900 underline underline-offset-4">
+                  See your {focus!.name} plan
+                </Link>
+              </p>
+            )}
 
             {heldBack}
 

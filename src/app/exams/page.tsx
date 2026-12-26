@@ -13,6 +13,7 @@ import { ExamDayCard } from "@/components/site/exam-day-card";
 import { examDayStatus } from "@/lib/exam-date";
 import { dailyProgress } from "@/lib/revision-plan";
 import { getRevision } from "@/server/revision";
+import { TodayJob } from "@/components/plan/today-job";
 
 export const dynamic = "force-dynamic";
 
@@ -62,17 +63,20 @@ export default async function ExamsPage() {
     }),
     // An extra on this page: if it fails, the rest of the dashboard still opens.
     getRevision(userId)
-      .then((r) => dailyProgress(r.items, r.focus?.slug ?? null, new Date()))
+      .then((r) => ({ ...dailyProgress(r.items, r.focus?.slug ?? null, new Date(), r.goal), plan: r.plan, exam: r.focus }))
       .catch((err) => {
         console.error("dashboard: revision count failed:", err);
-        return { done: 0, left: 0, goal: 0 };
+        return { done: 0, left: 0, goal: 0, plan: null, exam: null };
       }),
   ]);
   // The latest few; a practice opened but never answered is not worth coming back to.
-  const running = open.filter((r) => r.mode === "MOCK" || r._count.answers > 0).slice(0, 3);
-  const hasToday = running.length > 0 || revision.goal > 0;
+  const planned = revision.plan?.today.kind === "paper" && !revision.plan.today.done ? revision.plan.today.paper.openAttemptId : null; // shown as the day's main job
+  // Going through the last paper is that day's revision: the general set waits until it is done.
+  const reviewing = revision.plan?.today.kind === "review" && !revision.plan.today.done && !revision.plan.today.finish.pending;
+  const running = open.filter((r) => r.id !== planned && (r.mode === "MOCK" || r._count.answers > 0)).slice(0, 3);
+  const hasToday = running.length > 0 || revision.goal > 0 || !!revision.plan;
   const ExamHeading = hasToday ? "h2" : "h1"; // the page's main heading is "Today" when there is something to do
-  const runningIds = new Set(running.map((r) => r.id));
+  const runningIds = new Set([...running.map((r) => r.id), planned]);
   const myAttempts = recentAttempts.filter((a) => !runningIds.has(a.id)).slice(0, 6);
   // Students only see exams that have at least one published paper.
   // The Surprise Test has its own tab, so it is left out of the exam grid.
@@ -108,7 +112,8 @@ export default async function ExamsPage() {
               Today
             </h1>
             <ul className="bg-white border border-gray-200 rounded-2xl divide-y divide-gray-200">
-              {revision.goal > 0 && (
+              {revision.plan && <TodayJob plan={revision.plan} examName={revision.exam!.name} />}
+              {revision.goal > 0 && !reviewing && (
                 <li className="px-5 py-4 flex items-center justify-between gap-4">
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-gray-900">Revise your mistakes</span>

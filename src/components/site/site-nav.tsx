@@ -11,7 +11,7 @@ export function SiteNav() {
   const analytics = path.startsWith("/analytics");
   const revise = path.startsWith("/revise");
   const chats = path.startsWith("/chats");
-  const exams = !surprise && path.startsWith("/exams");
+  const exams = !surprise && (path.startsWith("/exams") || path.startsWith("/plan"));
   const tab = "inline-flex items-center gap-1.5 h-9 px-2 sm:px-3 rounded-lg text-[13px] sm:text-sm font-semibold whitespace-nowrap transition-colors";
   return (
     <nav aria-label="Sections" className="flex items-center justify-between sm:justify-start sm:gap-1 min-w-0 overflow-x-auto [scrollbar-width:none]">

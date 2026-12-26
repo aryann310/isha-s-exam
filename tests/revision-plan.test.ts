@@ -37,7 +37,10 @@ test("the next exam comes first, then the same skills from other exams, never an
 test("a sitting mixes reviews and new mistakes, and at most two of a topic", () => {
   const due = many(30, { state: "due", dueAt: now, box: 1 });
   const picked = pickSitting([...due, ...many(30)], "cmat", now, 10);
-  assert.equal(picked.filter((i) => i.state === "due").length, 6);
+  // Reviews are piling up, so no new mistake is added; with fewer due, some are.
+  assert.equal(picked.filter((i) => i.state === "due").length, 10);
+  assert.equal(pickSitting([...due.slice(0, 15), ...many(30)], "cmat", now, 10).filter((i) => i.state === "due").length, 8);
+  assert.equal(pickSitting([...due.slice(0, 8), ...many(30)], "cmat", now, 10).filter((i) => i.state === "due").length, 6);
   assert.equal(new Set(picked.map((i) => i.questionId)).size, 10);
   const same = pickSitting([...many(8, { topic: "Averages" }), ...many(8)], "cmat", now, 10);
   assert.equal(same.filter((i) => i.topic === "Averages").length, 2);
@@ -50,6 +53,9 @@ test("the day's set ends, and practising ahead leaves out today's questions", ()
   const later = many(3, { state: "waiting", box: 1, lastReviewedAt: new Date(now.getTime() - 2 * DAY), dueAt: istDayStart(now, 3) });
   assert.deepEqual(dailyProgress([...doneToday, ...later, ...many(500)], "cmat", now), { done: 20, left: 0, goal: DAILY_GOAL });
   assert.deepEqual(dailyProgress(many(4), "cmat", now), { done: 0, left: 4, goal: 4 });
+  // Another exam's own subjects don't use up the day.
+  const ethics = many(20, { examSlug: "snap", section: "Ethics, Morality and Values", state: "waiting", lastReviewedAt: now, dueAt: istDayStart(now, 1) });
+  assert.deepEqual(dailyProgress([...ethics, ...many(40)], "cmat", now), { done: 0, left: 20, goal: 20 });
   assert.deepEqual(pickAhead([...doneToday, ...later], now, 10).map((i) => i.questionId), later.map((i) => i.questionId));
 });
 
@@ -86,9 +92,11 @@ test("questions stay out while the student may still answer them", () => {
   assert.equal(heldBack([a({})]).papers.size, 0);
   assert.deepEqual([...heldBack([a({}), a({ status: "IN_PROGRESS", live: true })]).papers], ["p"]);
   const pending = heldBack([a({ endedAt: old }), a({ pending: true })]);
-  assert.deepEqual([...pending.papers], ["p"]);
-  assert.equal(pending.waiting.length, 1);
-  // An older mock's phase left open doesn't hold the paper back once a later one is finished.
+  // A try finished for good already opened the solutions: a retake left part-way must not hide its mistakes.
+  assert.equal(pending.papers.size, 0);
+  const allOpen = heldBack([a({ endedAt: old, pending: true }), a({ pending: true })]);
+  assert.deepEqual([...allOpen.papers], ["p"]);
+  assert.deepEqual(allOpen.waiting.map((w) => w.endedAt), [now]);
   assert.equal(heldBack([a({ endedAt: old, pending: true }), a({})]).papers.size, 0);
   // Running again: held back, but not as "waiting for unanswered questions".
   assert.equal(heldBack([a({ pending: true }), a({ status: "IN_PROGRESS", live: true })]).waiting.length, 0);
@@ -98,6 +106,8 @@ test("options are hidden only when the question can be worked out without them",
   assert.ok(canHideOptions("A train 120 m long crosses a pole in 6 seconds. What is its speed in km/h?"));
   assert.ok(!canHideOptions("Which of the following is a prime number?"));
   assert.ok(!canHideOptions("He was ______ by the noise."));
+  assert.ok(!canHideOptions("Which of the below pendulums will have the highest time period?"));
+  assert.ok(!canHideOptions("Find the odd one out."));
 });
 
 test("long passages are split from their question; tables and short text are not", () => {
