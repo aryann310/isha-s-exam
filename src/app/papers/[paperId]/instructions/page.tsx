@@ -41,8 +41,9 @@ export default async function InstructionsPage({ params }: { params: Promise<{ p
     if (done > 0) redirect("/surprise");
   }
 
+  // Only a mock already running is resumed: a practice left open must not take its place.
   const running = await prisma.attempt.findFirst({
-    where: { userId: session.userId as string, paperId: paper.id, status: "IN_PROGRESS" },
+    where: { userId: session.userId as string, paperId: paper.id, status: "IN_PROGRESS", mode: "MOCK" },
     select: { id: true },
   });
   if (running) redirect(`/exam/${running.id}`);

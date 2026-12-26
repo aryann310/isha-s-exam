@@ -46,6 +46,8 @@ test("the paper day, then the review, then revision; a missed paper waits for th
   assert.equal(after(2, { redone: 25 }).today.kind, "revise");
   assert.equal(after(1, { pending: true, mistakes: 0 }).today.kind, "review");
   assert.equal(after(1, { mistakes: 0 }).today.kind, "revise");
+  // Put off, the paper no longer keeps the day's revision small.
+  assert.deepEqual([after(4).goal, after(8).goal], [GOAL_PAPER_DAY, GOAL_REVISE_DAY]);
   // Its day comes, and it stays today's job however long she waits.
   for (const d of [6, 9, 15]) {
     const j = after(d).today;

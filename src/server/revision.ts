@@ -94,7 +94,10 @@ async function loadAttempts({ userId, paperId, questionId }: Scope) {
 
 type Loaded = Awaited<ReturnType<typeof loadAttempts>>;
 
-/** How many different questions were missed in papers held back, over all their tries. */
+/**
+ * How many different questions were missed in papers held back, over all their tries. Answers of the untimed phase are
+ * left out: a count that moves with them would tell whether they are right while they can still be changed.
+ */
 async function heldMistakes(loaded: Loaded): Promise<Map<string, number>> {
   const count = new Map<string, number>();
   const papers = loaded.waiting.map((a) => a.paperId);
@@ -104,7 +107,7 @@ async function heldMistakes(loaded: Loaded): Promise<Map<string, number>> {
   );
   for (const paperId of papers) {
     const last = new Map<string, { at: Date; right: boolean }>();
-    for (const x of loaded.all.filter((a) => a.paperId === paperId).flatMap((a) => [...a.answers, ...a.untimedAnswers])) {
+    for (const x of loaded.all.filter((a) => a.paperId === paperId).flatMap((a) => a.answers)) {
       const q = keys.get(x.questionId);
       if (!q || !isAnswered(x.selectedAnswer)) continue;
       const cur = last.get(q.id);
@@ -133,7 +136,7 @@ function planFor(exam: DatedExam, loaded: Loaded, items: RevisionItem[], now: Da
   const underWay = new Map(
     mine.filter((a) => a.status === "IN_PROGRESS" && (loaded.live.has(a.id) || (a.mode === "PRACTICE" && answered(a) >= UNDER_WAY_SHARE))).map((a) => [a.paperId, a.id])
   );
-  const held = new Set(loaded.waiting.map((a) => a.id));
+  const held = new Map(loaded.waiting.map((a) => [a.paperId, a.id]));
   const papers: PlanPaper[] = exam.papers
     .filter((p) => !isPaperUpcoming(p, now) && !isPaperClosed(p, now))
     .map((p) => ({ id: p.id, title: p.title, year: p.year, minutes: Math.round(p.durationSeconds / 60), openAttemptId: underWay.get(p.id) ?? null }));
@@ -143,13 +146,14 @@ function planFor(exam: DatedExam, loaded: Loaded, items: RevisionItem[], now: Da
       const endedAt = a.submittedAt ?? a.startedAt;
       const missed = items.filter((i) => i.paperId === a.paperId && i.lastWrongAt);
       return {
-        attemptId: a.id,
+        attemptId: held.get(a.paperId) ?? a.id, // the try whose questions are still open, if any
         paperId: a.paperId,
         title: byId.get(a.paperId)!.title,
         endedAt,
-        pending: held.has(a.id),
+        pending: held.has(a.paperId),
         mistakes: missed.length,
-        redone: missed.filter((i) => i.lastReviewedAt && i.lastReviewedAt > endedAt).length,
+        // Also those revised before the test ended and not due again yet: there is nothing to redo in them now.
+        redone: missed.filter((i) => i.state === "waiting" || i.state === "learned" || (i.lastReviewedAt && i.lastReviewedAt > endedAt)).length,
       };
     });
   return buildPlan({ examDate: exam.examDate, now, papers, finished });

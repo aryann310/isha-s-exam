@@ -3,7 +3,7 @@
 // rest along instead of leaving a list of failures. Pure functions, no database access.
 import { DAY_MS, istDayStart } from "./revision.ts";
 
-/** Questions to revise a day. Fewer when a full paper is the main job. */
+/** Questions to revise a day. Fewer when a full paper is the main job, unless it has been put off since an earlier day. */
 export const GOAL_REVISE_DAY = 30;
 export const GOAL_PAPER_DAY = 10;
 /** Days kept free of new papers just before the exam. */
@@ -77,10 +77,12 @@ export function buildPlan({ examDate, now, papers, finished }: { examDate: Date;
 
   // When the next paper falls: spread over the days left, counted from the last one taken.
   let next = 0;
+  let overdue = false;
   if (latest) {
     const since = offset(latest.endedAt);
     const gap = Math.min(MAX_GAP, Math.max(MIN_GAP, Math.floor((lastSlot - since) / Math.max(1, todo.length))));
     next = Math.max(0, since + gap);
+    overdue = since + gap < 0;
   }
 
   let job: Job | null = null;
@@ -129,5 +131,5 @@ export function buildPlan({ examDate, now, papers, finished }: { examDate: Date;
   });
   days.push({ date: at(daysLeft), kind: "exam", title: null, until: null });
 
-  return { daysLeft, today: job, goal: job.kind === "paper" ? GOAL_PAPER_DAY : GOAL_REVISE_DAY, days, papersPlanned: slots.size };
+  return { daysLeft, today: job, goal: job.kind === "paper" && (job.done || !overdue) ? GOAL_PAPER_DAY : GOAL_REVISE_DAY, days, papersPlanned: slots.size };
 }
