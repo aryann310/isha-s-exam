@@ -4,11 +4,18 @@
 // the gaps to fit it was simulated and left fewer questions learned. Pure functions, no database access.
 import { istDayStart, LEARNED_BOX, type RevisionState } from "./revision.ts";
 
+/** Questions a day when there is no exam date to plan for (see study-plan.ts). */
 export const DAILY_GOAL = 20;
 export const SITTING_SIZE = 10;
-/** Share of a sitting kept for mistakes not revised yet, even when many reviews are due: for the next exam's, and others'. */
-// Chosen by simulating 527 mistakes over 47 days: a bigger share for others leaves reviews piling up unanswered.
-const NEW_SHARE = { own: 0.4, other: 0.1 };
+/**
+ * Share of a sitting kept for the exam's mistakes not revised yet. It shrinks as reviews build up: seeing a question
+ * once is worth little without its repeats. Simulated with nine new papers over 47 days, this brake more than doubles
+ * the mistakes learned. Other exams' new mistakes only fill what is left.
+ */
+function newShare(reviewsDue: number, goal: number): number {
+  if (reviewsDue > goal) return 0;
+  return reviewsDue > goal / 2 ? 0.2 : 0.4;
+}
 const MAX_PER_TOPIC = 2;
 
 export type Skill = "quant" | "logic" | "verbal" | "awareness" | "other";
@@ -53,10 +60,11 @@ export function relevantTo<T extends PlanItem>(items: T[], focus: string | null)
 export const reviewedToday = <T extends PlanItem>(items: T[], now: Date) => items.filter((i) => i.lastReviewedAt && i.lastReviewedAt >= istDayStart(now));
 
 /** Today's progress: questions done, still to do, and the size of the day's set. */
-export function dailyProgress(items: PlanItem[], focus: string | null, now: Date): { done: number; left: number; goal: number } {
-  const done = reviewedToday(items, now).length;
-  const left = Math.min(Math.max(0, DAILY_GOAL - done), relevantTo(items, focus).filter(isReady).length);
-  return { done, left, goal: done >= DAILY_GOAL ? DAILY_GOAL : done + left };
+export function dailyProgress(items: PlanItem[], focus: string | null, now: Date, goal = DAILY_GOAL): { done: number; left: number; goal: number } {
+  // Only what counts towards the exam: another exam's own subjects don't use up the day.
+  const done = reviewedToday(relevantTo(items, focus), now).length;
+  const left = Math.min(Math.max(0, goal - done), relevantTo(items, focus).filter(isReady).length);
+  return { done, left, goal: done >= goal ? goal : done + left };
 }
 
 /** One question from each skill in turn; within a skill, saved questions first, then the latest mistakes. */
@@ -73,7 +81,7 @@ function inTurn<T extends PlanItem>(items: T[]): T[] {
 }
 
 /** The next sitting of today's set. */
-export function pickSitting<T extends PlanItem>(all: T[], focus: string | null, now: Date, size: number): T[] {
+export function pickSitting<T extends PlanItem>(all: T[], focus: string | null, now: Date, size: number, goal = DAILY_GOAL): T[] {
   const items = relevantTo(all, focus);
   const own = (i: T) => Number(i.examSlug === focus);
   const due = items.filter((i) => i.state === "due").sort((a, b) => own(b) - own(a) || Number(a.box >= LEARNED_BOX) - Number(b.box >= LEARNED_BOX) || time(a.dueAt) - time(b.dueAt));
@@ -100,8 +108,8 @@ export function pickSitting<T extends PlanItem>(all: T[], focus: string | null, 
   }
   const news = [...first, ...spare];
 
-  // Seeing a question once is worth little without the repeats, so reviews come before other exams' new mistakes.
-  const kept = Math.ceil(size * (!focus || fresh.some(own) ? NEW_SHARE.own : NEW_SHARE.other));
+  const reviews = due.filter((i) => (!focus || own(i)) && i.box < LEARNED_BOX).length;
+  const kept = !focus || fresh.some(own) ? Math.ceil(size * newShare(reviews, goal)) : 0;
   const newSlots = Math.min(news.length, Math.max(kept, size - due.length));
   const a = due.slice(0, size - newSlots);
   const b = news.slice(0, newSlots);
@@ -135,25 +143,27 @@ export interface AttemptGate {
 }
 
 /**
- * Papers whose questions must stay out of revision, because the student may still answer them: a mock is running,
- * or the latest finished mock still has its untimed phase open (an older one left open doesn't count).
- * `waiting` are those latest mocks, so the page can say why their mistakes are missing.
+ * Papers whose questions must stay out of revision, because the student may still answer them: a mock is running, or
+ * every finished try still has its untimed phase open. Once one try is finished for good, the paper's solutions are
+ * open to the student anyway, so a retake left part-way hides nothing. `waiting` is the latest open try of each
+ * paper held back for that reason, so the page can say why its mistakes are missing.
  */
 export function heldBack<T extends AttemptGate>(attempts: T[]): { papers: Set<string>; waiting: T[] } {
   const running = new Set(attempts.filter((a) => a.live).map((a) => a.paperId));
+  const opened = new Set(attempts.filter((a) => a.status !== "IN_PROGRESS" && !a.pending).map((a) => a.paperId));
   const latest = new Map<string, T>();
   for (const a of attempts) {
-    if (a.mode !== "MOCK" || a.status === "IN_PROGRESS") continue;
+    if (!a.pending || opened.has(a.paperId)) continue;
     const cur = latest.get(a.paperId);
     if (!cur || a.endedAt > cur.endedAt) latest.set(a.paperId, a);
   }
-  const pending = [...latest.values()].filter((a) => a.pending);
-  return { papers: new Set([...running, ...pending.map((a) => a.paperId)]), waiting: pending.filter((a) => !running.has(a.paperId)) };
+  const pending = [...latest.values()];
+  return { papers: new Set([...running, ...latest.keys()]), waiting: pending.filter((a) => !running.has(a.paperId)) };
 }
 
 /** On a repeat, can the question be worked out before seeing the options? Not if it asks about the options themselves. */
 export function canHideOptions(text: string): boolean {
-  return !/\b(following|options?|choose|select|identify|pick|statements?|underlined|alternatives?|best|most|correct|incorrect|synonym|antonym|error)\b|_{2,}|\.{4,}/i.test(text.replace(/\]\([^)]*\)/g, "]"));
+  return !/\b(following|which of|below|above|these|odd|except|figure|diagram|image|picture|graph|suitable|appropriate|suits?|fits?|replace|fill|blanks?|rearrange|arrange|sequence|order|conclusions?|assumptions?|inferences?|inferred?|sentences?|phrase|passage|author|true|false|not|options?|choose|select|identify|pick|statements?|underlined|alternatives?|best|most|correct|incorrect|synonym|antonym|error)\b|_{2,}|\.{4,}/i.test(text.replace(/\]\([^)]*\)/g, "]"));
 }
 
 /** Splits a long passage from the question under it, so the passage can scroll on its own. Null if it is short or unclear. */

@@ -2,7 +2,7 @@
 // Each right answer moves a question one box up and it returns after a longer gap; a wrong answer sends it
 // back to the start. Gaps are counted in whole India-time days, so a day's questions are all ready that morning.
 
-const DAY_MS = 86_400_000;
+export const DAY_MS = 86_400_000;
 const IST_OFFSET_MS = 330 * 60_000;
 
 /** Days until a question returns, by the box it is in after the answer. */
