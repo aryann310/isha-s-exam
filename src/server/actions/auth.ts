@@ -4,6 +4,7 @@ import { compare } from "bcryptjs";
 import { redirect } from "next/navigation";
 import { createSession, deleteSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { LOGIN_BLOCKED, loginGate } from "@/server/login-throttle";
 
 const GENERIC = "Invalid username or password";
 // A real bcrypt hash of a random string, so failed lookups take as long as real password checks
@@ -27,11 +28,15 @@ export async function loginAction(formData: FormData) {
       orderBy: { createdAt: "asc" },
     });
 
+    const gate = await loginGate(user?.id ?? identifier);
+    if (gate.blocked) return { error: LOGIN_BLOCKED };
+
     const isValid = await compare(password, user?.passwordHash ?? DUMMY_HASH);
     if (!user || !user.isActive || !isValid) {
       return { error: GENERIC };
     }
 
+    await gate.clear();
     await createSession(user.id, user.role, user.username || user.name, user.name);
     return { success: true, role: user.role };
   } catch (error: unknown) {

@@ -10,8 +10,24 @@ import { isAnswerCorrect, marksFor } from "@/lib/exam-patterns";
 import type { ExamTheme } from "@/lib/exam-theme";
 import { AlertTriangle, LogOut, X } from "lucide-react";
 import { HintBox } from "@/components/exam/hint-box";
+import { AnswerKeys } from "@/components/exam/answer-keys";
 
 type OptionType = { [key: string]: string };
+
+/** Where to open the paper: the next unanswered question after the last one answered (the first question if new). */
+function resumeIndex(questions: Question[], answers: AttemptAnswer[]): number {
+  const done = new Map(answers.filter((a) => a.selectedAnswer).map((a) => [a.questionId, new Date(a.answeredAt).getTime()]));
+  if (!done.size) return 0;
+  let last = 0;
+  questions.forEach((q, i) => {
+    if ((done.get(q.id) ?? -1) > (done.get(questions[last].id) ?? -1)) last = i;
+  });
+  for (let step = 1; step <= questions.length; step++) {
+    const i = (last + step) % questions.length;
+    if (!done.has(questions[i].id)) return i;
+  }
+  return last;
+}
 
 interface ExamEngineProps {
   attempt: Attempt;
@@ -24,7 +40,7 @@ interface ExamEngineProps {
 
 export function ExamEngine({ attempt, paper, questions, initialAnswers, theme }: ExamEngineProps) {
   const router = useRouter();
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(() => resumeIndex(questions ?? [], initialAnswers));
 
   // Track tentatively selected answers
   const [answers, setAnswers] = useState<Record<string, string>>(() => {
@@ -59,7 +75,7 @@ export function ExamEngine({ attempt, paper, questions, initialAnswers, theme }:
   // Track visited questions
   const [visited, setVisited] = useState<Set<string>>(() => {
     const s = new Set<string>();
-    if (questions.length > 0) s.add(questions[0].id);
+    if (questions.length > 0) s.add(questions[resumeIndex(questions, initialAnswers)].id);
     initialAnswers.forEach((ans) => {
       s.add(ans.questionId);
     });
@@ -212,6 +228,16 @@ export function ExamEngine({ attempt, paper, questions, initialAnswers, theme }:
 
   return (
     <div data-exam-theme={theme} className="flex flex-col h-screen bg-white select-none font-exam">
+      {!showSubmitModal && (
+        <AnswerKeys
+          options={currentQuestion.questionType === "TITA" ? [] : Object.keys(optionsObj)}
+          onPick={handleSelectOption}
+          onEnter={() => {
+            if (!isConfirmed) void handleConfirmAnswer();
+            else if (currentIndex < questions.length - 1) navigateTo(currentIndex + 1);
+          }}
+        />
+      )}
       {/* HEADER */}
       <header className="flex-none bg-exam-dark text-white px-4 md:px-6 py-3 flex justify-between items-center gap-3 z-20">
         <div className="flex items-center gap-3">
@@ -338,6 +364,7 @@ export function ExamEngine({ attempt, paper, questions, initialAnswers, theme }:
               <div className="max-w-sm space-y-2">
                 <label className="block text-sm font-semibold text-gray-700">Type your answer</label>
                 <input
+                  data-answer-input
                   value={answers[currentQuestion.id] ?? ""}
                   disabled={isConfirmed}
                   inputMode="decimal"
@@ -389,6 +416,8 @@ export function ExamEngine({ attempt, paper, questions, initialAnswers, theme }:
                   <button
                     key={key}
                     type="button"
+                    data-option={isSelected || isConfirmed ? "ready" : "choose"}
+                    aria-pressed={isSelected}
                     onClick={() => handleSelectOption(key)}
                     className={containerClass}
                   >

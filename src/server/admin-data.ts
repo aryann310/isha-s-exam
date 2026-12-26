@@ -5,6 +5,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { computeTiming } from "@/lib/attempt-timing";
+import { timeTakenOf } from "@/lib/active-time";
 import { getPattern, isAnswerCorrect, isAnswered, marksFor, resolvePaperSections, sectionKey, type PaperMarks } from "@/lib/exam-patterns";
 import { finalizeAttempt } from "@/server/attempts";
 import { ADMIN_TIME_ZONE, dayKey, formatShortDay } from "@/lib/admin-format";
@@ -52,6 +53,23 @@ export async function paperTotals(paperIds?: string[]): Promise<Map<string, { ma
 export function percentOf(score: number | null, maxMarks: number | undefined): number | null {
   if (score === null || !maxMarks || maxMarks <= 0) return null;
   return (score / maxMarks) * 100;
+}
+
+/** Practice has no clock and may stay open for days: replaces its recorded time with the time spent answering. */
+async function withActiveTime<T extends { id: string; mode: string; startedAt: Date; timeTaken: number | null }>(attempts: T[]): Promise<T[]> {
+  const ids = attempts.filter((a) => a.mode === "PRACTICE").map((a) => a.id);
+  if (!ids.length) return attempts;
+  const rows = await prisma.attemptAnswer.findMany({
+    where: { attemptId: { in: ids }, selectedAnswer: { not: null } },
+    select: { attemptId: true, answeredAt: true, selectedAnswer: true },
+  });
+  const by = new Map<string, typeof rows>();
+  for (const x of rows) {
+    const list = by.get(x.attemptId);
+    if (list) list.push(x);
+    else by.set(x.attemptId, [x]);
+  }
+  return attempts.map((a) => ({ ...a, timeTaken: timeTakenOf({ ...a, answers: by.get(a.id) ?? [] }) }));
 }
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -203,10 +221,10 @@ export async function getAnalytics(filter: AnalyticsFilter) {
     ...(filter.days ? { startedAt: { gte: new Date(now.getTime() - filter.days * 86_400_000) } } : {}),
   };
 
-  const [completed, startedByPaper, paperList, totals] = await Promise.all([
+  const [completedRaw, startedByPaper, paperList, totals] = await Promise.all([
     prisma.attempt.findMany({
       where: { ...base, status: { in: COMPLETED } },
-      select: { id: true, userId: true, paperId: true, score: true, accuracy: true, timeTaken: true, submittedAt: true, startedAt: true, correct: true, incorrect: true, unattempted: true },
+      select: { id: true, userId: true, paperId: true, score: true, accuracy: true, mode: true, timeTaken: true, submittedAt: true, startedAt: true, correct: true, incorrect: true, unattempted: true },
       orderBy: { submittedAt: "desc" },
     }),
     prisma.attempt.groupBy({ by: ["paperId"], where: base, _count: { _all: true } }),
@@ -217,6 +235,7 @@ export async function getAnalytics(filter: AnalyticsFilter) {
     paperTotals(),
   ]);
 
+  const completed = await withActiveTime(completedRaw);
   const paperInfo = new Map(paperList.map((p) => [p.id, p]));
   const startedCount = new Map(startedByPaper.map((s) => [s.paperId, s._count._all]));
   const pct = (a: { score: number | null; paperId: string }) => percentOf(a.score, totals.get(a.paperId)?.maxMarks);
@@ -459,7 +478,7 @@ export async function getResults(f: ResultsFilter) {
     total,
     page,
     pages: Math.max(1, Math.ceil(total / RESULTS_PAGE_SIZE)),
-    rows: rows.map((r) => ({ ...r, maxMarks: totals.get(r.paperId)?.maxMarks ?? null, percent: percentOf(r.score, totals.get(r.paperId)?.maxMarks) })),
+    rows: (await withActiveTime(rows)).map((r) => ({ ...r, maxMarks: totals.get(r.paperId)?.maxMarks ?? null, percent: percentOf(r.score, totals.get(r.paperId)?.maxMarks) })),
     paperOptions,
   };
 }

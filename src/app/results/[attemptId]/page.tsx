@@ -14,6 +14,7 @@ import { MessageCircle } from "lucide-react";
 import { AdvisorInvite } from "@/components/advisor/advisor-invite";
 import { advisorConfigured, chatAllowance } from "@/server/test-advisor";
 import { Countdown } from "@/components/site/countdown";
+import { timeTakenOf } from "@/lib/active-time";
 
 export const dynamic = "force-dynamic";
 
@@ -163,7 +164,7 @@ export default async function ResultPage({
             </div>
             <div>
               <dt className="text-sm text-gray-600">Time taken</dt>
-              <dd className="text-xl font-semibold text-gray-900 tabular-nums">{formatTime(attempt.timeTaken || 0)}</dd>
+              <dd className="text-xl font-semibold text-gray-900 tabular-nums">{formatTime(timeTakenOf(attempt) || 0)}</dd>
             </div>
             <div>
               <dt className="text-sm text-gray-600">Attempted</dt>
@@ -322,6 +323,14 @@ export default async function ResultPage({
           >
             {isSurprisePaper(attempt.paper) ? "Back to Surprise Test" : "Take this paper again"}
           </Link>
+          {ownAttempt && !pending && !solutionsGone && (attempt.incorrect ?? 0) > 0 && (
+            <Link
+              href={`/revise?exam=${encodeURIComponent(attempt.paper.exam.slug)}`}
+              className="inline-flex items-center justify-center bg-white text-gray-900 border border-gray-300 hover:bg-gray-100 font-semibold px-6 h-11 rounded-lg"
+            >
+              Revise your mistakes
+            </Link>
+          )}
         </div>
       </main>
     </div>

@@ -11,6 +11,7 @@ import { isPaperUpcoming, notExpired, purgeExpiredPapers } from "@/server/paper-
 import { Countdown } from "@/components/site/countdown";
 import { ExamDayCard } from "@/components/site/exam-day-card";
 import { examDayStatus } from "@/lib/exam-date";
+import { countStates, getRevisionPool } from "@/server/revision";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,8 @@ export default async function ExamsPage() {
   const isAdmin = session.role === "ADMIN";
   await purgeExpiredPapers();
 
-  const [allExams, myAttempts] = await Promise.all([
+  const userId = session.userId as string;
+  const [allExams, recentAttempts, open, revision] = await Promise.all([
     prisma.exam.findMany({
       where: { isActive: true },
       include: {
@@ -32,16 +34,43 @@ export default async function ExamsPage() {
       orderBy: { name: "asc" },
     }),
     prisma.attempt.findMany({
-      where: { userId: session.userId as string },
+      where: { userId },
       orderBy: { startedAt: "desc" },
-      take: 6,
+      take: 20,
       include: {
         paper: {
           include: { exam: true },
         },
       },
     }),
+    // Tests that can be picked up again: any open practice, and mocks with time left.
+    prisma.attempt.findMany({
+      where: {
+        userId,
+        status: "IN_PROGRESS",
+        paper: { isActive: true, exam: { isActive: true }, ...notExpired() },
+        OR: [{ mode: "PRACTICE" }, { endsAt: { gt: new Date() } }, { pausedAt: { not: null } }],
+      },
+      orderBy: { startedAt: "desc" },
+      select: {
+        id: true,
+        mode: true,
+        paper: { select: { title: true, totalQuestions: true, examPattern: true, exam: { select: { name: true } } } },
+        _count: { select: { answers: { where: { selectedAnswer: { not: null } } } } },
+      },
+    }),
+    // An extra on this page: if it fails, the rest of the dashboard still opens.
+    getRevisionPool(userId)
+      .then(countStates)
+      .catch((err) => {
+        console.error("dashboard: revision count failed:", err);
+        return { due: 0, ready: 0 };
+      }),
   ]);
+  // The latest few; a practice opened but never answered is not worth coming back to.
+  const running = open.filter((r) => r.mode === "MOCK" || r._count.answers > 0).slice(0, 3);
+  const runningIds = new Set(running.map((r) => r.id));
+  const myAttempts = recentAttempts.filter((a) => !runningIds.has(a.id)).slice(0, 6);
   // Students only see exams that have at least one published paper.
   // The Surprise Test has its own tab, so it is left out of the exam grid.
   const surprise = allExams.find((e) => e.slug === SURPRISE_EXAM_SLUG);
@@ -76,6 +105,49 @@ export default async function ExamsPage() {
             now={now}
           />
         ))}
+
+        {(running.length > 0 || revision.ready > 0) && (
+          <section aria-labelledby="today" className="space-y-3">
+            <h2 id="today" className="font-heading text-2xl font-semibold text-gray-900">
+              Pick up where you left off
+            </h2>
+            <ul className="bg-white border border-gray-200 rounded-2xl divide-y divide-gray-200">
+              {revision.ready > 0 && (
+                <li className="px-5 py-4 flex items-center justify-between gap-4">
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-gray-900">Revise your mistakes</span>
+                    <span className="block text-sm text-gray-600">
+                      {revision.ready} {revision.ready === 1 ? "question" : "questions"} ready{revision.due > 0 ? ` · ${revision.due} due again today` : ""}
+                    </span>
+                  </span>
+                  <Link href="/revise" className="shrink-0 text-sm font-semibold bg-gray-900 hover:bg-gray-800 text-white px-4 h-10 inline-flex items-center rounded-lg">
+                    Revise &rarr;
+                  </Link>
+                </li>
+              )}
+              {running.map((r) => (
+                <li key={r.id} data-exam-theme={themeForPaper(r.paper, r.paper.exam.name)} className="px-5 py-4 flex items-center justify-between gap-4">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-gray-900">{r.paper.title}</span>
+                    <span className="block text-sm text-gray-600">
+                      {r.mode === "MOCK" ? "Mock test" : "Practice"} · {r._count.answers} of {r.paper.totalQuestions} answered
+                    </span>
+                    <span className="mt-2 block h-1.5 max-w-xs rounded-full bg-gray-100 overflow-hidden" aria-hidden>
+                      <span className="block h-full bg-exam-primary" style={{ width: `${Math.min(100, (r._count.answers / Math.max(1, r.paper.totalQuestions)) * 100)}%` }} />
+                    </span>
+                  </span>
+                  <Link
+                    href={`/exam/${r.id}`}
+                    aria-label={`Continue ${r.paper.title}`}
+                    className="shrink-0 text-sm font-semibold bg-exam-primary hover:bg-exam-primary-hover text-white px-4 h-10 inline-flex items-center rounded-lg"
+                  >
+                    Continue &rarr;
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {surprise && surprise.papers.length > 0 && (
           <Link

@@ -31,6 +31,7 @@ model User {
   notificationsSeenAt     DateTime?
   notificationTargets     NotificationRecipient[]
   pushSubscriptions       PushSubscription[]
+  revisionCards           RevisionCard[]
 }
 
 model Exam {
@@ -98,6 +99,7 @@ model Question {
   paper           Paper          @relation(fields: [paperId], references: [id], onDelete: Cascade)
   attemptAnswers  AttemptAnswer[]
   untimedAnswers  UntimedAnswer[]
+  revisionCards   RevisionCard[]
 
   @@index([paperId, questionNumber])
 }
@@ -281,4 +283,33 @@ model PushSubscription {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+/// One question a student is revising (the Revise tab). A wrong answer needs no row until it is first reviewed;
+/// `saved` marks questions the student added themselves. Rules: src/lib/revision.ts.
+model RevisionCard {
+  id             String    @id @default(cuid())
+  userId         String
+  questionId     String
+  saved          Boolean   @default(false)
+  box            Int       @default(0) // right answers in a row, spaced out; 4 or more = learned
+  dueAt          DateTime  @default(now())
+  lastReviewedAt DateTime?
+  lastCorrect    Boolean?
+  timesRight     Int       @default(0)
+  timesWrong     Int       @default(0)
+  createdAt      DateTime  @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([questionId])
+}
+
+/// Failed sign-ins in the current window, per username+address and per address (hashed). See src/server/login-throttle.ts.
+model LoginThrottle {
+  key         String   @id
+  fails       Int      @default(0)
+  windowStart DateTime @default(now())
 }

@@ -10,6 +10,7 @@ import { ExamBadge } from "@/components/site/exam-badge";
 import { surpriseReviewEndsAt, surpriseReviewOver } from "@/lib/surprise";
 import { SurpriseExpired } from "@/components/site/surprise-expired";
 import { Countdown } from "@/components/site/countdown";
+import { canKeepForRevision, savedAmong } from "@/server/revision";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,15 @@ export default async function SolutionsPage({
   // Solutions stay closed while the untimed phase for the unanswered questions is still open.
   if (untimedPending(attempt) && !isAdmin) redirect(`/results/${attempt.id}`);
 
+  // The student's own finished test: any question can be saved to the Revise tab.
+  const canSave = attempt.userId === session.userId && attempt.status !== "IN_PROGRESS" && attempt.paper.isActive && canKeepForRevision(attempt.paper);
+  const savedIds = canSave
+    ? await savedAmong(attempt.userId, attempt.paper.questions.map((q) => q.id)).catch((err) => {
+        console.error("solutions: saved questions failed:", err);
+        return undefined; // no save buttons, but the solutions still open
+      })
+    : undefined;
+
   const name = (session.username as string) || (session.name as string) || "Student";
 
   return (
@@ -76,7 +86,7 @@ export default async function SolutionsPage({
             These solutions disappear in <Countdown target={reviewEndsAt.toISOString()} />.
           </p>
         )}
-        <SolutionClient questions={attempt.paper.questions} answers={attempt.answers} untimedAnswers={attempt.untimedAnswers} />
+        <SolutionClient questions={attempt.paper.questions} answers={attempt.answers} untimedAnswers={attempt.untimedAnswers} savedIds={savedIds} />
       </main>
     </div>
   );

@@ -1,6 +1,8 @@
 // A student's performance across their finished tests: totals, score trend, and breakdowns by section,
 // difficulty, question type and topic. Scored the same way as the result page (current answer key and marks).
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
+import { timeTakenOf } from "@/lib/active-time";
 import { isAnswerCorrect, isAnswered, marksFor, sectionKey } from "@/lib/exam-patterns";
 import { isSurprisePaper } from "@/lib/surprise";
 import { surpriseReviewOver } from "@/lib/surprise";
@@ -80,7 +82,8 @@ function normDifficulty(d: string | null): string | null {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-export async function getStudentAnalytics(userId: string, filter: AnalyticsFilter): Promise<StudentAnalytics> {
+/** Every finished attempt of a student with its questions, loaded once per request (each filter reuses it). */
+const loadFinished = cache(async (userId: string) => {
   const all = await prisma.attempt.findMany({
     where: { userId, status: { not: "IN_PROGRESS" } },
     orderBy: { startedAt: "asc" },
@@ -108,20 +111,29 @@ export async function getStudentAnalytics(userId: string, filter: AnalyticsFilte
           exam: { select: { name: true, slug: true } },
         },
       },
-      answers: { select: { questionId: true, selectedAnswer: true } },
+      answers: { select: { questionId: true, selectedAnswer: true, answeredAt: true } },
       untimedAnswers: { select: { questionId: true, selectedAnswer: true } },
     },
   });
 
-  const exams = [...new Map(all.map((a) => [a.paper.exam.slug, { slug: a.paper.exam.slug, name: a.paper.exam.name }])).values()];
-  const attempts = all.filter((a) => (!filter.exam || a.paper.exam.slug === filter.exam) && (!filter.kind || kindOf(a) === filter.kind));
-
   const questions = await prisma.question.findMany({
-    where: { paperId: { in: [...new Set(attempts.map((a) => a.paperId))] } },
+    where: { paperId: { in: [...new Set(all.map((a) => a.paperId))] } },
     select: { id: true, paperId: true, section: true, topic: true, difficulty: true, questionType: true, correctAnswer: true },
   });
   const byPaper = new Map<string, typeof questions>();
-  for (const q of questions) byPaper.set(q.paperId, [...(byPaper.get(q.paperId) ?? []), q]);
+  for (const q of questions) {
+    const list = byPaper.get(q.paperId);
+    if (list) list.push(q);
+    else byPaper.set(q.paperId, [q]);
+  }
+  return { all, byPaper };
+});
+
+export async function getStudentAnalytics(userId: string, filter: AnalyticsFilter): Promise<StudentAnalytics> {
+  const { all, byPaper } = await loadFinished(userId);
+
+  const exams = [...new Map(all.map((a) => [a.paper.exam.slug, { slug: a.paper.exam.slug, name: a.paper.exam.name }])).values()];
+  const attempts = all.filter((a) => (!filter.exam || a.paper.exam.slug === filter.exam) && (!filter.kind || kindOf(a) === filter.kind));
 
   const multiExam = new Set(attempts.map((a) => a.paper.exam.slug)).size > 1;
   const overall = empty("all");
@@ -187,9 +199,10 @@ export async function getStudentAnalytics(userId: string, filter: AnalyticsFilte
     }
 
     const kind = kindOf(a);
-    const secs = a.timeTaken && row.attempted > 0 ? a.timeTaken / row.attempted : null;
+    const timeTaken = timeTakenOf(a);
+    const secs = timeTaken && row.attempted > 0 ? timeTaken / row.attempted : null;
     if (secs !== null) {
-      timedSeconds += a.timeTaken ?? 0;
+      timedSeconds += timeTaken ?? 0;
       timedAttempted += row.attempted;
     }
     tests.push({
@@ -210,7 +223,7 @@ export async function getStudentAnalytics(userId: string, filter: AnalyticsFilte
       attemptRate: pct(row.attempted, row.total) ?? 0,
       solutionsGone: surpriseReviewOver(a),
       secondsPerAttempted: secs,
-      timeTakenSec: a.timeTaken ?? null,
+      timeTakenSec: timeTaken,
       durationSec: a.paper.durationSeconds,
     });
   }

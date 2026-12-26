@@ -5,6 +5,7 @@ import type { Question, AttemptAnswer } from "@prisma/client";
 import { renderMarkdownWithMath } from "@/lib/render-markdown";
 import { parseQuestionOptions } from "@/lib/parse-markdown-questions";
 import { isAnswerCorrect } from "@/lib/exam-patterns";
+import { SaveQuestion } from "@/components/revise/save-question";
 
 type FilterType = "ALL" | "CORRECT" | "INCORRECT" | "UNATTEMPTED";
 
@@ -17,10 +18,14 @@ interface SolutionClientProps {
   untimedAnswers?: Array<{ questionId: string; selectedAnswer: string }>;
   /** Reading a closed paper without having taken it: no answers, filters or right/wrong labels. */
   viewOnly?: boolean;
+  /** Questions already saved to the Revise tab; leave out to hide the save buttons. */
+  savedIds?: string[];
 }
 
-export function SolutionClient({ questions, answers, untimedAnswers = [], viewOnly = false }: SolutionClientProps) {
+export function SolutionClient({ questions, answers, untimedAnswers = [], viewOnly = false, savedIds }: SolutionClientProps) {
   const [filter, setFilter] = useState<FilterType>("ALL");
+  // Kept here, not in the button: buttons come and go with the filter.
+  const [saved, setSaved] = useState(() => new Set(savedIds));
 
   const getQuestionStatus = (questionId: string) => {
     const ans = answers.find((a) => a.questionId === questionId);
@@ -83,9 +88,26 @@ export function SolutionClient({ questions, answers, untimedAnswers = [], viewOn
                       <span className="text-xs font-medium text-gray-600 bg-white border border-gray-200 px-2 py-0.5 rounded">{q.difficulty}</span>
                     )}
                   </div>
+                  <div className="flex flex-wrap items-center justify-end gap-3">
+                  {/* Wrong answers are in the Revise tab already. */}
+                  {savedIds && status !== "INCORRECT" && (
+                    <SaveQuestion
+                      questionId={q.id}
+                      saved={saved.has(q.id)}
+                      onChange={(on) =>
+                        setSaved((prev) => {
+                          const next = new Set(prev);
+                          if (on) next.add(q.id);
+                          else next.delete(q.id);
+                          return next;
+                        })
+                      }
+                    />
+                  )}
                   {!viewOnly && status === "CORRECT" && <span className="text-st-answered font-bold text-sm">Correct</span>}
                   {!viewOnly && status === "INCORRECT" && <span className="text-st-not-answered font-bold text-sm">Wrong</span>}
                   {!viewOnly && status === "UNATTEMPTED" && <span className="text-gray-600 font-bold text-sm">Skipped</span>}
+                  </div>
                 </div>
 
                 <div className="p-6">
