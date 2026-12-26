@@ -73,11 +73,11 @@ export default async function InstructionsPage({ params }: { params: Promise<{ p
   const candidate = (session.name as string) || (session.username as string) || "Candidate";
 
   return (
-    <div data-exam-theme={themeForPaper(paper)} className="min-h-screen bg-gray-50 flex flex-col font-exam">
+    <div data-exam-theme={themeForPaper(paper)} className="light flex min-h-dvh flex-col font-exam">
       <header className="bg-exam-dark text-white">
         <div className="max-w-4xl mx-auto px-4 md:px-8 py-3 flex flex-wrap justify-between items-center gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="shrink-0 px-2 py-1 rounded bg-white text-exam-dark text-xs font-bold leading-none">{pattern.label}</span>
+            <span className="shrink-0 px-2.5 py-1.5 rounded-full bg-white text-exam-dark text-xs font-bold leading-none">{pattern.label}</span>
             <h1 className="font-semibold truncate">{paper.title}</h1>
           </div>
           <div className="flex items-center gap-3">
@@ -85,7 +85,7 @@ export default async function InstructionsPage({ params }: { params: Promise<{ p
               <p className="text-exam-on-dark text-xs">Candidate</p>
               <p className="font-semibold">{candidate}</p>
             </div>
-            <div className="w-10 h-10 rounded-md bg-white/15 flex items-center justify-center text-lg font-bold">
+            <div className="size-10 rounded-full bg-white/15 flex items-center justify-center text-lg font-bold">
               {candidate.slice(0, 1).toUpperCase()}
             </div>
           </div>
@@ -93,33 +93,33 @@ export default async function InstructionsPage({ params }: { params: Promise<{ p
       </header>
 
       <main className="flex-1 max-w-4xl w-full mx-auto p-4 md:p-8">
-        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-          <h2 className="px-6 py-3.5 border-b border-exam-line bg-exam-tint font-bold text-exam-dark">General instructions</h2>
-          <div className="p-6 space-y-6 text-[15px] text-gray-800 leading-relaxed">
+        <div>
+          <h2 className="mb-6 mt-2 text-3xl font-bold text-gray-900 md:text-4xl">General instructions</h2>
+          <div className="space-y-8 text-base leading-relaxed text-gray-800">
             <div className="overflow-x-auto">
-              <table className="w-full border border-gray-300 text-left text-sm">
-                <thead className="bg-gray-100">
+              <table className="table-plain min-w-[34rem] text-base!">
+                <thead>
                   <tr>
-                    <th className="border border-gray-300 px-3 py-2">Section</th>
-                    <th className="border border-gray-300 px-3 py-2 w-28">Questions</th>
-                    {sectional && <th className="border border-gray-300 px-3 py-2 w-28">Time</th>}
-                    <th className="border border-gray-300 px-3 py-2">Marks (correct / wrong)</th>
+                    <th>Section</th>
+                    <th className="w-28">Questions</th>
+                    {sectional && <th className="w-28">Time</th>}
+                    <th>Marks (correct / wrong)</th>
                   </tr>
                 </thead>
                 <tbody>
                   {sections.map((s) => (
                     <tr key={s.name}>
-                      <td className="border border-gray-300 px-3 py-2">{s.name}</td>
-                      <td className="border border-gray-300 px-3 py-2">{counts.get(s.name) ?? 0}</td>
-                      {sectional && <td className="border border-gray-300 px-3 py-2">{Math.round((s.durationSeconds ?? 0) / 60)} min</td>}
-                      <td className="border border-gray-300 px-3 py-2">{sectionMarks.get(s.name)}</td>
+                      <td>{s.name}</td>
+                      <td>{counts.get(s.name) ?? 0}</td>
+                      {sectional && <td>{Math.round((s.durationSeconds ?? 0) / 60)} min</td>}
+                      <td>{sectionMarks.get(s.name)}</td>
                     </tr>
                   ))}
-                  <tr className="font-bold bg-gray-50">
-                    <td className="border border-gray-300 px-3 py-2">Total</td>
-                    <td className="border border-gray-300 px-3 py-2">{paper.questions.length}</td>
-                    {sectional && <td className="border border-gray-300 px-3 py-2">{totalMinutes} min</td>}
-                    <td className="border border-gray-300 px-3 py-2">{maxMarks} marks</td>
+                  <tr className="font-bold">
+                    <td>Total</td>
+                    <td>{paper.questions.length}</td>
+                    {sectional && <td>{totalMinutes} min</td>}
+                    <td>{maxMarks} marks</td>
                   </tr>
                 </tbody>
               </table>
@@ -151,14 +151,14 @@ export default async function InstructionsPage({ params }: { params: Promise<{ p
               </ul>
             </div>
 
-            <form action={startExamAction} className="border-t border-gray-200 pt-6 space-y-5">
+            <form action={startExamAction} className="space-y-6 border-t border-gray-200 pt-8">
               <input type="hidden" name="paperId" value={paper.id} />
               <input type="hidden" name="mode" value="MOCK" />
 
               {chooseOrder && <SectionOrderPicker orders={orders} />}
 
-              <label className="flex items-start gap-3 cursor-pointer">
-                <input type="checkbox" name="acceptInstructions" required className="mt-1 w-4 h-4 accent-exam-primary" />
+              <label className="flex cursor-pointer items-start gap-3.5 rounded-2xl bg-exam-tint p-5">
+                <input type="checkbox" name="acceptInstructions" required className="mt-0.5 size-5 shrink-0 accent-exam-primary" />
                 <span>
                   I have read and understood the instructions. I agree that the test timer starts as soon as I click{" "}
                   <strong>I am ready to begin</strong>.
@@ -166,10 +166,10 @@ export default async function InstructionsPage({ params }: { params: Promise<{ p
               </label>
 
               <div className="flex justify-between items-center gap-3">
-                <Link href={`/papers/${paper.id}`} className="text-sm text-gray-600 hover:text-gray-900">
-                  &larr; Previous
+                <Link href={`/papers/${paper.id}`} className="btn btn-line">
+                  Back
                 </Link>
-                <button type="submit" className="bg-exam-primary hover:bg-exam-primary-hover text-white font-bold px-6 h-11 rounded-md">
+                <button type="submit" className="btn btn-exam btn-lg">
                   I am ready to begin
                 </button>
               </div>

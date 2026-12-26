@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bell, FileText, Megaphone, X } from "lucide-react";
+import { ArrowRight, Bell, FileText, Megaphone, X } from "lucide-react";
 import { DeviceAlertsPrompt, DeviceAlertsRow, useDeviceAlerts } from "@/components/site/device-alerts";
 
 interface Item {
@@ -60,7 +60,7 @@ function ItemLink({ item, className, children, onClick }: { item: Item; classNam
   );
 }
 
-const cta = (item: Item) => (item.kind === "PAPER" ? "Give test →" : "Open →");
+const cta = (item: Item) => (item.kind === "PAPER" ? "Open the test" : "Open");
 
 /** The bell in the site header: unread count, a panel with the latest messages, and a toast for a new one. */
 export function NotificationBell() {
@@ -151,11 +151,11 @@ export function NotificationBell() {
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={unread > 0 ? `Notifications, ${unread} new` : "Notifications"}
-        className={`relative w-9 h-9 inline-flex items-center justify-center rounded-lg transition-colors ${open ? "bg-gray-900 text-white" : "text-gray-700 hover:bg-gray-100"}`}
+        className={`relative inline-flex size-10 items-center justify-center rounded-full transition-colors ${open ? "bg-gray-100 text-gray-900" : "text-gray-700 hover:bg-gray-100"}`}
       >
-        <Bell className="w-[18px] h-[18px]" aria-hidden />
+        <Bell className="size-5" aria-hidden />
         {unread > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-st-not-answered text-white text-[10px] font-bold leading-[18px] text-center tabular-nums ring-2 ring-white">
+          <span className="absolute right-0 top-0 h-[18px] min-w-[18px] rounded-full bg-st-not-answered px-1 text-center text-[11px] font-bold leading-[18px] text-white ring-2 ring-background tabular-nums">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
@@ -166,40 +166,40 @@ export function NotificationBell() {
           role="dialog"
           aria-label="Notifications"
           style={phoneTop !== null ? { top: phoneTop } : undefined}
-          className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-full sm:mt-2 sm:w-96 z-50 bg-white border border-gray-200 rounded-2xl shadow-xl overflow-hidden"
+          className="fixed inset-x-3 top-16 z-50 animate-pop overflow-hidden rounded-3xl bg-lift shadow-lift sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-104 sm:origin-top-right"
         >
-          <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
-            <p className="font-semibold text-gray-900">Notifications</p>
-            <button type="button" onClick={toggle} className="text-gray-500 hover:text-gray-900" aria-label="Close notifications">
+          <div className="flex items-center justify-between py-3 pl-5 pr-3">
+            <h2 className="font-heading text-xl font-bold text-gray-900">Notifications</h2>
+            <button type="button" onClick={toggle} className="flex size-9 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900" aria-label="Close notifications">
               <X className="w-4 h-4" aria-hidden />
             </button>
           </div>
           <DeviceAlertsRow alerts={alerts} />
           {items.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-gray-600">
+            <p className="px-5 py-12 text-center text-gray-600">
               {loaded ? "No notifications yet. You'll hear here when a new paper is released." : "Loading…"}
             </p>
           ) : (
-            <ul className="max-h-[min(65vh,28rem)] overflow-y-auto divide-y divide-gray-100">
+            <ul className="max-h-[min(65dvh,30rem)] divide-y divide-gray-200 overflow-y-auto">
               {items.map((item) => {
                 const Icon = item.kind === "PAPER" ? FileText : Megaphone;
                 return (
-                  <li key={item.id} className={`px-4 py-3.5 flex gap-3 ${item.unread ? "bg-gray-50" : ""}`}>
+                  <li key={item.id} className={`flex gap-3.5 px-5 py-4 ${item.unread ? "bg-exam-tint" : ""}`}>
                     <span
-                      className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center ${item.kind === "PAPER" ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-800"}`}
+                      className={`flex size-10 shrink-0 items-center justify-center rounded-full ${item.kind === "PAPER" ? "bg-exam-primary text-white" : "bg-gray-200 text-gray-900"}`}
                     >
                       <Icon className="w-4 h-4" aria-hidden />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-gray-900 flex items-start gap-1.5">
+                      <p className="flex items-start gap-2 font-semibold text-gray-900">
                         <span className="flex-1">{item.title}</span>
                         {item.unread && <span className="mt-1.5 w-2 h-2 shrink-0 rounded-full bg-st-not-answered" aria-label="New" />}
                       </p>
-                      <p className="text-sm text-gray-600 mt-0.5 whitespace-pre-line break-words">{item.body}</p>
+                      <p className="mt-0.5 whitespace-pre-line text-sm text-gray-700 break-words">{item.body}</p>
                       <div className="mt-1.5 flex items-center justify-between gap-3">
-                        <span className="text-xs text-gray-500">{ago(item.createdAt)}</span>
-                        <ItemLink item={item} onClick={() => setOpen(false)} className="text-sm font-semibold text-gray-900 hover:underline underline-offset-4">
-                          {cta(item)}
+                        <span className="text-sm text-gray-600">{ago(item.createdAt)}</span>
+                        <ItemLink item={item} onClick={() => setOpen(false)} className="inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-exam-ink underline-offset-4 hover:underline">
+                          {cta(item)} <ArrowRight className="size-3.5" aria-hidden />
                         </ItemLink>
                       </div>
                     </div>
@@ -215,24 +215,24 @@ export function NotificationBell() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:w-96 z-50 bg-gray-900 text-white rounded-2xl shadow-2xl p-4 flex gap-3"
+          className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex animate-rise gap-3.5 rounded-3xl p-5 shadow-lift sm:left-auto sm:right-5 sm:w-104 md:bottom-5 bg-exam-dark text-white"
         >
-          <span className="w-9 h-9 shrink-0 rounded-full bg-white/15 flex items-center justify-center">
+          <span className="size-10 shrink-0 rounded-full bg-white/15 flex items-center justify-center">
             {toast.kind === "PAPER" ? <FileText className="w-4 h-4" aria-hidden /> : <Megaphone className="w-4 h-4" aria-hidden />}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold">{toast.title}</p>
-            <p className="text-sm text-white/75 mt-0.5 line-clamp-3 break-words">{toast.body}</p>
-            <div className="mt-2.5 flex items-center gap-2">
-              <ItemLink item={toast} onClick={() => setToast(null)} className="text-sm font-semibold bg-white text-gray-900 hover:bg-gray-100 px-3 h-8 inline-flex items-center rounded-lg">
+            <p className="font-semibold">{toast.title}</p>
+            <p className="mt-0.5 text-sm text-exam-on-dark line-clamp-3 break-words">{toast.body}</p>
+            <div className="mt-3.5 flex items-center gap-1.5">
+              <ItemLink item={toast} onClick={() => setToast(null)} className="btn btn-paper btn-sm">
                 {cta(toast)}
               </ItemLink>
-              <button type="button" onClick={toggle} className="text-sm font-medium text-white/80 hover:text-white px-2 h-8">
+              <button type="button" onClick={toggle} className="btn btn-sm text-white hover:bg-white/15">
                 See all
               </button>
             </div>
           </div>
-          <button type="button" onClick={() => setToast(null)} className="self-start text-white/60 hover:text-white" aria-label="Dismiss">
+          <button type="button" onClick={() => setToast(null)} className="-mr-2 -mt-2 flex size-9 shrink-0 items-center justify-center self-start rounded-full text-white hover:bg-white/15" aria-label="Dismiss">
             <X className="w-4 h-4" aria-hidden />
           </button>
         </div>

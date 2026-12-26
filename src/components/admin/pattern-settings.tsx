@@ -122,7 +122,7 @@ export function PatternSettings({
           <select
             value={pattern}
             onChange={(e) => changePattern(e.target.value as ExamPatternId)}
-            className="flex-1 border border-slate-300 rounded-lg p-2.5 bg-white text-sm font-semibold"
+            className="flex-1 border border-slate-300 rounded-lg p-2.5 bg-card text-sm font-semibold"
           >
             {PATTERN_IDS.map((id) => (
               <option key={id} value={id}>
@@ -130,11 +130,11 @@ export function PatternSettings({
               </option>
             ))}
           </select>
-          <button type="button" onClick={applyPreset} className="px-3 rounded-lg border border-slate-900 bg-white text-slate-900 text-xs font-bold hover:bg-slate-100">
+          <button type="button" onClick={applyPreset} className="px-3 rounded-lg border border-slate-900 bg-card text-slate-900 text-[13px] font-bold hover:bg-slate-100">
             Apply preset marks &amp; time
           </button>
         </div>
-        <p className="text-[11px] font-normal text-slate-500 mt-1">{preset.summary}</p>
+        <p className="text-xs font-normal text-slate-500 mt-1">{preset.summary}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -147,7 +147,7 @@ export function PatternSettings({
             value={titaCorrect}
             onChange={(e) => setTitaCorrect(e.target.value)}
             placeholder="Same as MCQ"
-            className="w-full border border-slate-300 rounded-lg p-2.5 bg-white"
+            className="w-full border border-slate-300 rounded-lg p-2.5 bg-card"
           />
         </div>
         <div>
@@ -158,7 +158,7 @@ export function PatternSettings({
             step="0.01"
             value={titaIncorrect}
             onChange={(e) => setTitaIncorrect(e.target.value)}
-            className="w-full border border-slate-300 rounded-lg p-2.5 bg-white"
+            className="w-full border border-slate-300 rounded-lg p-2.5 bg-card"
           />
         </div>
       </div>
@@ -168,10 +168,10 @@ export function PatternSettings({
           <label className="block text-slate-700 mb-1">Section order{sectional ? " and time" : ""}</label>
           <ul className="space-y-1.5">
             {rows.map((r, i) => (
-              <li key={r.name} className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-2 py-1.5">
+              <li key={r.name} className="flex items-center gap-2 bg-card border border-slate-200 rounded-lg px-2 py-1.5">
                 <div className="flex flex-col">
-                  <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="text-[10px] leading-none px-1 disabled:opacity-30">▲</button>
-                  <button type="button" onClick={() => move(i, 1)} disabled={i === rows.length - 1} className="text-[10px] leading-none px-1 disabled:opacity-30">▼</button>
+                  <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="text-xs leading-none px-1 disabled:opacity-30">▲</button>
+                  <button type="button" onClick={() => move(i, 1)} disabled={i === rows.length - 1} className="text-xs leading-none px-1 disabled:opacity-30">▼</button>
                 </div>
                 <span className="flex-1 truncate font-normal text-slate-800">{r.name}</span>
                 {sectional && (
@@ -212,8 +212,8 @@ export function PatternSettings({
               </li>
             ))}
           </ul>
-          {sectional && <p className="text-[11px] font-normal text-slate-500 mt-1">Total {totalSectionMinutes} minutes. Each section is timed separately.</p>}
-          <p className="text-[11px] font-normal text-slate-500 mt-1">
+          {sectional && <p className="text-xs font-normal text-slate-500 mt-1">Total {totalSectionMinutes} minutes. Each section is timed separately.</p>}
+          <p className="text-xs font-normal text-slate-500 mt-1">
             The two small boxes on each row set that section&apos;s own marks (correct / wrong) for multiple-choice questions. Leave them blank to use the paper&apos;s marks below.
           </p>
         </div>

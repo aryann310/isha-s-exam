@@ -48,9 +48,9 @@ export function Countdown({ target, size = "md", doneLabel = "Opening now…" }:
     return (
       <span role="timer" aria-live="off" className="inline-flex gap-2 sm:gap-3">
         {units.map((u) => (
-          <span key={u.l} className="flex flex-col items-center bg-white/10 rounded-lg px-3 py-2 min-w-[3.75rem]">
-            <span className="text-3xl sm:text-4xl font-bold tabular-nums leading-none">{d && u.l.startsWith("day") ? u.v : pad(u.v)}</span>
-            <span className="text-[11px] uppercase tracking-wide mt-1 opacity-80">{u.l}</span>
+          <span key={u.l} className="flex flex-col items-center min-w-16 rounded-2xl bg-white/15 px-3.5 py-3">
+            <span className="font-heading text-4xl font-bold leading-none tabular-nums">{d && u.l.startsWith("day") ? u.v : pad(u.v)}</span>
+            <span className="mt-1.5 text-sm text-exam-on-dark">{u.l}</span>
           </span>
         ))}
       </span>

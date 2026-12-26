@@ -1,8 +1,10 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Badge, btnCls } from "@/components/admin/ui";
 import { PatternSettings } from "@/components/admin/pattern-settings";
 import { getPattern, resolvePaperSections, sectionKey } from "@/lib/exam-patterns";
 import { ExamBadge } from "@/components/site/exam-badge";
@@ -166,42 +168,42 @@ export function PaperManager({
     <>
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Create Paper Form */}
-        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs h-fit lg:sticky lg:top-6">
+        <div className="max-lg:order-last min-w-0 bg-card p-5 sm:p-6 rounded-3xl h-fit lg:sticky lg:top-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-bold text-slate-900">Create & Publish Paper</h3>
+            <h3 className="font-heading text-xl font-bold text-slate-900">New paper</h3>
             <Link
               href="/admin/exams"
-              className="text-[11px] font-bold text-blue-600 hover:underline"
+              className="text-sm font-semibold text-slate-700 underline underline-offset-4 hover:text-slate-900"
             >
-              + Manage Exams
+              Manage exams
             </Link>
           </div>
 
           {error && !editingPaper && (
-            <div className="mb-4 p-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg">
+            <div className="mb-4 p-3 text-[13px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg">
               {error}
             </div>
           )}
 
           {success && (
-            <div className="mb-4 p-3 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg">
+            <div className="mb-4 p-3 text-[13px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg">
               {success}
             </div>
           )}
 
           {exams.length === 0 ? (
-            <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 space-y-2">
+            <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-[13px] text-amber-900 space-y-2">
               <p className="font-bold">No exams created yet.</p>
               <p>You need to create an exam category (like CMAT, SNAP, CAT) before you can publish papers.</p>
               <Link
                 href="/admin/exams"
-                className="inline-block bg-amber-900 text-white font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-amber-800 transition-colors"
+                className="inline-block bg-amber-900 text-white font-bold px-3 py-1.5 rounded-lg text-[13px] hover:bg-amber-800 transition-colors"
               >
-                + Create Exam Category &rarr;
+                Create an exam
               </Link>
             </div>
           ) : (
-            <form onSubmit={handleCreate} className="space-y-4 text-xs font-semibold">
+            <form onSubmit={handleCreate} className="space-y-4 text-[13px] font-semibold">
               <div>
                 <label className="block text-slate-700 mb-1">Target Examination</label>
                 <select
@@ -209,7 +211,7 @@ export function PaperManager({
                   value={exams.some((e) => e.id === selectedExamId) ? selectedExamId : exams[0]?.id || ""}
                   onChange={(e) => setSelectedExamId(e.target.value)}
                   required
-                  className="w-full border border-slate-300 rounded-lg p-2.5 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                  className="w-full border border-slate-300 rounded-lg p-2.5 bg-card text-slate-900 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
                 >
                   {exams.map((ex) => (
                     <option key={ex.id} value={ex.id}>
@@ -225,7 +227,7 @@ export function PaperManager({
                   name="title"
                   placeholder="e.g. CMAT 2025 Official PYQ Slot 1"
                   required
-                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none placeholder:text-slate-400"
+                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300 placeholder:text-slate-400"
                 />
               </div>
 
@@ -237,7 +239,7 @@ export function PaperManager({
                     type="number"
                     defaultValue={2025}
                     required
-                    className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                    className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
                   />
                 </div>
                 <div>
@@ -245,7 +247,7 @@ export function PaperManager({
                   <input
                     name="shift"
                     placeholder="e.g. Slot 1"
-                    className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none placeholder:text-slate-400"
+                    className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300 placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -258,7 +260,7 @@ export function PaperManager({
                     type="number"
                     defaultValue={60}
                     required
-                    className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                    className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
                   />
                 </div>
                 <div>
@@ -266,7 +268,7 @@ export function PaperManager({
                   <select
                     name="isActive"
                     defaultValue="true"
-                    className="w-full border border-slate-300 rounded-lg p-2.5 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                    className="w-full border border-slate-300 rounded-lg p-2.5 bg-card text-slate-900 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
                   >
                     <option value="true">Published (Active)</option>
                     <option value="false">Draft (Hidden)</option>
@@ -276,8 +278,8 @@ export function PaperManager({
 
               <PatternSettings />
 
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block">
+              <div className="p-3 bg-slate-100 rounded-xl space-y-2">
+                <span className="text-xs font-bold text-slate-700 block">
                   Marking Scheme
                 </span>
                 <div className="grid grid-cols-3 gap-2">
@@ -289,7 +291,7 @@ export function PaperManager({
                       step="0.25"
                       defaultValue={4}
                       required
-                      className="w-full border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none text-emerald-700 font-bold bg-white"
+                      className="w-full border border-slate-300 rounded-lg p-2 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300 text-emerald-700 font-bold bg-card"
                     />
                   </div>
                   <div>
@@ -300,7 +302,7 @@ export function PaperManager({
                       step="0.25"
                       defaultValue={-1}
                       required
-                      className="w-full border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none text-rose-700 font-bold bg-white"
+                      className="w-full border border-slate-300 rounded-lg p-2 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300 text-rose-700 font-bold bg-card"
                     />
                   </div>
                   <div>
@@ -310,7 +312,7 @@ export function PaperManager({
                       type="number"
                       step="0.25"
                       defaultValue={0}
-                      className="w-full border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none bg-white"
+                      className="w-full border border-slate-300 rounded-lg p-2 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300 bg-card"
                     />
                   </div>
                 </div>
@@ -322,56 +324,49 @@ export function PaperManager({
                   name="description"
                   rows={2}
                   placeholder="Optional details or syllabus covered"
-                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none placeholder:text-slate-400"
+                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300 placeholder:text-slate-400"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isPending}
-                className="w-full bg-slate-900 text-white font-bold py-3 rounded-lg hover:bg-slate-800 disabled:opacity-50 transition-colors text-sm shadow-sm"
+                className="btn btn-solid w-full"
               >
-                {isPending ? "Creating Paper..." : "+ Publish Paper"}
+                {isPending ? "Creating Paper..." : "Create paper"}
               </button>
             </form>
           )}
         </div>
 
         {/* Existing Papers List */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="min-w-0 space-y-4 lg:col-span-2">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
-              <h3 className="text-lg font-bold text-slate-900">
-                Configured Papers ({filteredPapers.length} of {papers.length})
+              <h3 className="font-heading text-xl font-bold text-slate-900">
+                {filteredPapers.length === papers.length ? `All papers (${papers.length})` : `${filteredPapers.length} of ${papers.length} papers`}
               </h3>
-              <p className="text-xs text-slate-500">
-                Manage, publish, unpublish, and configure questions for each paper.
-              </p>
             </div>
 
             {/* Search Input */}
             <input
               type="text"
-              placeholder="Search papers..."
+              placeholder="Search papers"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-slate-900 outline-none bg-white w-full sm:w-48"
+              aria-label="Search papers"
+              className="field h-10! w-full rounded-full! text-sm! sm:w-60"
             />
           </div>
 
           {/* Exam Filter Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-            <span className="text-slate-400 font-bold mr-1 shrink-0">Filter by Exam:</span>
+          <div className="seg bg-slate-200" role="group" aria-label="Exam">
             <button
               type="button"
               onClick={() => setExamFilter("all")}
-              className={`px-3 py-1 rounded-lg font-bold shrink-0 transition-colors ${
-                examFilter === "all"
-                  ? "bg-slate-900 text-white"
-                  : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
-              }`}
+              aria-pressed={examFilter === "all"}
             >
-              All ({papers.length})
+              All <span className="font-medium opacity-70">{papers.length}</span>
             </button>
             {exams.map((ex) => {
               const count = papers.filter((p) => p.examId === ex.id).length;
@@ -380,161 +375,89 @@ export function PaperManager({
                   key={ex.id}
                   type="button"
                   onClick={() => setExamFilter(ex.id)}
-                  className={`px-3 py-1 rounded-lg font-bold shrink-0 transition-colors ${
-                    examFilter === ex.id
-                      ? "bg-slate-900 text-white"
-                      : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
-                  }`}
+                  aria-pressed={examFilter === ex.id}
                 >
-                  {ex.name} ({count})
+                  {ex.name} <span className="font-medium opacity-70">{count}</span>
                 </button>
               );
             })}
           </div>
 
           {filteredPapers.length === 0 ? (
-            <div className="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500">
+            <div className="bg-card p-8 rounded-2xl text-center text-slate-500">
               <p className="font-bold text-slate-800">No papers found.</p>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-[13px] text-slate-400 mt-1">
                 {searchQuery || examFilter !== "all"
                   ? "Try adjusting your search or exam filter."
                   : "Publish your first paper using the form on the left."}
               </p>
             </div>
           ) : (
-            filteredPapers.map((paper) => (
-              <div
-                key={paper.id}
-                className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-slate-300 transition-all"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <ExamBadge theme={themeForPaper(paper, paper.exam.name)}>{paper.exam.name}</ExamBadge>
-                    <h4 className="text-base font-bold text-slate-900">{paper.title}</h4>
-                    <span
-                      className={`text-[10px] font-semibold px-2 py-0.5 rounded ${
-                        paper.isActive
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-amber-100 text-amber-800"
-                      }`}
-                    >
-                      {paper.isActive ? "Published" : "Hidden"}
-                    </span>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
-                      {getPattern(paper.examPattern).label} rules
-                    </span>
+            <ul className="divide-y divide-slate-200 rounded-3xl bg-card px-5">
+              {filteredPapers.map((paper) => (
+                <li key={paper.id} className="flex flex-col gap-3 py-4 xl:flex-row xl:items-center xl:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                      <ExamBadge theme={themeForPaper(paper, paper.exam.name)}>{paper.exam.name}</ExamBadge>
+                      <h3 className="font-semibold text-slate-900">{paper.title}</h3>
+                      {!paper.isActive && <Badge tone="amber">Hidden</Badge>}
+                    </div>
+                    <p className="mt-1.5 text-sm text-slate-600">
+                      {[
+                        [paper.year, paper.shift].filter(Boolean).join(", "),
+                        `${paper.durationSeconds / 60} min`,
+                        `${getPattern(paper.examPattern).label} rules`,
+                        `+${paper.correctMarks} / ${paper.incorrectMarks}${paper.unattemptedMarks !== 0 ? ` / ${paper.unattemptedMarks > 0 ? "+" : ""}${paper.unattemptedMarks} blank` : ""}`,
+                        `${paper._count.attempts} ${paper._count.attempts === 1 ? "attempt" : "attempts"}`,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
                   </div>
-                  <p className="text-xs text-slate-500">
-                    {paper.year || "Undated"} • {paper.shift || "Standard Slot"} •{" "}
-                    {paper.durationSeconds / 60} mins •{" "}
-                    <span className="font-semibold text-slate-700">
-                      {paper._count.questions} questions loaded
-                    </span>{" "}
-                    • {paper._count.attempts} attempts
-                  </p>
-                  <p className="text-[11px] text-slate-500">
-                    Marking:{" "}
-                    <span className="font-bold text-emerald-600">
-                      +{paper.correctMarks}
-                    </span>{" "}
-                    /{" "}
-                    <span className="font-bold text-rose-600">
-                      {paper.incorrectMarks}
-                    </span>
-                    {paper.unattemptedMarks !== 0 && (
-                      <span>
-                        {" "}
-                        / (
-                        {paper.unattemptedMarks > 0
-                          ? `+${paper.unattemptedMarks}`
-                          : paper.unattemptedMarks}{" "}
-                        unattempted)
-                      </span>
-                    )}
-                  </p>
-                </div>
 
-                <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                  <Link
-                    href={`/admin/questions?paperId=${paper.id}`}
-                    className="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg transition-colors"
-                  >
-                    Questions ({paper._count.questions})
-                  </Link>
-
-                  <Link
-                    href={`/papers/${paper.id}`}
-                    target="_blank"
-                    className="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-colors"
-                    title="Preview student test page"
-                  >
-                    Preview ↗
-                  </Link>
-
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => {
-                      setError(null);
-                      setSuccess(null);
-                      setEditingPaper(paper);
-                    }}
-                    className="border border-slate-300 hover:border-slate-900 hover:bg-slate-50 text-slate-800 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-colors disabled:opacity-50 flex items-center gap-1"
-                  >
-                    <svg
-                      className="w-3.5 h-3.5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
+                  <div className="-ml-3 flex shrink-0 flex-wrap items-center xl:ml-0">
+                    <Link href={`/admin/questions?paperId=${paper.id}`} className={btnCls.ghost}>
+                      {paper._count.questions} questions
+                    </Link>
+                    <Link href={`/papers/${paper.id}`} target="_blank" className={btnCls.ghost} title="See the page students see">
+                      Preview
+                    </Link>
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => {
+                        setError(null);
+                        setSuccess(null);
+                        setEditingPaper(paper);
+                      }}
+                      className={btnCls.ghost}
                     >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                      />
-                    </svg>
-                    Edit
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => handleToggle(paper.id, paper.isActive, paper.title)}
-                    className={`border text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-colors disabled:opacity-50 ${
-                      paper.isActive
-                        ? "border-amber-200 text-amber-700 hover:bg-amber-50"
-                        : "border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
-                    }`}
-                  >
-                    {paper.isActive ? "Unpublish" : "Publish"}
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => handleDelete(paper.id, paper.title)}
-                    className="border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-colors disabled:opacity-50"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
-            ))
+                      Edit
+                    </button>
+                    <button type="button" disabled={isPending} onClick={() => handleToggle(paper.id, paper.isActive, paper.title)} className={`${btnCls.ghost} ${paper.isActive ? "" : "text-emerald-700!"}`}>
+                      {paper.isActive ? "Unpublish" : "Publish"}
+                    </button>
+                    <button type="button" disabled={isPending} onClick={() => handleDelete(paper.id, paper.title)} className={`${btnCls.ghost} text-rose-700!`}>
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </div>
 
       {/* Edit Paper Modal Dialog */}
       {editingPaper && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white rounded-xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 my-8">
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
+          <div className="bg-card rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-lift animate-pop my-auto">
             <div className="flex justify-between items-center pb-4 mb-5 border-b border-slate-100">
               <div>
-                <h3 className="text-lg font-semibold text-slate-900">
+                <h3 className="font-heading text-xl font-bold text-slate-900">
                   Edit Paper & Marking Scheme
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-[13px] text-slate-500 mt-0.5">
                   Update title, duration, examination, or marks schema for{" "}
                   <span className="font-semibold text-slate-900">
                     {editingPaper.title}
@@ -546,17 +469,17 @@ export function PaperManager({
                 onClick={() => setEditingPaper(null)}
                 className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
               >
-                ✕
+                <X className="size-4" aria-label="Close" />
               </button>
             </div>
 
             {error && (
-              <div className="mb-4 p-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg">
+              <div className="mb-4 p-3 text-[13px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg">
                 {error}
               </div>
             )}
 
-            <form onSubmit={handleUpdate} className="space-y-4 text-xs font-semibold">
+            <form onSubmit={handleUpdate} className="space-y-4 text-[13px] font-semibold">
               <input type="hidden" name="paperId" value={editingPaper.id} />
 
               <div>
@@ -567,7 +490,7 @@ export function PaperManager({
                   name="examId"
                   defaultValue={editingPaper.examId}
                   required
-                  className="w-full border border-slate-300 rounded-lg p-2.5 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                  className="w-full border border-slate-300 rounded-lg p-2.5 bg-card text-slate-900 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
                 >
                   {exams.map((ex) => (
                     <option key={ex.id} value={ex.id}>
@@ -584,7 +507,7 @@ export function PaperManager({
                   defaultValue={editingPaper.title}
                   required
                   placeholder="e.g. SNAP 2024 Slot 1 PYQ"
-                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
                 />
               </div>
 
@@ -596,7 +519,7 @@ export function PaperManager({
                     type="number"
                     defaultValue={editingPaper.year}
                     required
-                    className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                    className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
                   />
                 </div>
                 <div>
@@ -605,7 +528,7 @@ export function PaperManager({
                     name="shift"
                     defaultValue={editingPaper.shift || ""}
                     placeholder="e.g. Shift 1"
-                    className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                    className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
                   />
                 </div>
               </div>
@@ -619,7 +542,7 @@ export function PaperManager({
                   type="number"
                   defaultValue={Math.round(editingPaper.durationSeconds / 60)}
                   required
-                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
                 />
               </div>
 
@@ -639,8 +562,8 @@ export function PaperManager({
               />
 
               {/* Marking Schema Section */}
-              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
-                <span className="text-[11px] font-bold text-slate-900 uppercase tracking-wider block">
+              <div className="p-4 bg-slate-100 rounded-xl space-y-3">
+                <span className="text-xs font-bold text-slate-900 block">
                   Marking Scheme Configuration
                 </span>
                 <div className="grid grid-cols-3 gap-3">
@@ -654,7 +577,7 @@ export function PaperManager({
                       step="0.25"
                       defaultValue={editingPaper.correctMarks}
                       required
-                      className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none text-emerald-700 font-bold bg-white"
+                      className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300 text-emerald-700 font-bold bg-card"
                     />
                   </div>
                   <div>
@@ -667,7 +590,7 @@ export function PaperManager({
                       step="0.25"
                       defaultValue={editingPaper.incorrectMarks}
                       required
-                      className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none text-rose-700 font-bold bg-white"
+                      className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300 text-rose-700 font-bold bg-card"
                     />
                   </div>
                   <div>
@@ -679,7 +602,7 @@ export function PaperManager({
                       type="number"
                       step="0.25"
                       defaultValue={editingPaper.unattemptedMarks ?? 0}
-                      className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none bg-white"
+                      className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300 bg-card"
                     />
                   </div>
                 </div>
@@ -694,7 +617,7 @@ export function PaperManager({
                   rows={2}
                   defaultValue={editingPaper.description || ""}
                   placeholder="Optional details about this question paper"
-                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
                 />
               </div>
 
@@ -702,14 +625,14 @@ export function PaperManager({
                 <button
                   type="button"
                   onClick={() => setEditingPaper(null)}
-                  className="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold transition-colors"
+                  className="btn btn-line bg-card"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg shadow-sm disabled:opacity-50 transition-colors"
+                  className="btn btn-solid"
                 >
                   {isPending ? "Saving..." : "Save Changes"}
                 </button>

@@ -82,27 +82,24 @@ export default async function AdminNotificationsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="People"
         title="Notifications"
         description="Students see these in the bell at the top of every page, with a pop-up for anything new. New papers are announced automatically."
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Students who get them" value={students.length} icon={Users} accent="blue" />
+        <StatCard label="Students who get them" value={students.length} icon={Users} />
         <StatCard
           label="Students with device alerts on"
           value={studentsWithAlerts.length}
           hint="They get a pop-up on their phone or computer"
           icon={BellRing}
-          accent="crimson"
         />
-        <StatCard label="Sent in the last 7 days" value={sentThisWeek} icon={Bell} accent="green" />
+        <StatCard label="Sent in the last 7 days" value={sentThisWeek} icon={Bell} />
         <StatCard
           label="Papers waiting to be announced"
           value={pending.length}
           hint={pending.length ? "Scheduled papers are announced when they open" : "All live papers are announced"}
           icon={FileText}
-          accent="saffron"
         />
       </div>
 
@@ -126,7 +123,7 @@ export default async function AdminNotificationsPage() {
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <TestPushButton />
-              <span className="text-xs text-slate-500">
+              <span className="text-[13px] text-slate-500">
                 {myDevices === 0 ? "Turn alerts on for your own device from the bell (Student view) to test." : `Your devices with alerts on: ${myDevices}.`}
               </span>
             </div>
@@ -147,7 +144,7 @@ export default async function AdminNotificationsPage() {
                       <p className="text-sm font-medium text-slate-900">
                         {p.exam.name} · {p.title}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-[13px] text-slate-500">
                         {isPaperUpcoming(p) ? `Opens ${formatOpening(p.opensAt!)} IST — announced then, with device alerts` : `Last changed ${formatDateTime(p.updatedAt)}`}
                       </p>
                     </div>
@@ -179,8 +176,8 @@ export default async function AdminNotificationsPage() {
                         {n.hidden && <Badge tone="amber">Paper hidden, so not shown</Badge>}
                       </div>
                       <p className="mt-1.5 text-sm font-medium text-slate-900">{n.title}</p>
-                      <p className="mt-0.5 line-clamp-2 whitespace-pre-line break-words text-xs text-slate-600">{n.body}</p>
-                      <p className="mt-1.5 break-words text-xs text-slate-500 [overflow-wrap:anywhere]">
+                      <p className="mt-0.5 line-clamp-2 whitespace-pre-line break-words text-[13px] text-slate-600">{n.body}</p>
+                      <p className="mt-1.5 break-words text-[13px] text-slate-500 [overflow-wrap:anywhere]">
                         {formatDateTime(n.createdAt)}
                         {n.createdBy ? ` · by ${n.createdBy}` : ""}
                         {" · to "}

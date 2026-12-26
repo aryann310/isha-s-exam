@@ -1,4 +1,5 @@
 import { getSession } from "@/lib/auth/session";
+import { PageHeader } from "@/components/admin/ui";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { ExamManager } from "@/components/admin/exam-manager";
@@ -31,14 +32,7 @@ export default async function AdminExamsPage() {
     <div>
 
       <div className="w-full">
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="font-heading text-3xl font-semibold text-slate-900">Exams</h1>
-            <p className="text-sm text-slate-500 mt-1">
-              Create, configure, and manage examinations like CMAT, SNAP, CAT, XAT, and publish question papers.
-            </p>
-          </div>
-        </div>
+        <PageHeader title="Exams" description="Each exam holds its own papers, colours and exam day." />
 
         <ExamManager initialExams={exams.map((e) => ({ ...e, examDate: toIstInput(e.examDate) || null }))} />
       </div>

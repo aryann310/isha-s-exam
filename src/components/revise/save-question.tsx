@@ -21,17 +21,15 @@ export function SaveQuestion({ questionId, saved, onChange }: { questionId: stri
     });
   return (
     <span className="inline-flex items-center gap-2">
-      {error && <span role="alert" className="text-xs text-st-not-answered">{error}</span>}
+      {error && <span role="alert" className="text-sm text-st-not-answered-text">{error}</span>}
       <button
         type="button"
         onClick={toggle}
         disabled={pending}
         aria-pressed={saved}
-        className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-semibold disabled:opacity-60 ${
-          saved ? "bg-exam-primary border-exam-primary text-white" : "bg-white border-exam-line text-gray-700 hover:border-exam-primary"
-        }`}
+        className={`btn btn-sm ${saved ? "btn-exam" : "btn-line"}`}
       >
-        <Bookmark className={`w-3.5 h-3.5 ${saved ? "fill-current" : ""}`} aria-hidden />
+        <Bookmark className={`size-4 ${saved ? "fill-current" : ""}`} aria-hidden />
         {saved ? "Saved" : "Save to Revise"}
       </button>
     </span>

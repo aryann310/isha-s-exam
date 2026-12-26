@@ -1,213 +1,354 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./theme.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *):not(.light *));
 
-/* ==========================================================================
-   MAIN THEME — the portal (exams list, results, login, admin).
-   Neutral ink on warm white, so each exam's own colour stands out.
-   The grey and slate scales are redefined as one warm-neutral ramp, so every
-   existing gray and slate class follows the main theme.
-   ========================================================================== */
-@theme {
-  --color-gray-50: #f7f7f5;
-  --color-gray-100: #efefec;
-  --color-gray-200: #e2e2dd;
-  --color-gray-300: #d0d0ca;
-  --color-gray-400: #8e9094;
-  --color-gray-500: #6b6d72;
-  --color-gray-600: #55575c;
-  --color-gray-700: #44474d;
-  --color-gray-800: #2e3136;
-  --color-gray-900: #1c1f23;
-  --color-gray-950: #111316;
-
-  --color-slate-50: #f7f7f5;
-  --color-slate-100: #efefec;
-  --color-slate-200: #e2e2dd;
-  --color-slate-300: #d0d0ca;
-  --color-slate-400: #8e9094;
-  --color-slate-500: #6b6d72;
-  --color-slate-600: #55575c;
-  --color-slate-700: #44474d;
-  --color-slate-800: #2e3136;
-  --color-slate-900: #1c1f23;
-  --color-slate-950: #111316;
-
-  /* Question statuses: the same in every exam, so students never relearn them. */
-  --color-st-answered: #2e7d32;
-  --color-st-not-answered: #b42318;
-  --color-st-not-answered-text: #912018;
-  --color-st-marked: #5b3fa0;
-  --color-st-not-visited: #e9ecef;
-  --color-st-not-visited-line: #b8c0c8;
-}
-
+/* Tailwind's colour names point at the tokens in theme.css, so every class follows light and dark. */
 @theme inline {
+  --color-gray-50: var(--g-50);
+  --color-gray-100: var(--g-100);
+  --color-gray-200: var(--g-200);
+  --color-gray-300: var(--g-300);
+  --color-gray-400: var(--g-400);
+  --color-gray-500: var(--g-500);
+  --color-gray-600: var(--g-600);
+  --color-gray-700: var(--g-700);
+  --color-gray-800: var(--g-800);
+  --color-gray-900: var(--g-900);
+  --color-gray-950: var(--g-950);
+  --color-slate-50: var(--g-50);
+  --color-slate-100: var(--g-100);
+  --color-slate-200: var(--g-200);
+  --color-slate-300: var(--g-300);
+  --color-slate-400: var(--g-400);
+  --color-slate-500: var(--g-500);
+  --color-slate-600: var(--g-600);
+  --color-slate-700: var(--g-700);
+  --color-slate-800: var(--g-800);
+  --color-slate-900: var(--g-900);
+  --color-slate-950: var(--g-950);
+  --color-emerald-50: var(--ok-50);
+  --color-emerald-100: var(--ok-100);
+  --color-emerald-200: var(--ok-200);
+  --color-emerald-300: var(--ok-300);
+  --color-emerald-400: var(--ok-300);
+  --color-emerald-500: var(--ok-500);
+  --color-emerald-600: var(--ok-600);
+  --color-emerald-700: var(--ok-700);
+  --color-emerald-800: var(--ok-800);
+  --color-emerald-900: var(--ok-900);
+  --color-emerald-950: var(--ok-900);
+  --color-rose-50: var(--bad-50);
+  --color-rose-100: var(--bad-100);
+  --color-rose-200: var(--bad-200);
+  --color-rose-300: var(--bad-300);
+  --color-rose-400: var(--bad-300);
+  --color-rose-500: var(--bad-500);
+  --color-rose-600: var(--bad-600);
+  --color-rose-700: var(--bad-700);
+  --color-rose-800: var(--bad-800);
+  --color-rose-900: var(--bad-900);
+  --color-rose-950: var(--bad-900);
+  --color-red-50: var(--bad-50);
+  --color-red-100: var(--bad-100);
+  --color-red-200: var(--bad-200);
+  --color-red-300: var(--bad-300);
+  --color-red-400: var(--bad-300);
+  --color-red-500: var(--bad-500);
+  --color-red-600: var(--bad-600);
+  --color-red-700: var(--bad-700);
+  --color-red-800: var(--bad-800);
+  --color-red-900: var(--bad-900);
+  --color-red-950: var(--bad-900);
+  --color-amber-50: var(--warn-50);
+  --color-amber-100: var(--warn-100);
+  --color-amber-200: var(--warn-200);
+  --color-amber-300: var(--warn-300);
+  --color-amber-400: var(--warn-300);
+  --color-amber-500: var(--warn-500);
+  --color-amber-600: var(--warn-600);
+  --color-amber-700: var(--warn-700);
+  --color-amber-800: var(--warn-800);
+  --color-amber-900: var(--warn-900);
+  --color-amber-950: var(--warn-900);
+  --color-sky-50: var(--info-50);
+  --color-sky-100: var(--info-100);
+  --color-sky-200: var(--info-200);
+  --color-sky-300: var(--info-200);
+  --color-sky-400: var(--info-200);
+  --color-sky-500: var(--info-500);
+  --color-sky-600: var(--info-600);
+  --color-sky-700: var(--info-700);
+  --color-sky-800: var(--info-800);
+  --color-sky-900: var(--info-800);
+  --color-sky-950: var(--info-800);
+  --color-blue-50: var(--info-50);
+  --color-blue-100: var(--info-100);
+  --color-blue-200: var(--info-200);
+  --color-blue-300: var(--info-200);
+  --color-blue-400: var(--info-200);
+  --color-blue-500: var(--info-500);
+  --color-blue-600: var(--info-600);
+  --color-blue-700: var(--info-700);
+  --color-blue-800: var(--info-800);
+  --color-blue-900: var(--info-800);
+  --color-blue-950: var(--info-800);
+  --color-violet-50: var(--vio-50);
+  --color-violet-100: var(--vio-50);
+  --color-violet-200: var(--vio-200);
+  --color-violet-300: var(--vio-200);
+  --color-violet-400: var(--vio-200);
+  --color-violet-500: var(--vio-500);
+  --color-violet-600: var(--vio-600);
+  --color-violet-700: var(--vio-700);
+  --color-violet-800: var(--vio-700);
+  --color-violet-900: var(--vio-700);
+  --color-violet-950: var(--vio-700);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-source-serif), Georgia, serif;
-  --font-heading: var(--font-source-serif), Georgia, serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  /* The current exam's font and colours (see [data-exam-theme] below). */
-  --font-exam: var(--exam-font);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-lift: var(--lift);
+  --color-popover: var(--lift);
+  --color-popover-foreground: var(--foreground);
+  --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-on-ink: var(--on-ink);
+  --color-side: var(--side);
+  --color-admin-ground: var(--admin-ground);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--on-ink);
+  --color-secondary: var(--g-100);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--g-100);
+  --color-muted-foreground: var(--g-600);
+  --color-accent: var(--g-100);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--bad-600);
+  --color-border: var(--g-200);
+  --color-input: var(--g-300);
+  --color-ring: var(--g-500);
+
+  --color-st-answered: var(--st-answered);
+  --color-st-answered-text: var(--st-answered-text);
+  --color-st-not-answered: var(--st-wrong);
+  --color-st-not-answered-text: var(--st-wrong-text);
+  --color-st-marked: var(--st-marked);
+  --color-st-not-visited: var(--st-not-visited);
+  --color-st-not-visited-line: var(--st-not-visited-line);
+
   --color-exam-dark: var(--exam-dark);
   --color-exam-primary: var(--exam-primary);
   --color-exam-primary-hover: var(--exam-primary-hover);
+  --color-exam-ink: var(--exam-ink);
   --color-exam-tint: var(--exam-tint);
   --color-exam-line: var(--exam-line);
   --color-exam-on-dark: var(--exam-on-dark);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-exam-pop: var(--exam-pop);
+
+  /* Gabarito is Portuguese for "answer key". */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-gabarito), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-exam: var(--exam-font);
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.375rem;
+  --radius-3xl: 1.75rem;
+  --shadow-lift: var(--raise);
+
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.28s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  --animate-sheet: sheet 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-:root {
-  --background: #f7f7f5;
-  --foreground: #1c1f23;
-  --card: #ffffff;
-  --card-foreground: #1c1f23;
-  --popover: #ffffff;
-  --popover-foreground: #1c1f23;
-  --primary: #1c1f23;
-  --primary-foreground: #ffffff;
-  --secondary: #efefec;
-  --secondary-foreground: #1c1f23;
-  --muted: #efefec;
-  --muted-foreground: #5c6066;
-  --accent: #efefec;
-  --accent-foreground: #1c1f23;
-  --destructive: #b42318;
-  --border: #e2e2dd;
-  --input: #d0d0ca;
-  --ring: #6b6d72;
-  --chart-1: #1f5fa8;
-  --chart-2: #0f7a5f;
-  --chart-3: #a3214f;
-  --chart-4: #b5490b;
-  --chart-5: #6b6d72;
-  --radius: 0.625rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1c1f23;
-  --sidebar-primary: #1c1f23;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #efefec;
-  --sidebar-accent-foreground: #1c1f23;
-  --sidebar-border: #e2e2dd;
-  --sidebar-ring: #6b6d72;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
-
-/* ==========================================================================
-   EXAM THEMES — applied with data-exam-theme on a test screen (and its
-   instructions page). Utilities: bg-exam-dark, bg-exam-primary,
-   hover:bg-exam-primary-hover, bg-exam-tint, border-exam-line,
-   text-exam-on-dark, text-exam-primary, font-exam.
-   ========================================================================== */
-:root,
-[data-exam-theme="main"] {
-  --exam-dark: #1c1f23;
-  --exam-primary: #1c1f23;
-  --exam-primary-hover: #000000;
-  --exam-tint: #efefec;
-  --exam-line: #e2e2dd;
-  --exam-on-dark: #c9cbcf;
-  --exam-font: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
 }
-[data-exam-theme="cat"] {
-  --exam-dark: #1b3a5c;
-  --exam-primary: #1f5fa8;
-  --exam-primary-hover: #184c87;
-  --exam-tint: #eef4fb;
-  --exam-line: #c9d2db;
-  --exam-on-dark: #c9d6e3;
-  --exam-font: var(--font-noto), ui-sans-serif, system-ui, sans-serif;
+@keyframes sheet {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
 }
-[data-exam-theme="nmat"] {
-  --exam-dark: #0b4a3e;
-  --exam-primary: #0f7a5f;
-  --exam-primary-hover: #0b5e49;
-  --exam-tint: #e9f5f0;
-  --exam-line: #c6ded5;
-  --exam-on-dark: #bfe3d6;
-  --exam-font: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+@keyframes mark {
+  from {
+    transform: scale(0);
+  }
 }
-[data-exam-theme="snap"] {
-  --exam-dark: #5e1230;
-  --exam-primary: #a3214f;
-  --exam-primary-hover: #821a3f;
-  --exam-tint: #fbeef2;
-  --exam-line: #e6c9d3;
-  --exam-on-dark: #f1c7d5;
-  --exam-font: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
-}
-[data-exam-theme="cmat"] {
-  --exam-dark: #7a2e0b;
-  --exam-primary: #b5490b;
-  --exam-primary-hover: #923a08;
-  --exam-tint: #fdf1e7;
-  --exam-line: #e9cdb5;
-  --exam-on-dark: #f6d3b8;
-  --exam-font: var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
-}
-[data-exam-theme="surprise"] {
-  --exam-dark: #2a1d5c;
-  --exam-primary: #4f3bc2;
-  --exam-primary-hover: #3e2e9c;
-  --exam-tint: #f1effc;
-  --exam-line: #d6d0f0;
-  --exam-on-dark: #d4cdf3;
-  --exam-font: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+@keyframes shimmer {
+  50% {
+    opacity: 0.55;
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
+    @apply border-border;
   }
   html {
     @apply font-sans;
+    background: var(--background);
+    scroll-padding-top: 5.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body,
+  .light {
+    @apply bg-background text-foreground;
   }
   h1,
   h2,
   h3 {
     text-wrap: balance;
+  }
+  .font-heading {
+    letter-spacing: -0.015em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled),
+  summary,
+  label:has(input[type="radio"], input[type="checkbox"]) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--exam-ink);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--exam-line);
+    color: var(--foreground);
+  }
+}
+
+@layer components {
+  /* Buttons: .btn plus one look, and .btn-sm or .btn-lg for size. */
+  .btn {
+    @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 h-11 text-[15px] font-semibold leading-none whitespace-nowrap select-none transition-[background-color,border-color,transform,opacity] duration-150;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    @apply opacity-45 cursor-not-allowed;
+  }
+  .btn-sm {
+    @apply h-9 px-4 text-sm;
+  }
+  .btn-lg {
+    @apply h-13 px-7 text-base;
+  }
+  .btn-solid {
+    @apply bg-ink text-on-ink hover:bg-ink-hover;
+  }
+  .btn-exam {
+    @apply bg-exam-primary text-white hover:bg-exam-primary-hover;
+  }
+  .btn-line {
+    @apply border border-gray-300 text-gray-900 hover:border-gray-900 hover:bg-gray-100;
+  }
+  /* On a colour field. */
+  .btn-paper {
+    @apply bg-white text-exam-dark hover:bg-white/90;
+  }
+  .btn-ghost-paper {
+    @apply border border-white/40 text-white hover:bg-white/15;
+  }
+  .btn-danger {
+    @apply bg-rose-600 text-white hover:opacity-90;
+  }
+
+  .panel {
+    @apply rounded-3xl bg-gray-50;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 h-6 text-xs font-semibold text-gray-700 whitespace-nowrap;
+  }
+  .field {
+    @apply w-full rounded-xl border border-gray-300 bg-card px-4 h-12 text-base text-gray-900 transition-colors placeholder:text-gray-500 hover:border-gray-400 focus:border-exam-ink focus:outline-none focus:ring-3 focus:ring-exam-line;
+  }
+
+  /* A row of filter choices. */
+  .seg {
+    @apply inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-gray-100 p-1 [scrollbar-width:none];
+  }
+  .seg > * {
+    @apply inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 h-9 text-sm font-semibold text-gray-600 whitespace-nowrap transition-colors hover:text-gray-900;
+  }
+  .seg > [aria-current],
+  .seg > [aria-pressed="true"] {
+    @apply bg-card text-gray-900 shadow-[0_1px_3px_rgb(0_0_0/0.14)];
+  }
+  .dark .seg > [aria-current],
+  .dark .seg > [aria-pressed="true"] {
+    @apply bg-gray-300;
+  }
+
+  /* An answer-sheet bubble with a letter or number in it. */
+  .bubble {
+    @apply inline-flex size-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-current text-sm font-bold leading-none;
+  }
+  .bubble-filled {
+    animation: mark 0.22s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  .skeleton {
+    @apply rounded-2xl bg-gray-100;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+
+  .table-plain {
+    @apply w-full text-left text-sm tabular-nums;
+  }
+  .table-plain th {
+    @apply px-3 pb-2.5 font-medium text-gray-600 whitespace-nowrap first:pl-0 last:pr-0;
+  }
+  .table-plain td {
+    @apply border-t border-gray-200 px-3 py-3.5 first:pl-0 last:pr-0;
+  }
+}
+
+/* A progress track: the empty part is a pale step of the same colour. */
+@utility track {
+  @apply block h-2 w-full overflow-hidden rounded-full bg-gray-200;
+}
+
+/* Phones: leave room for the tab bar at the bottom. */
+@media (max-width: 767px) {
+  body:has([data-tabbar]) {
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -246,13 +387,13 @@
   font-weight: 600;
 }
 .prose blockquote {
-  border-left: 3px solid #d0d0ca;
+  border-left: 3px solid var(--g-300);
   padding-left: 0.9em;
-  color: #44474d;
+  color: var(--g-700);
 }
 .prose hr {
   margin: 1.25em 0;
-  border-color: #e2e2dd;
+  border-color: var(--g-200);
 }
 
 .prose img {
@@ -262,7 +403,7 @@
   height: auto;
   margin: 1.25rem auto;
   border-radius: 0.75rem;
-  border: 1px solid #e2e2dd;
+  border: 1px solid var(--g-200);
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
   display: block;
   object-fit: contain;
@@ -275,24 +416,33 @@
   border-collapse: collapse;
   margin: 1.25rem 0;
   font-size: 0.875rem;
-  border: 1px solid #e2e2dd;
+  border: 1px solid var(--g-200);
   border-radius: 0.5rem;
   overflow: hidden;
 }
 
 .prose th,
 .prose td {
-  border: 1px solid #e2e2dd;
+  border: 1px solid var(--g-200);
   padding: 0.625rem 0.875rem;
   text-align: left;
 }
 
 .prose th {
-  background-color: #f7f7f5;
+  background-color: var(--g-50);
   font-weight: 700;
-  color: #1c1f23;
+  color: var(--g-900);
 }
 
 .prose tr:nth-child(even) td {
-  background-color: #fbfbfa;
+  background-color: color-mix(in srgb, var(--g-50) 50%, transparent);
+}
+/* Page changes: an exam's booklet cover grows into its page; everything else cross-fades quickly. */
+::view-transition-group(.morph) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.16s;
 }

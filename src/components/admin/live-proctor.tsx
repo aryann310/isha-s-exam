@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { CircleAlert, Clock, Eye, MoreHorizontal, Pause, Play, Plus, Rocket, RotateCcw, Square, Timer, Trash2, X } from "lucide-react";
+import { CircleAlert, Eye, MoreHorizontal, Pause, Play, Plus, Rocket, RotateCcw, Square, Timer, Trash2, X } from "lucide-react";
 import {
   adminAddTimeAction,
   adminInspectAttemptAction,
@@ -190,11 +190,11 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-heading text-3xl font-semibold text-slate-900">Live proctor</h1>
-          <p className="mt-1 text-sm text-slate-500">Watch tests as they happen, add time, inspect answers or end a test.</p>
+          <h1 className="font-heading text-4xl font-extrabold text-slate-900 sm:text-5xl">Live proctor</h1>
+          <p className="mt-2.5 text-slate-600">Watch tests as they happen, add time, inspect answers or end a test.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+          <span className="inline-flex items-center gap-1.5 text-[13px] text-slate-500">
             <span className={`size-1.5 rounded-full ${paused ? "bg-slate-300" : "bg-emerald-500 animate-pulse"}`} />
             {paused ? "Paused" : `Updated ${Math.max(0, Math.round((now - receivedAt) / 1000))}s ago`}
           </span>
@@ -216,15 +216,15 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard icon={RadioIcon} accent="crimson" label="Live now" value={snap.live.length} hint={`${liveMock} mock · ${snap.live.length - liveMock} practice`} tone={snap.live.length ? "live" : "default"} />
-        <StatCard icon={Hourglass} accent="saffron" label="Idle over 3 min" value={idleCount} hint="No answer or navigation" />
-        <StatCard icon={CircleCheckIcon} accent="green" label="Finished in last 24 h" value={snap.recent.length} hint={snap.recent.length === 20 ? "Showing latest 20" : undefined} />
-        <StatCard icon={Moon} accent="blue" label="Inactive practice" value={snap.idlePractice.length} hint={`Nothing for ${30}+ min`} />
+        <StatCard icon={RadioIcon} label="Live now" value={snap.live.length} hint={`${liveMock} mock · ${snap.live.length - liveMock} practice`} tone={snap.live.length ? "live" : "default"} />
+        <StatCard icon={Hourglass} label="Idle over 3 min" value={idleCount} hint="No answer or navigation" />
+        <StatCard icon={CircleCheckIcon} label="Finished in last 24 h" value={snap.recent.length} hint={snap.recent.length === 20 ? "Showing latest 20" : undefined} />
+        <StatCard icon={Moon} label="Inactive practice" value={snap.idlePractice.length} hint={`Nothing for ${30}+ min`} />
       </div>
 
       {snap.autoClosed > 0 && (
         <p className="flex items-center gap-2 text-sm text-slate-600">
-          <CircleAlert className="size-4 text-amber-500" />
+          <CircleAlert className="size-4 text-amber-700" />
           {snap.autoClosed} test{snap.autoClosed > 1 ? "s" : ""} had run out of time without the student returning and {snap.autoClosed > 1 ? "were" : "was"} submitted automatically.
         </p>
       )}
@@ -255,48 +255,48 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
                   return (
                     <tr key={s.id} className={tableCls.tr}>
                       <td className={tableCls.td}>
-                        <p className="font-medium text-slate-900">{s.student.name}</p>
-                        <p className="text-xs text-slate-500">{s.student.handle}</p>
+                        <p className="whitespace-nowrap font-medium text-slate-900">{s.student.name}</p>
+                        <p className="text-[13px] whitespace-nowrap text-slate-500">{s.student.handle}</p>
                       </td>
                       <td className={tableCls.td}>
                         <p className="font-medium text-slate-800">{s.paper.title}</p>
-                        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
+                        <div className="mt-0.5 flex items-center gap-1.5 text-[13px] text-slate-500">
                           <ModeBadge mode={s.mode} />
-                          <span>Started {formatTime(s.startedAt)}</span>
+                          <span className="whitespace-nowrap">Started {formatTime(s.startedAt)}</span>
                         </div>
                       </td>
                       <td className={tableCls.td}>
                         {left === null ? (
-                          <span className="text-xs text-slate-500">No limit</span>
+                          <span className="text-[13px] text-slate-500">No limit</span>
                         ) : (
                           <>
-                            <p className={`flex items-center gap-1.5 font-mono text-base font-semibold tabular-nums ${s.pausedAt ? "text-slate-500" : left < 60_000 ? "text-rose-600" : left < 5 * 60_000 ? "text-amber-600" : "text-slate-900"}`}>
+                            <p className={`flex items-center gap-1.5 font-mono text-base font-semibold tabular-nums ${s.pausedAt ? "text-slate-500" : left < 60_000 ? "text-rose-700" : left < 5 * 60_000 ? "text-amber-700" : "text-slate-900"}`}>
                               {formatClock(left)}
                               {s.pausedAt && <Badge tone="amber"><Pause className="size-3" aria-hidden /> Paused</Badge>}
                             </p>
                             {s.section ? (
-                              <p className="text-xs text-slate-500">
+                              <p className="text-[13px] text-slate-500">
                                 Section {s.section.index + 1}/{s.section.count} · {shortSection(s.section.name)}
                               </p>
                             ) : (
-                              <p className="text-xs text-slate-500">Whole test</p>
+                              <p className="text-[13px] text-slate-500">Whole test</p>
                             )}
                           </>
                         )}
                       </td>
                       <td className={`${tableCls.td} min-w-40`}>
-                        <div className="flex items-center justify-between text-xs text-slate-600">
+                        <div className="flex items-center justify-between text-[13px] text-slate-600">
                           <span>{s.answered}/{s.totalQuestions} answered</span>
-                          {s.marked > 0 && <span className="text-violet-600">{s.marked} marked</span>}
+                          {s.marked > 0 && <span className="text-violet-700">{s.marked} marked</span>}
                         </div>
                         <div className="mt-1.5"><ProgressBar value={s.totalQuestions ? (s.answered / s.totalQuestions) * 100 : 0} /></div>
-                        {s.section && <p className="mt-1 text-xs text-slate-500">This section: {s.section.answered}/{s.section.questions}</p>}
+                        {s.section && <p className="mt-1 text-[13px] text-slate-500">This section: {s.section.answered}/{s.section.questions}</p>}
                       </td>
-                      <td className={`${tableCls.td} text-xs`}>
+                      <td className={`${tableCls.td} text-[13px]`}>
                         <p className="font-medium text-slate-900 tabular-nums">{formatMarks(s.provisionalScore)} / {formatMarks(s.maxMarks)}</p>
-                        <p className="text-slate-500 tabular-nums"><span className="text-emerald-600">{s.correct} right</span> · <span className="text-rose-600">{s.incorrect} wrong</span></p>
+                        <p className="whitespace-nowrap text-slate-500 tabular-nums"><span className="text-emerald-700">{s.correct} right</span> · <span className="text-rose-700">{s.incorrect} wrong</span></p>
                       </td>
-                      <td className={`${tableCls.td} text-xs`}>
+                      <td className={`${tableCls.td} text-[13px]`}>
                         <span className={`inline-flex items-center gap-1.5 ${isIdle ? "text-amber-700" : "text-slate-600"}`}>
                           <span className={`size-1.5 rounded-full ${isIdle ? "bg-amber-500" : "bg-emerald-500"}`} />
                           {formatAgo(s.lastActivity, serverNow)}
@@ -305,11 +305,11 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
                       <td className={`${tableCls.td} text-right`}>
                         <div className="relative inline-flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                           <button type="button" className={btnCls.secondary} onClick={() => setInspectId(s.id)}>
-                            <Eye className="size-4" /> Inspect
+                            Inspect
                           </button>
                           {s.mode === "MOCK" && (
                             <button type="button" className={btnCls.secondary} disabled={busy} onClick={(e) => toggleMenu(`t:${s.id}`, e.currentTarget)}>
-                              <Clock className="size-4" /> Time
+                              Time
                             </button>
                           )}
                           <button type="button" className={btnCls.ghost} aria-label="More actions" onClick={(e) => toggleMenu(`m:${s.id}`, e.currentTarget)}>
@@ -317,7 +317,7 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
                           </button>
                           {menu?.key === `t:${s.id}` && (
                             <Menu at={menu}>
-                              <p className="px-3 pb-1 pt-1.5 text-[11px] text-slate-400">{s.sectional ? "Adds to the current section" : "Adds to the test"}</p>
+                              <p className="px-3 pb-1 pt-1.5 text-xs text-slate-400">{s.sectional ? "Adds to the current section" : "Adds to the test"}</p>
                               {[5, 10, 15, 30].map((m) => (
                                 <MenuItem key={m} onClick={() => addTime(s, m)}>+{m} minutes</MenuItem>
                               ))}
@@ -361,7 +361,7 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
                 <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
                   <div>
                     <p className="font-medium text-slate-900">{s.student.name} · <span className="font-normal text-slate-600">{s.paper.title}</span></p>
-                    <p className="text-xs text-slate-500">{s.answered}/{s.totalQuestions} answered · last activity {formatAgo(s.lastActivity, serverNow)}</p>
+                    <p className="text-[13px] text-slate-500">{s.answered}/{s.totalQuestions} answered · last activity {formatAgo(s.lastActivity, serverNow)}</p>
                   </div>
                   <div className="flex gap-1">
                     <button type="button" className={btnCls.secondary} onClick={() => setInspectId(s.id)}><Eye className="size-4" /> Inspect</button>
@@ -375,7 +375,7 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
       )}
 
       {/* Recently finished */}
-      <Card title="Finished in the last 24 hours" action={<Link href="/admin/results" className="text-sm text-slate-600 hover:text-slate-900">All results →</Link>} bodyClassName="">
+      <Card title="Finished in the last 24 hours" action={<Link href="/admin/results" className="text-sm text-slate-600 hover:text-slate-900">All results</Link>} bodyClassName="">
         {snap.recent.length === 0 ? (
           <EmptyState title="Nothing finished in the last 24 hours" />
         ) : (
@@ -400,7 +400,7 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
                       <p className="text-slate-800">{r.paper}</p>
                       <div className="mt-0.5 flex gap-1.5"><ModeBadge mode={r.mode} /><StatusBadge status={r.status} /></div>
                     </td>
-                    <td className={`${tableCls.td} tabular-nums`}>{formatMarks(r.score)} <span className="text-xs text-slate-500">({formatPercent(r.percent)})</span></td>
+                    <td className={`${tableCls.td} tabular-nums`}>{formatMarks(r.score)} <span className="text-[13px] text-slate-500">({formatPercent(r.percent)})</span></td>
                     <td className={`${tableCls.td} tabular-nums`}>{formatPercent(r.accuracy)}</td>
                     <td className={`${tableCls.td} tabular-nums`}>{formatDuration(r.timeTaken)}</td>
                     <td className={`${tableCls.td} text-slate-500`}>{r.submittedAt ? formatTime(r.submittedAt) : "—"}</td>
@@ -411,7 +411,7 @@ export function LiveProctor({ initial, students, papers }: { initial: LiveSnapsh
                             <Plus className="size-4" /> Reopen
                           </button>
                         )}
-                        <Link href={`/solutions/${r.id}`} target="_blank" className="text-sm text-slate-600 hover:text-slate-900">Review ↗</Link>
+                        <Link href={`/solutions/${r.id}`} target="_blank" className="text-sm text-slate-600 hover:text-slate-900">Review</Link>
                       </div>
                     </td>
                   </tr>
@@ -466,9 +466,9 @@ function MinutesDialog({ a, onClose }: { a: MinutesAsk; onClose: () => void }) {
   const valid = Number.isInteger(minutes) && minutes >= 1 && minutes <= a.max;
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={a.title}>
-      <button type="button" className="absolute inset-0 bg-slate-900/30" aria-label="Cancel" onClick={onClose} />
+      <button type="button" className="absolute inset-0 bg-black/50" aria-label="Cancel" onClick={onClose} />
       <form
-        className="relative w-full max-w-sm rounded-xl bg-white p-5 shadow-2xl"
+        className="relative w-full max-w-sm rounded-3xl bg-card p-6 shadow-lift animate-pop"
         onSubmit={(e) => {
           e.preventDefault();
           if (!valid) return;
@@ -476,7 +476,7 @@ function MinutesDialog({ a, onClose }: { a: MinutesAsk; onClose: () => void }) {
           a.onSubmit(minutes);
         }}
       >
-        <h2 className="text-base font-semibold text-slate-900">{a.title}</h2>
+        <h2 className="font-heading text-xl font-bold text-slate-900">{a.title}</h2>
         <p className="mt-1.5 text-sm text-slate-600">{a.body}</p>
         <label className="mt-4 block text-sm font-medium text-slate-800" htmlFor="minutes-input">{a.label}</label>
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -493,12 +493,12 @@ function MinutesDialog({ a, onClose }: { a: MinutesAsk; onClose: () => void }) {
             className="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
           />
           {[5, 10, 15, 30].map((m) => (
-            <button key={m} type="button" onClick={() => setValue(String(m))} className="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-700 hover:bg-slate-50">
+            <button key={m} type="button" onClick={() => setValue(String(m))} className="rounded-md border border-slate-200 px-2 py-1 text-[13px] text-slate-700 hover:bg-slate-50">
               {m} min
             </button>
           ))}
         </div>
-        {!valid && <p className="mt-1.5 text-xs text-rose-700">Enter whole minutes from 1 to {a.max}.</p>}
+        {!valid && <p className="mt-1.5 text-[13px] text-rose-700">Enter whole minutes from 1 to {a.max}.</p>}
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" className={btnCls.secondary} onClick={onClose}>Cancel</button>
           <button type="submit" className={btnCls.primary} disabled={!valid}>{a.action}</button>
@@ -516,9 +516,9 @@ function ConfirmDialog({ c, onClose }: { c: Confirmation; onClose: () => void })
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-label={c.title}>
-      <button type="button" className="absolute inset-0 bg-slate-900/30" aria-label="Cancel" onClick={onClose} />
-      <div className="relative w-full max-w-sm rounded-xl bg-white p-5 shadow-2xl">
-        <h2 className="text-base font-semibold text-slate-900">{c.title}</h2>
+      <button type="button" className="absolute inset-0 bg-black/50" aria-label="Cancel" onClick={onClose} />
+      <div className="relative w-full max-w-sm rounded-3xl bg-card p-6 shadow-lift animate-pop">
+        <h2 className="font-heading text-xl font-bold text-slate-900">{c.title}</h2>
         <p className="mt-1.5 text-sm text-slate-600">{c.body}</p>
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" className={btnCls.secondary} onClick={onClose} autoFocus>Cancel</button>
@@ -540,7 +540,7 @@ function ConfirmDialog({ c, onClose }: { c: Confirmation; onClose: () => void })
 
 function Menu({ at, children }: { at: MenuAnchor; children: React.ReactNode }) {
   return (
-    <div style={{ top: at.top, right: at.right }} className="fixed z-40 w-52 rounded-lg border border-slate-200 bg-white py-1 text-left shadow-lg">
+    <div style={{ top: at.top, right: at.right }} className="fixed z-40 w-52 rounded-lg border border-slate-200 bg-card py-1 text-left shadow-lg">
       {children}
     </div>
   );
@@ -548,7 +548,7 @@ function Menu({ at, children }: { at: MenuAnchor; children: React.ReactNode }) {
 
 function MenuItem({ children, onClick, danger }: { children: React.ReactNode; onClick: () => void; danger?: boolean }) {
   return (
-    <button type="button" onClick={onClick} className={`flex w-full items-center gap-2 px-3 py-1.5 text-sm hover:bg-slate-50 ${danger ? "text-rose-600" : "text-slate-700"}`}>
+    <button type="button" onClick={onClick} className={`flex w-full items-center gap-2 px-3 py-1.5 text-sm hover:bg-slate-50 ${danger ? "text-rose-700" : "text-slate-700"}`}>
       {children}
     </button>
   );
@@ -604,13 +604,13 @@ function Inspector({ attemptId, paused, onClose }: { attemptId: string; paused: 
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <button type="button" className="absolute inset-0 bg-slate-900/30" aria-label="Close inspector" onClick={onClose} />
-      <aside className="relative flex h-full w-full max-w-4xl flex-col bg-white shadow-2xl">
+      <button type="button" className="absolute inset-0 bg-black/50" aria-label="Close inspector" onClick={onClose} />
+      <aside className="relative flex h-full w-full max-w-4xl flex-col bg-card shadow-lift">
         <header className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
           <div>
             <p className="text-sm font-semibold text-slate-900">{data ? data.student.name : "Loading…"}</p>
             {data && (
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-slate-500">
                 <span>{data.paper.title}</span>
                 <ModeBadge mode={data.mode} />
                 <StatusBadge status={data.status} />
@@ -627,7 +627,7 @@ function Inspector({ attemptId, paused, onClose }: { attemptId: string; paused: 
           <div className="grid min-h-0 flex-1 md:grid-cols-[280px_1fr]">
             {/* Palette */}
             <div className="overflow-y-auto border-b border-slate-200 p-4 md:border-b-0 md:border-r">
-              <div className="mb-3 grid grid-cols-2 gap-2 text-xs">
+              <div className="mb-3 grid grid-cols-2 gap-2 text-[13px]">
                 <Pill label="Answered" value={`${counts.answered}/${data.questions.length}`} />
                 <Pill label="Visited" value={counts.visited} />
                 <Pill label="Right" value={counts.correct} tone="text-emerald-700" />
@@ -635,7 +635,7 @@ function Inspector({ attemptId, paused, onClose }: { attemptId: string; paused: 
               </div>
               {sections.map((name) => (
                 <div key={name} className="mb-4">
-                  <p className="mb-1.5 text-xs font-medium text-slate-500">{name}</p>
+                  <p className="mb-1.5 text-[13px] font-medium text-slate-500">{name}</p>
                   <div className="grid grid-cols-6 gap-1.5">
                     {data.questions.filter((x) => x.section === name).map((x) => (
                       <button
@@ -643,7 +643,7 @@ function Inspector({ attemptId, paused, onClose }: { attemptId: string; paused: 
                         type="button"
                         onClick={() => setSelected(x.id)}
                         title={x.selected ? `Answer: ${x.selected}` : x.visited ? "Seen, not answered" : "Not visited"}
-                        className={`relative h-8 rounded-md text-xs font-medium tabular-nums ring-1 ring-inset ${paletteTone(x)} ${q?.id === x.id ? "outline outline-2 outline-offset-1 outline-slate-900" : ""}`}
+                        className={`relative h-8 rounded-md text-[13px] font-medium tabular-nums ring-1 ring-inset ${paletteTone(x)} ${q?.id === x.id ? "outline outline-2 outline-offset-1 outline-slate-900" : ""}`}
                       >
                         {x.number}
                         {x.marked && <span className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-violet-500" />}
@@ -652,10 +652,10 @@ function Inspector({ attemptId, paused, onClose }: { attemptId: string; paused: 
                   </div>
                 </div>
               ))}
-              <div className="mt-2 space-y-1 text-[11px] text-slate-500">
+              <div className="mt-2 space-y-1 text-xs text-slate-500">
                 <Legend cls="bg-emerald-50 ring-emerald-300" text="Answered correctly" />
                 <Legend cls="bg-rose-50 ring-rose-300" text="Answered wrongly" />
-                <Legend cls="bg-white ring-amber-300" text="Seen, not answered" />
+                <Legend cls="bg-card ring-amber-300" text="Seen, not answered" />
                 <Legend cls="bg-slate-50 ring-slate-200" text="Not visited" />
                 <p className="flex items-center gap-2"><span className="size-2 rounded-full bg-violet-500" /> Marked for review</p>
               </div>
@@ -675,7 +675,7 @@ function Inspector({ attemptId, paused, onClose }: { attemptId: string; paused: 
 function paletteTone(x: InspectData["questions"][number]) {
   if (x.correct === true) return "bg-emerald-50 text-emerald-800 ring-emerald-300";
   if (x.correct === false) return "bg-rose-50 text-rose-800 ring-rose-300";
-  if (x.visited) return "bg-white text-slate-700 ring-amber-300";
+  if (x.visited) return "bg-card text-slate-700 ring-amber-300";
   return "bg-slate-50 text-slate-400 ring-slate-200";
 }
 
@@ -696,7 +696,7 @@ function QuestionView({ q }: { q: InspectData["questions"][number] }) {
   const options = q.type === "TITA" ? null : parseQuestionOptions(q.options);
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2 text-xs">
+      <div className="flex flex-wrap items-center gap-2 text-[13px]">
         <span className="font-semibold text-slate-900">Question {q.number}</span>
         <Badge>{q.section}</Badge>
         {q.type === "TITA" && <Badge tone="blue">Type the answer</Badge>}
@@ -713,13 +713,13 @@ function QuestionView({ q }: { q: InspectData["questions"][number] }) {
               <li
                 key={key}
                 className={`flex gap-3 rounded-lg border px-3 py-2 text-sm ${
-                  picked && right ? "border-emerald-300 bg-emerald-50" : picked ? "border-rose-300 bg-rose-50" : right ? "border-emerald-200 bg-white" : "border-slate-200"
+                  picked && right ? "border-emerald-300 bg-emerald-50" : picked ? "border-rose-300 bg-rose-50" : right ? "border-emerald-200 bg-card" : "border-slate-200"
                 }`}
               >
                 <span className="font-semibold text-slate-700">{key}</span>
                 <span className="flex-1 text-slate-800" dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(String(val)) }} />
-                {picked && <span className={`text-xs font-medium ${right ? "text-emerald-700" : "text-rose-700"}`}>Student&apos;s answer</span>}
-                {!picked && right && <span className="text-xs font-medium text-emerald-700">Correct answer</span>}
+                {picked && <span className={`text-[13px] font-medium ${right ? "text-emerald-700" : "text-rose-700"}`}>Student&apos;s answer</span>}
+                {!picked && right && <span className="text-[13px] font-medium text-emerald-700">Correct answer</span>}
               </li>
             );
           })}
@@ -727,11 +727,11 @@ function QuestionView({ q }: { q: InspectData["questions"][number] }) {
       ) : (
         <div className="grid gap-2 sm:grid-cols-2 text-sm">
           <div className={`rounded-lg border px-3 py-2 ${q.correct === true ? "border-emerald-300 bg-emerald-50" : q.correct === false ? "border-rose-300 bg-rose-50" : "border-slate-200"}`}>
-            <p className="text-xs text-slate-500">Student typed</p>
+            <p className="text-[13px] text-slate-500">Student typed</p>
             <p className="font-mono">{q.selected ?? "—"}</p>
           </div>
           <div className="rounded-lg border border-slate-200 px-3 py-2">
-            <p className="text-xs text-slate-500">Correct answer</p>
+            <p className="text-[13px] text-slate-500">Correct answer</p>
             <p className="font-mono">{q.correctAnswer.split("|").join(" or ")}</p>
           </div>
         </div>
@@ -769,14 +769,14 @@ function LaunchDialog({ students, papers, onClose, onDone }: { students: Student
     });
   };
 
-  const field = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-slate-400 focus:outline-none";
+  const field = "w-full rounded-lg border border-slate-200 bg-card px-3 py-2 text-sm focus:border-slate-400 focus:outline-none";
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button type="button" className="absolute inset-0 bg-slate-900/30" aria-label="Close" onClick={onClose} />
-      <form onSubmit={submit} className="relative w-full max-w-md space-y-4 rounded-xl bg-white p-5 shadow-2xl">
+      <button type="button" className="absolute inset-0 bg-black/50" aria-label="Close" onClick={onClose} />
+      <form onSubmit={submit} className="relative w-full max-w-md space-y-4 rounded-3xl bg-card p-6 shadow-lift animate-pop">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Start a test for a student</h2>
+            <h2 className="font-heading text-xl font-bold text-slate-900">Start a test for a student</h2>
             <p className="mt-0.5 text-sm text-slate-500">It appears on their dashboard, ready to continue.</p>
           </div>
           <button type="button" className={btnCls.ghost} onClick={onClose} aria-label="Close"><X className="size-4" /></button>
@@ -821,8 +821,8 @@ function LaunchDialog({ students, papers, onClose, onDone }: { students: Student
             />
           </label>
         </div>
-        {mode === "MOCK" && paper?.sectional && <p className="text-xs text-slate-500">This paper uses timed sections, so the paper&apos;s own section times apply.</p>}
-        {mode === "PRACTICE" && <p className="text-xs text-slate-500">Practice has no time limit.</p>}
+        {mode === "MOCK" && paper?.sectional && <p className="text-[13px] text-slate-500">This paper uses timed sections, so the paper&apos;s own section times apply.</p>}
+        {mode === "PRACTICE" && <p className="text-[13px] text-slate-500">Practice has no time limit.</p>}
         {error && <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
           <button type="button" className={btnCls.secondary} onClick={onClose}>Cancel</button>

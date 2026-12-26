@@ -18,7 +18,7 @@ export interface StudentRow {
   advisorRequested?: boolean;
 }
 
-const field = "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-slate-400 focus:outline-none";
+const field = "w-full rounded-lg border border-slate-200 bg-card px-3 py-2 text-sm focus:border-slate-400 focus:outline-none";
 
 export function StudentManager({ users }: { users: StudentRow[] }) {
   const [state, formAction, adding] = useActionState<StudentFormState, FormData>(createStudentAction, {});
@@ -45,7 +45,7 @@ export function StudentManager({ users }: { users: StudentRow[] }) {
     });
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div className="grid gap-6 xl:grid-cols-[19rem_minmax(0,1fr)]">
       <Card title="Add a student" description="They can sign in with the username or the email address." className="h-fit">
         <form key={formKey} action={formAction} className="space-y-3 text-sm">
           <label className="block space-y-1">
@@ -57,7 +57,7 @@ export function StudentManager({ users }: { users: StudentRow[] }) {
             <input name="email" type="email" required placeholder="student@example.com" className={field} />
           </label>
           <label className="block space-y-1">
-            <span className="text-slate-700">Username <span className="text-slate-400">(optional — defaults to the part of the email before @)</span></span>
+            <span className="text-slate-700">Username <span className="text-slate-500">(optional; without one, the part of the email before @)</span></span>
             <input name="username" pattern="[A-Za-z0-9._\-]{3,32}" placeholder="e.g. aryan.sharma" className={field} />
           </label>
           <label className="block space-y-1">
@@ -72,7 +72,7 @@ export function StudentManager({ users }: { users: StudentRow[] }) {
         </form>
       </Card>
 
-      <div className="space-y-3 lg:col-span-2">
+      <div className="space-y-3 min-w-0">
         {notice && (
           <p className={`rounded-lg border px-3 py-2 text-sm ${notice.tone === "ok" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-rose-200 bg-rose-50 text-rose-800"}`}>
             {notice.text}
@@ -84,10 +84,9 @@ export function StudentManager({ users }: { users: StudentRow[] }) {
               <thead className={tableCls.thead}>
                 <tr>
                   <th className={tableCls.th}>Name</th>
-                  <th className={tableCls.th}>Sign-in</th>
                   <th className={tableCls.th}>Role</th>
                   <th className={`${tableCls.th} text-right`}>Attempts</th>
-                  <th className={tableCls.th}>Joined</th>
+                  <th className={`${tableCls.th} hidden 2xl:table-cell`}>Joined</th>
                   <th className={`${tableCls.th} text-right`} />
                 </tr>
               </thead>
@@ -95,12 +94,11 @@ export function StudentManager({ users }: { users: StudentRow[] }) {
                 {users.map((u) => (
                   <tr key={u.id} className={tableCls.tr}>
                     <td className={tableCls.td}>
-                      <p className="font-medium text-slate-900">{u.name}</p>
-                      {!u.isActive && <Badge tone="red">Access revoked</Badge>}
-                    </td>
-                    <td className={`${tableCls.td} text-xs`}>
-                      <p className="text-slate-800">{u.username ?? <span className="text-slate-400">no username</span>}</p>
-                      <p className="text-slate-500">{u.email}</p>
+                      <p className="flex items-center gap-2 font-semibold whitespace-nowrap text-slate-900">
+                        {u.name} {!u.isActive && <Badge tone="red">Access revoked</Badge>}
+                      </p>
+                      <p className="mt-0.5 text-[13px] text-slate-600">{u.username ?? "No username"}</p>
+                      <p className="text-[13px] whitespace-nowrap text-slate-600">{u.email}</p>
                     </td>
                     <td className={tableCls.td}>
                       <span className="inline-flex flex-wrap gap-1">
@@ -113,7 +111,7 @@ export function StudentManager({ users }: { users: StudentRow[] }) {
                       </span>
                     </td>
                     <td className={`${tableCls.td} text-right tabular-nums`}>{u.attempts}</td>
-                    <td className={`${tableCls.td} whitespace-nowrap text-slate-500`}>{u.joined}</td>
+                    <td className={`${tableCls.td} hidden whitespace-nowrap text-slate-600 2xl:table-cell`}>{u.joined}</td>
                     <td className={`${tableCls.td} whitespace-nowrap text-right`}>
                       {u.role === "STUDENT" && (
                         <div className="inline-flex gap-1">
@@ -129,7 +127,7 @@ export function StudentManager({ users }: { users: StudentRow[] }) {
                               Restore access
                             </button>
                           )}
-                          <button type="button" disabled={busy} className={`${btnCls.ghost} text-rose-600`} onClick={() => setConfirmDelete(u)}>
+                          <button type="button" disabled={busy} className={`${btnCls.ghost} text-rose-700`} onClick={() => setConfirmDelete(u)}>
                             Delete
                           </button>
                         </div>
@@ -145,9 +143,9 @@ export function StudentManager({ users }: { users: StudentRow[] }) {
 
       {confirmDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="alertdialog" aria-modal="true">
-          <button type="button" className="absolute inset-0 bg-slate-900/30" aria-label="Cancel" onClick={() => setConfirmDelete(null)} />
-          <div className="relative w-full max-w-sm rounded-xl bg-white p-5 shadow-2xl">
-            <h2 className="text-base font-semibold text-slate-900">Delete {confirmDelete.name}?</h2>
+          <button type="button" className="absolute inset-0 bg-black/50" aria-label="Cancel" onClick={() => setConfirmDelete(null)} />
+          <div className="relative w-full max-w-sm rounded-3xl bg-card p-6 shadow-lift animate-pop">
+            <h2 className="font-heading text-xl font-bold text-slate-900">Delete {confirmDelete.name}?</h2>
             <p className="mt-1.5 text-sm text-slate-600">
               The account and all {confirmDelete.attempts} of their test attempts are removed permanently. This can&apos;t be undone. To only stop them signing in, use Revoke access instead.
             </p>

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/admin/ui";
 import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
@@ -17,13 +18,8 @@ export default async function AdminImportPage() {
   return (
     <div>
 
-      <div className="max-w-5xl w-full">
-        <div className="mb-8">
-          <h1 className="font-heading text-3xl font-semibold text-slate-900">Bulk import</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Import existing PYQs in bulk directly into the database using JSON or CSV format.
-          </p>
-        </div>
+      <div className="w-full">
+        <PageHeader title="Bulk import" description="Add many questions to a paper at once from Markdown, JSON or CSV." />
 
         <ImportClient papers={papers} />
       </div>

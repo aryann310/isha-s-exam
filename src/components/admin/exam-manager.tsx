@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { ChevronDown, X } from "lucide-react";
+import { btnCls } from "@/components/admin/ui";
 import { themeForExam } from "@/lib/exam-theme";
 import {
   createExamAction,
@@ -155,54 +157,51 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
     <div className="space-y-8">
       {/* Alert Notifications */}
       {error && !editingExam && (
-        <div className="p-4 rounded-xl text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 flex items-center justify-between">
+        <div className="p-4 rounded-xl text-[13px] font-semibold text-rose-800 bg-rose-50 border border-rose-200 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
             <span>{error}</span>
           </div>
           <button
             onClick={() => setError(null)}
-            className="text-rose-500 hover:text-rose-700 font-bold ml-4"
+            className="text-rose-700 hover:text-rose-700 font-bold ml-4"
           >
-            ✕
+            <X className="size-4" aria-label="Close" />
           </button>
         </div>
       )}
 
       {success && !editingExam && (
-        <div className="p-4 rounded-xl text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+        <div className="p-4 rounded-xl text-[13px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
             <span>{success}</span>
           </div>
           <button
             onClick={() => setSuccess(null)}
-            className="text-emerald-500 hover:text-emerald-700 font-bold ml-4"
+            className="text-emerald-700 hover:text-emerald-700 font-bold ml-4"
           >
-            ✕
+            <X className="size-4" aria-label="Close" />
           </button>
         </div>
       )}
 
       <div className="grid lg:grid-cols-3 gap-8 items-start">
         {/* Create Exam Card */}
-        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs lg:sticky lg:top-6">
+        <div className="max-lg:order-last min-w-0 bg-card p-5 sm:p-6 rounded-3xl lg:sticky lg:top-6">
           <div className="flex items-center gap-2 mb-4">
-            <span className="w-7 h-7 bg-slate-900 text-white rounded-lg flex items-center justify-center font-semibold text-xs">
-              +
-            </span>
             <div>
-              <h3 className="text-base font-semibold text-slate-900">Create New Exam</h3>
-              <p className="text-[11px] text-slate-500">
-                e.g. CMAT, SNAP, CAT, XAT, NMAT, or custom
+              <h3 className="font-heading text-xl font-bold text-slate-900">New exam</h3>
+              <p className="text-sm text-slate-600">
+                For example CMAT, SNAP, CAT, XAT, NMAT, or custom
               </p>
             </div>
           </div>
 
-          <form onSubmit={handleCreate} className="space-y-4 text-xs font-semibold">
+          <form onSubmit={handleCreate} className="space-y-4 text-[13px] font-semibold">
             <div>
               <label className="block text-slate-700 mb-1">
-                Exam Name <span className="text-rose-500">*</span>
+                Exam Name <span className="text-rose-700">*</span>
               </label>
               <input
                 name="name"
@@ -210,17 +209,17 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                 onChange={handleNameChange}
                 placeholder="e.g. CMAT, SNAP, XAT, CAT, NMAT"
                 required
-                className="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-slate-900 outline-none transition-all placeholder:text-slate-400"
+                className="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-semibold text-slate-900 outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300 transition-all placeholder:text-slate-400"
               />
             </div>
 
             <div>
               <div className="flex justify-between items-center mb-1">
                 <label className="block text-slate-700">
-                  URL Slug / Key <span className="text-rose-500">*</span>
+                  URL Slug / Key <span className="text-rose-700">*</span>
                 </label>
                 {isAutoSlug ? (
-                  <span className="text-[10px] text-slate-400 font-normal">Auto-generated</span>
+                  <span className="text-xs text-slate-400 font-normal">Auto-generated</span>
                 ) : (
                   <button
                     type="button"
@@ -228,14 +227,14 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                       setIsAutoSlug(true);
                       setSlug(name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
                     }}
-                    className="text-[10px] text-blue-600 hover:underline"
+                    className="text-xs text-blue-700 hover:underline"
                   >
                     Reset to auto
                   </button>
                 )}
               </div>
-              <div className="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50 focus-within:ring-2 focus-within:ring-slate-900 focus-within:bg-white transition-all">
-                <span className="px-2.5 text-xs text-slate-400 bg-slate-100 border-r border-slate-200 select-none py-2.5">
+              <div className="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50 focus-within:ring-2 focus-within:ring-slate-900 focus-within:bg-card transition-all">
+                <span className="px-2.5 text-[13px] text-slate-400 bg-slate-100 border-r border-slate-200 select-none py-2.5">
                   /exams/
                 </span>
                 <input
@@ -247,7 +246,7 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                   className="w-full p-2.5 text-sm font-mono text-slate-900 bg-transparent outline-none"
                 />
               </div>
-              <p className="text-[10px] text-slate-400 mt-1">
+              <p className="text-xs text-slate-400 mt-1">
                 Unique identifier used in student exam URL
               </p>
             </div>
@@ -260,7 +259,7 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
                 placeholder="Brief description of the exam, eligibility, or year papers covered"
-                className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none transition-all placeholder:text-slate-400"
+                className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300 transition-all placeholder:text-slate-400"
               />
             </div>
 
@@ -271,7 +270,7 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                   className={`border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer transition-all ${
                     isActive
                       ? "border-emerald-500 bg-emerald-50 text-emerald-900 font-bold"
-                      : "border-slate-200 bg-white text-slate-600"
+                      : "border-slate-200 bg-card text-slate-600"
                   }`}
                 >
                   <input
@@ -289,7 +288,7 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                   className={`border rounded-lg p-2.5 flex items-center gap-2 cursor-pointer transition-all ${
                     !isActive
                       ? "border-amber-500 bg-amber-50 text-amber-900 font-bold"
-                      : "border-slate-200 bg-white text-slate-600"
+                      : "border-slate-200 bg-card text-slate-600"
                   }`}
                 >
                   <input
@@ -308,7 +307,7 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
             <button
               type="submit"
               disabled={isPending}
-              className="w-full bg-slate-900 text-white font-bold py-3 rounded-lg hover:bg-slate-800 disabled:opacity-50 transition-all text-sm shadow-sm flex items-center justify-center gap-2"
+              className="btn btn-solid w-full"
             >
               {isPending ? (
                 <>
@@ -316,35 +315,32 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                   Creating Exam...
                 </>
               ) : (
-                <>+ Create Exam</>
+                <>Create exam</>
               )}
             </button>
           </form>
         </div>
 
         {/* Existing Exams List */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="min-w-0 space-y-4 lg:col-span-2">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-2">
             <div>
-              <h3 className="text-lg font-semibold text-slate-900">
-                All Configured Exams ({initialExams.length})
+              <h3 className="font-heading text-xl font-bold text-slate-900">
+                {initialExams.length} {initialExams.length === 1 ? "exam" : "exams"}
               </h3>
-              <p className="text-xs text-slate-500">
-                Each exam acts as a category where you can publish multiple previous year papers or mocks.
-              </p>
             </div>
             <Link
               href="/admin/papers"
-              className="text-xs font-bold text-slate-900 bg-white border border-slate-300 hover:bg-slate-50 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-xs"
+              className="btn btn-sm btn-line bg-card"
             >
-              📄 Manage All Papers &rarr;
+              All papers
             </Link>
           </div>
 
           {initialExams.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-slate-500">
+            <div className="bg-card border border-slate-200 rounded-xl p-12 text-center text-slate-500">
               <p className="font-bold text-slate-800 mb-1">No exams configured yet.</p>
-              <p className="text-xs text-slate-400">
+              <p className="text-[13px] text-slate-400">
                 Use the form on the left to create your first exam (e.g. CMAT, SNAP, CAT).
               </p>
             </div>
@@ -360,143 +356,66 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
               );
 
               return (
-                <div
-                  key={exam.id}
-                  className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs hover:border-slate-300 transition-all"
-                >
-                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-                    <div className="flex items-start gap-3.5">
-                      <div
-                        data-exam-theme={themeForExam({ name: exam.name })}
-                        className="w-12 h-12 rounded-xl bg-exam-dark text-white font-exam font-bold text-lg flex items-center justify-center shrink-0"
-                      >
-                        {exam.name.slice(0, 2).toUpperCase()}
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="text-lg font-semibold text-slate-900 tracking-tight">
-                            {exam.name}
-                          </h4>
-                          <span className="font-mono text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">
-                            /exams/{exam.slug}
-                          </span>
-                          <span
-                            className={`text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full ${
-                              exam.isActive
-                                ? "bg-emerald-100 text-emerald-800"
-                                : "bg-slate-100 text-slate-600"
-                            }`}
-                          >
-                            {exam.isActive ? "PUBLISHED / ACTIVE" : "DRAFT / DISABLED"}
-                          </span>
+                <div key={exam.id} data-exam-theme={themeForExam({ name: exam.name })} className="overflow-hidden rounded-3xl bg-card">
+                  <div className="flex flex-wrap items-center justify-between gap-4 bg-exam-dark px-5 py-5 text-white">
+                    <div className="min-w-0">
+                      <h3 className="font-exam text-3xl font-bold leading-none">{exam.name}</h3>
+                      {exam.description && <p className="mt-2 text-sm text-exam-on-dark">{exam.description}</p>}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link href={`/admin/papers?examId=${exam.id}`} className="btn btn-sm btn-paper">
+                        Add a paper
+                      </Link>
+                      <Link href={`/exams/${exam.slug}`} target="_blank" className="btn btn-sm btn-ghost-paper" title="See the page students see">
+                        Student view
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="px-5 pb-4 pt-5">
+                    <dl className="flex flex-wrap gap-x-10 gap-y-4">
+                      {(
+                        [
+                          ["Papers", exam.papers.length],
+                          ["Questions", totalQuestions],
+                          ["Attempts", totalAttempts],
+                        ] as const
+                      ).map(([label, value]) => (
+                        <div key={label} className="flex flex-col-reverse">
+                          <dt className="mt-1 text-sm text-slate-600">{label}</dt>
+                          <dd className="font-heading text-3xl font-bold leading-none tabular-nums text-slate-900">{value.toLocaleString("en-IN")}</dd>
                         </div>
-                        {exam.examDate && (
-                          <p className="text-xs font-semibold text-slate-700 mt-1">
-                            Exam day: {exam.examDate.replace("T", " · ")} IST (countdown on the dashboard)
-                          </p>
-                        )}
-                        {exam.description && (
-                          <p className="text-xs text-slate-600 mt-1 line-clamp-2">
-                            {exam.description}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+                      ))}
+                    </dl>
+                    <p className="mt-5 text-sm text-slate-600">
+                      {exam.isActive ? "Shown to students" : <span className="font-semibold text-amber-800">Hidden from students</span>}
+                      {exam.examDate ? ` · Exam day ${exam.examDate.replace("T", ", ")} IST, counted down on the dashboard` : ""} · /exams/{exam.slug}
+                    </p>
 
-                    <div className="flex items-center gap-2 flex-wrap shrink-0">
-                      <Link
-                        href={`/admin/papers?examId=${exam.id}`}
-                        className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 shadow-xs"
-                      >
-                        + Add Paper
-                      </Link>
-                      <Link
-                        href={`/exams/${exam.slug}`}
-                        target="_blank"
-                        className="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1"
-                        title="View student facing page"
-                      >
-                        Student View ↗
-                      </Link>
-                    </div>
+                    {exam.papers.length > 0 ? (
+                      <details className="group mt-4 border-t border-slate-200 pt-4">
+                        <summary className="flex w-fit items-center gap-1.5 text-sm font-semibold text-slate-900">
+                          <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden /> Papers in this exam
+                        </summary>
+                        <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
+                          {exam.papers.map((p) => (
+                            <li key={p.id} className="flex justify-between gap-3 border-b border-slate-200 py-2.5 text-sm">
+                              <span className={p.isActive ? "text-slate-900" : "text-slate-600"}>
+                                {p.title}
+                                {!p.isActive && " (hidden)"}
+                              </span>
+                              <span className="shrink-0 tabular-nums text-slate-600">{p.totalQuestions || p._count?.questions || 0} questions</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : (
+                      <p className="mt-4 border-t border-slate-200 pt-4 text-sm text-slate-700">No papers in this exam yet.</p>
+                    )}
                   </div>
 
-                  {/* Metrics Bar */}
-                  <div className="grid grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-100 mb-4 text-center">
-                    <div>
-                      <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                        Papers
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900">
-                        {exam.papers.length}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                        Total Questions
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900">
-                        {totalQuestions}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                        Student Attempts
-                      </p>
-                      <p className="text-sm font-semibold text-slate-900">
-                        {totalAttempts}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Papers in this Exam preview */}
-                  {exam.papers.length > 0 ? (
-                    <div className="mb-4">
-                      <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-                        Published Papers:
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {exam.papers.map((p) => (
-                          <span
-                            key={p.id}
-                            className={`text-xs px-2.5 py-1 rounded-lg border font-semibold flex items-center gap-1.5 ${
-                              p.isActive
-                                ? "bg-white border-slate-200 text-slate-800"
-                                : "bg-slate-100 border-slate-200 text-slate-500 line-through"
-                            }`}
-                          >
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full ${
-                                p.isActive ? "bg-emerald-500" : "bg-slate-400"
-                              }`}
-                            />
-                            {p.title}
-                            <span className="text-[10px] text-slate-400 font-normal">
-                              ({p.totalQuestions || p._count?.questions || 0} Qs)
-                            </span>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="mb-4 p-3 bg-amber-50/50 border border-amber-200/50 rounded-xl flex items-center justify-between text-xs text-amber-800">
-                      <span>No papers published for this exam yet.</span>
-                      <Link
-                        href={`/admin/papers?examId=${exam.id}`}
-                        className="font-bold underline hover:text-amber-950"
-                      >
-                        Publish first paper &rarr;
-                      </Link>
-                    </div>
-                  )}
-
-                  {/* Actions Bar */}
-                  <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
-                    <span className="text-[11px] text-slate-400">
-                      ID: <code className="font-mono">{exam.id}</code>
-                    </span>
-
-                    <div className="flex items-center gap-2">
+                  <div className="border-t border-slate-200 px-5 py-3">
+                    <div className="-ml-3 flex flex-wrap items-center gap-1">
                       <button
                         type="button"
                         disabled={isPending}
@@ -505,16 +424,8 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                           setSuccess(null);
                           setEditingExam(exam);
                         }}
-                        className="border border-slate-300 hover:border-slate-900 hover:bg-slate-50 text-slate-800 font-semibold px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1"
+                        className={btnCls.ghost}
                       >
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="2"
-                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                          />
-                        </svg>
                         Edit
                       </button>
 
@@ -522,20 +433,16 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                         type="button"
                         disabled={isPending}
                         onClick={() => handleToggle(exam.id, exam.isActive, exam.name)}
-                        className={`border font-semibold px-2.5 py-1 rounded-lg transition-colors ${
-                          exam.isActive
-                            ? "border-slate-200 text-slate-700 hover:bg-slate-100"
-                            : "border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-100"
-                        }`}
+                        className={`${btnCls.ghost} ${exam.isActive ? "" : "text-emerald-700!"}`}
                       >
-                        {exam.isActive ? "Unpublish / Disable" : "Publish / Enable"}
+                        {exam.isActive ? "Hide from students" : "Show to students"}
                       </button>
 
                       <button
                         type="button"
                         disabled={isPending}
                         onClick={() => handleDelete(exam.id, exam.name, exam.papers.length)}
-                        className="border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold px-2.5 py-1 rounded-lg transition-colors"
+                        className={`${btnCls.ghost} text-rose-700!`}
                       >
                         Delete
                       </button>
@@ -550,12 +457,12 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
 
       {/* Edit Exam Modal */}
       {editingExam && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 my-8">
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
+          <div className="bg-card rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-lift animate-pop my-auto">
             <div className="flex justify-between items-center pb-4 mb-5 border-b border-slate-100">
               <div>
-                <h3 className="text-lg font-semibold text-slate-900">Edit Exam Details</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <h3 className="font-heading text-xl font-bold text-slate-900">Edit Exam Details</h3>
+                <p className="text-[13px] text-slate-500 mt-0.5">
                   Update title, URL slug, description, or published state
                 </p>
               </div>
@@ -564,37 +471,37 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                 onClick={() => setEditingExam(null)}
                 className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
               >
-                ✕
+                <X className="size-4" aria-label="Close" />
               </button>
             </div>
 
             {error && (
-              <div className="mb-4 p-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg">
+              <div className="mb-4 p-3 text-[13px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg">
                 {error}
               </div>
             )}
 
-            <form onSubmit={handleUpdate} className="space-y-4 text-xs font-semibold">
+            <form onSubmit={handleUpdate} className="space-y-4 text-[13px] font-semibold">
               <input type="hidden" name="examId" value={editingExam.id} />
 
               <div>
                 <label className="block text-slate-700 mb-1">
-                  Exam Name <span className="text-rose-500">*</span>
+                  Exam Name <span className="text-rose-700">*</span>
                 </label>
                 <input
                   name="name"
                   defaultValue={editingExam.name}
                   required
-                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-semibold focus:ring-2 focus:ring-slate-900 outline-none"
+                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-semibold outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
                 />
               </div>
 
               <div>
                 <label className="block text-slate-700 mb-1">
-                  URL Slug <span className="text-rose-500">*</span>
+                  URL Slug <span className="text-rose-700">*</span>
                 </label>
-                <div className="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50 focus-within:ring-2 focus-within:ring-slate-900 focus-within:bg-white">
-                  <span className="px-2.5 text-xs text-slate-400 bg-slate-100 border-r border-slate-200 select-none py-2.5">
+                <div className="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50 focus-within:ring-2 focus-within:ring-slate-900 focus-within:bg-card">
+                  <span className="px-2.5 text-[13px] text-slate-400 bg-slate-100 border-r border-slate-200 select-none py-2.5">
                     /exams/
                   </span>
                   <input
@@ -612,7 +519,7 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                   name="description"
                   defaultValue={editingExam.description || ""}
                   rows={3}
-                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
                 />
               </div>
 
@@ -625,9 +532,9 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                   type="datetime-local"
                   name="examDate"
                   defaultValue={editingExam.examDate ?? ""}
-                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-900 outline-none"
+                  className="w-full border border-slate-300 rounded-lg p-2.5 text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300"
                 />
-                <p className="mt-1 text-[11px] font-normal text-slate-500">
+                <p className="mt-1 text-xs font-normal text-slate-500">
                   Students see a countdown to this on their dashboard. Leave empty for no countdown. Use 12:00 AM if the slot time is not known yet.
                 </p>
               </div>
@@ -637,7 +544,7 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                 <select
                   name="isActive"
                   defaultValue={editingExam.isActive ? "true" : "false"}
-                  className="w-full border border-slate-300 rounded-lg p-2.5 bg-white text-sm focus:ring-2 focus:ring-slate-900 outline-none font-semibold"
+                  className="w-full border border-slate-300 rounded-lg p-2.5 bg-card text-sm outline-none hover:border-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-300 font-semibold"
                 >
                   <option value="true">Active (Published to Students)</option>
                   <option value="false">Disabled (Draft / Hidden)</option>
@@ -648,14 +555,14 @@ export function ExamManager({ initialExams }: { initialExams: ExamWithDetails[] 
                 <button
                   type="button"
                   onClick={() => setEditingExam(null)}
-                  className="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold transition-colors"
+                  className="btn btn-line bg-card"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg shadow-sm disabled:opacity-50 transition-colors"
+                  className="btn btn-solid"
                 >
                   {isPending ? "Saving Changes..." : "Save Changes"}
                 </button>

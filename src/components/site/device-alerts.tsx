@@ -153,7 +153,7 @@ export type DeviceAlerts = ReturnType<typeof useDeviceAlerts>;
 export function DeviceAlertsRow({ alerts }: { alerts: DeviceAlerts }) {
   const { state, busy, error, enable, disable } = alerts;
   if (state === "loading") return null;
-  const btn = "shrink-0 text-xs font-semibold px-3 h-8 rounded-lg disabled:opacity-50";
+  const btn = "btn btn-sm";
   let text: React.ReactNode;
   let action: React.ReactNode = null;
   if (state === "on") {
@@ -163,14 +163,14 @@ export function DeviceAlertsRow({ alerts }: { alerts: DeviceAlerts }) {
       </>
     );
     action = (
-      <button type="button" disabled={busy} onClick={disable} className={`${btn} border border-gray-300 text-gray-800 hover:bg-gray-100`}>
+      <button type="button" disabled={busy} onClick={disable} className={`${btn} btn-line`}>
         Turn off
       </button>
     );
   } else if (state === "off") {
     text = "Get an alert on this device the moment a new paper is out, even when this site is closed.";
     action = (
-      <button type="button" disabled={busy} onClick={enable} className={`${btn} bg-gray-900 text-white hover:bg-gray-800`}>
+      <button type="button" disabled={busy} onClick={enable} className={`${btn} btn-solid`}>
         {busy ? "Turning on…" : "Turn on"}
       </button>
     );
@@ -182,13 +182,13 @@ export function DeviceAlertsRow({ alerts }: { alerts: DeviceAlerts }) {
     text = "This browser can't show device alerts. Chrome, Edge, Firefox or Safari can.";
   }
   return (
-    <div className="px-4 py-3 border-b border-gray-200 bg-gray-50">
-      <div className="flex items-start gap-3">
-        <BellRing className="w-4 h-4 mt-0.5 shrink-0 text-gray-700" aria-hidden />
-        <p className="flex-1 text-xs text-gray-700 leading-relaxed">{text}</p>
+    <div className="mx-3 mb-3 rounded-2xl bg-gray-100 p-3.5">
+      <div className="flex items-center gap-3">
+        <BellRing className="size-5 shrink-0 text-gray-700" aria-hidden />
+        <p className="flex-1 text-sm leading-snug text-gray-700">{text}</p>
         {action}
       </div>
-      {error && <p className="mt-1.5 text-xs text-st-not-answered-text">{error}</p>}
+      {error && <p className="mt-1.5 text-sm text-st-not-answered-text">{error}</p>}
     </div>
   );
 }
@@ -220,28 +220,28 @@ export function DeviceAlertsPrompt({ alerts, hidden }: { alerts: DeviceAlerts; h
     setDismissed(true);
   };
   return (
-    <div role="dialog" aria-label="Turn on alerts" className="fixed bottom-4 left-4 right-4 sm:left-auto sm:w-96 z-50 bg-white border border-gray-200 rounded-2xl shadow-2xl p-4 flex gap-3">
-      <span className="w-9 h-9 shrink-0 rounded-full bg-gray-900 text-white flex items-center justify-center">
-        <BellRing className="w-4 h-4" aria-hidden />
+    <div role="dialog" aria-label="Turn on alerts" className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex animate-rise gap-3.5 rounded-3xl p-5 shadow-lift sm:left-auto sm:right-5 sm:w-104 md:bottom-5 bg-lift">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-exam-primary text-white">
+        <BellRing className="size-5" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-gray-900">{state === "ios-install" ? "Get alerts on your iPhone" : "Get alerts on this device"}</p>
-        <p className="text-sm text-gray-600 mt-0.5">
+        <p className="font-semibold text-gray-900">{state === "ios-install" ? "Get alerts on your iPhone" : "Get alerts on this device"}</p>
+        <p className="mt-0.5 text-sm text-gray-700">
           {state === "ios-install" ? <IosSteps /> : "We'll tell you the moment a new paper is released, even when this site is closed."}
         </p>
-        {error && <p className="mt-1 text-xs text-st-not-answered-text">{error}</p>}
-        <div className="mt-2.5 flex items-center gap-2">
+        {error && <p className="mt-1 text-sm text-st-not-answered-text">{error}</p>}
+        <div className="mt-3.5 flex items-center gap-1.5">
           {state === "off" && (
-            <button type="button" disabled={busy} onClick={enable} className="text-sm font-semibold bg-gray-900 text-white hover:bg-gray-800 px-3 h-8 inline-flex items-center rounded-lg disabled:opacity-50">
+            <button type="button" disabled={busy} onClick={enable} className="btn btn-exam btn-sm">
               {busy ? "Turning on…" : "Turn on alerts"}
             </button>
           )}
-          <button type="button" onClick={later} className="text-sm font-medium text-gray-600 hover:text-gray-900 px-2 h-8">
+          <button type="button" onClick={later} className="btn btn-sm text-gray-900 hover:bg-gray-100">
             {state === "ios-install" ? "Got it" : "Not now"}
           </button>
         </div>
       </div>
-      <button type="button" onClick={later} className="self-start text-gray-400 hover:text-gray-700" aria-label="Close">
+      <button type="button" onClick={later} className="-mr-2 -mt-2 flex size-9 shrink-0 items-center justify-center self-start rounded-full text-gray-600 hover:bg-gray-100" aria-label="Close">
         <X className="w-4 h-4" aria-hidden />
       </button>
     </div>

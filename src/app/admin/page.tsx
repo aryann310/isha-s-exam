@@ -37,7 +37,7 @@ export default async function AdminOverview() {
       {counts.live > 0 && (
         <Link
           href="/admin/live"
-          className="mb-6 flex items-center justify-between gap-3 rounded-2xl bg-slate-900 px-5 py-4 text-sm text-white hover:bg-slate-800"
+          className="mb-6 flex items-center justify-between gap-3 rounded-3xl bg-ink px-5 py-4 text-on-ink hover:bg-ink-hover"
         >
           <span className="flex items-center gap-3">
             <span className="relative flex size-2.5">
@@ -57,7 +57,6 @@ export default async function AdminOverview() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
           icon={Users}
-          accent="blue"
           label="Students"
           value={counts.students}
           hint={`${counts.activeStudents30} active in last 30 days`}
@@ -65,7 +64,6 @@ export default async function AdminOverview() {
         />
         <StatCard
           icon={Activity}
-          accent="green"
           label="Tests started (7 days)"
           value={trend.started7}
           hint={change === null ? `${trend.startedPrev7} the week before` : `${change >= 0 ? "+" : ""}${change}% vs the week before`}
@@ -73,15 +71,13 @@ export default async function AdminOverview() {
         />
         <StatCard
           icon={Target}
-          accent="crimson"
           label="Average mock score"
           value={formatPercent(o.mocks.avgPercent, 1)}
-          hint={`of max marks · ${o.mocks.count} completed mocks`}
+          hint={`of full marks, ${o.mocks.count} mocks`}
           href="/admin/analytics"
         />
         <StatCard
           icon={CircleCheck}
-          accent="saffron"
           label="Average accuracy"
           value={formatPercent(o.mocks.avgAccuracy, 1)}
           hint={`Avg time ${formatDuration(o.mocks.avgTime)}`}
@@ -92,11 +88,11 @@ export default async function AdminOverview() {
       {o.exams.length > 0 && (
         <section aria-labelledby="exams-heading" className="mt-8">
           <div className="mb-3 flex items-baseline justify-between gap-3">
-            <h2 id="exams-heading" className="font-heading text-xl font-semibold text-slate-900">
+            <h2 id="exams-heading" className="font-heading text-2xl font-bold text-slate-900">
               Exams
             </h2>
             <Link href="/admin/exams" className="text-sm font-medium text-slate-600 hover:text-slate-900">
-              Manage exams →
+              Manage exams
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -105,27 +101,25 @@ export default async function AdminOverview() {
                 key={e.id}
                 href={`/admin/papers?examId=${e.id}`}
                 data-exam-theme={e.theme}
-                className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all hover:-translate-y-0.5 hover:shadow-md"
+                className="group flex flex-col justify-between rounded-3xl bg-exam-dark p-5 text-white transition-shadow hover:shadow-lift"
               >
-                <div className="flex items-center justify-between bg-exam-dark px-4 py-4 text-white">
-                  <span className="font-exam text-2xl font-bold leading-none">{e.name}</span>
-                  <ArrowRight className="size-4 opacity-60 transition-transform group-hover:translate-x-0.5" aria-hidden />
-                </div>
-                <dl className="grid grid-cols-2 gap-2 px-4 py-3 text-sm">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-exam text-xl font-bold leading-tight sm:text-2xl">{e.name}</span>
+                  <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden />
+                </span>
+                <dl className="mt-6 flex flex-wrap gap-x-7 gap-y-3">
                   <div>
-                    <dt className="text-xs text-slate-500">Published</dt>
-                    <dd className="font-semibold tabular-nums text-slate-900">
-                      {e.published} <span className="font-normal text-slate-500">of {e.papers}</span>
+                    <dd className="font-heading text-2xl font-bold leading-none tabular-nums">
+                      {e.published}
+                      <span className="text-lg leading-none text-exam-on-dark">/{e.papers}</span>
                     </dd>
+                    <dt className="mt-1.5 text-sm text-exam-on-dark">{e.published === 0 ? "papers, all hidden" : "papers live"}</dt>
                   </div>
                   <div>
-                    <dt className="text-xs text-slate-500">Mocks done</dt>
-                    <dd className="font-semibold tabular-nums text-slate-900">{e.mocks}</dd>
+                    <dd className="font-heading text-2xl font-bold leading-none tabular-nums">{e.mocks}</dd>
+                    <dt className="mt-1.5 text-sm text-exam-on-dark">mocks done</dt>
                   </div>
                 </dl>
-                {e.published === 0 && (
-                  <p className="border-t border-slate-100 px-4 py-2 text-xs font-medium text-amber-800 bg-amber-50">Hidden from students</p>
-                )}
               </Link>
             ))}
           </div>
@@ -138,10 +132,10 @@ export default async function AdminOverview() {
           title="Activity, last 30 days"
           description={`${last30} tests started`}
           action={
-            <div className="flex items-center gap-4 text-xs text-slate-600">
-              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#c9d6e3]" /> Started</span>
-              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#1f5fa8]" /> Completed</span>
-              <Link href="/admin/analytics" className="font-medium text-slate-700 hover:text-slate-900">Analytics →</Link>
+            <div className="flex items-center gap-4 text-[13px] text-slate-600">
+              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-sky-200" /> Started</span>
+              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-sky-600" /> Completed</span>
+              <Link href="/admin/analytics" className="font-medium text-slate-700 hover:text-slate-900">Analytics</Link>
             </div>
           }
         >
@@ -159,7 +153,7 @@ export default async function AdminOverview() {
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+      <div className="mt-6 grid gap-6 2xl:grid-cols-3">
         <Card title="Most-taken papers" description="Completed mocks and their average score" bodyClassName="p-0">
           {o.topPapers.length === 0 ? (
             <EmptyState title="No completed mocks yet" />
@@ -177,7 +171,7 @@ export default async function AdminOverview() {
                     </div>
                     <div className="mt-2 flex items-center gap-3">
                       <ProgressBar value={p.avgPercent ?? 0} tone="exam" />
-                      <span className="w-12 shrink-0 text-right text-xs font-medium tabular-nums text-slate-700">{formatPercent(p.avgPercent)}</span>
+                      <span className="w-12 shrink-0 text-right text-[13px] font-medium tabular-nums text-slate-700">{formatPercent(p.avgPercent)}</span>
                     </div>
                   </Link>
                 </li>
@@ -187,9 +181,9 @@ export default async function AdminOverview() {
         </Card>
 
         <Card
-          className="lg:col-span-2"
+          className="2xl:col-span-2"
           title="Recent attempts"
-          action={<Link href="/admin/results" className="text-sm font-medium text-slate-700 hover:text-slate-900">All results →</Link>}
+          action={<Link href="/admin/results" className="text-sm font-medium text-slate-700 hover:text-slate-900">All results</Link>}
           bodyClassName="p-0"
         >
           {o.recent.length === 0 ? (
@@ -211,12 +205,12 @@ export default async function AdminOverview() {
                     <tr key={a.id} className={tableCls.tr}>
                       <td className={tableCls.td}>
                         <div className="flex items-center gap-2.5">
-                          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-700">
+                          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[13px] font-bold text-slate-700">
                             {a.user.name.slice(0, 1).toUpperCase()}
                           </span>
                           <div className="min-w-0">
                             <p className="font-medium text-slate-900">{a.user.name}</p>
-                            <p className="text-xs text-slate-500">{a.user.email}</p>
+                            <p className="text-[13px] text-slate-500">{a.user.email}</p>
                           </div>
                         </div>
                       </td>
@@ -231,7 +225,7 @@ export default async function AdminOverview() {
                         {isCompleted(a.status) ? (
                           <>
                             <span className="font-semibold">{formatMarks(a.score)}</span>{" "}
-                            <span className="text-xs text-slate-500">({formatPercent(a.percent)})</span>
+                            <span className="text-[13px] text-slate-500">({formatPercent(a.percent)})</span>
                           </>
                         ) : (
                           <span className="text-slate-400">—</span>

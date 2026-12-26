@@ -1,3 +1,5 @@
+import { PageHeader, btnCls, filterFieldCls } from "@/components/admin/ui";
+import { FilterForm } from "@/components/admin/filter-form";
 import { getSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
@@ -50,38 +52,23 @@ export default async function AdminQuestionsPage({
     <div>
 
       <div className="w-full">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-          <div>
-            <h1 className="font-heading text-3xl font-semibold text-slate-900">Questions</h1>
-            <p className="text-sm text-slate-500 mt-1">
-              Add, edit, inspect, and manage individual questions for each examination paper.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-600">Select Paper:</span>
-            <form method="GET" action="/admin/questions" className="flex items-center gap-2">
-              <select
-                name="paperId"
-                defaultValue={selectedPaperId}
-                className="border border-slate-300 rounded-lg px-3 py-2 bg-white text-sm font-bold text-slate-900 shadow-xs focus:ring-2 focus:ring-slate-900 outline-none"
-              >
+        <PageHeader
+          title="Questions"
+          description="Add, edit and check the questions of one paper."
+          actions={
+            <FilterForm>
+              <select name="paperId" aria-label="Paper" defaultValue={selectedPaperId} className={`${filterFieldCls} max-w-80 font-semibold`}>
                 {papers.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.exam.name} - {p.title}
+                    {p.exam.name}: {p.title}
                   </option>
                 ))}
               </select>
-              <button
-                type="submit"
-                className="text-xs bg-slate-900 text-white font-bold px-3 py-2 rounded-lg hover:bg-slate-800 transition-colors"
-              >
-                Switch
-              </button>
-            </form>
-          </div>
-        </div>
+            </FilterForm>
+          }
+        />
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid gap-6 xl:grid-cols-[24rem_minmax(0,1fr)]">
           {/* Question Form (Create / Edit with Integrated Diagram Support) */}
           <QuestionEditorForm
             key={editingQuestion ? `edit-${editingQuestion.id}` : `new-${selectedPaperId}-${nextQuestionNumber}`}
@@ -93,21 +80,21 @@ export default async function AdminQuestionsPage({
           />
 
           {/* Questions List */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="min-w-0 space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="text-lg font-bold text-slate-900">
-                Loaded Questions ({questions.length})
+              <h3 className="font-heading text-xl font-bold text-slate-900">
+                {questions.length} {questions.length === 1 ? "question" : "questions"}
               </h3>
               <Link
                 href="/admin/import"
-                className="text-xs font-bold text-blue-600 hover:underline"
+                className="text-sm font-semibold text-slate-700 underline underline-offset-4 hover:text-slate-900"
               >
-                Bulk Import JSON/CSV &rarr;
+                Bulk import
               </Link>
             </div>
 
             {questions.length === 0 ? (
-              <div className="bg-white p-8 rounded-xl border border-slate-200 text-center text-sm text-slate-500">
+              <div className="bg-card p-8 rounded-2xl text-center text-sm text-slate-500">
                 No questions found in this paper. Use the form on the left or Bulk Import to add questions.
               </div>
             ) : (
@@ -119,33 +106,29 @@ export default async function AdminQuestionsPage({
                 return (
                   <div
                     key={q.id}
-                    className={`bg-white p-5 rounded-xl border shadow-xs space-y-3 transition-colors ${
-                      isCurrentlyEditing
-                        ? "border-blue-600 ring-2 ring-blue-100"
-                        : "border-slate-200"
-                    }`}
+                    className={`space-y-4 rounded-3xl bg-card p-5 ${isCurrentlyEditing ? "ring-3 ring-slate-900" : ""}`}
                   >
                     <div className="flex justify-between items-start gap-4">
-                      <div className="flex items-center gap-2">
-                        <span className="bg-slate-900 text-white text-xs font-semibold px-2.5 py-1 rounded">
-                          Q{q.questionNumber}
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                        <span className="font-heading text-xl font-bold text-slate-900">
+                          Question {q.questionNumber}
                         </span>
                         {q.section && (
-                          <span className="text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">
+                          <span className="chip">
                             {q.section}
                           </span>
                         )}
                         {q.difficulty && (
-                          <span className="text-xs text-slate-400">
-                            [{q.difficulty}]
+                          <span className="text-sm text-slate-600">
+                            {q.difficulty}
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="-mr-2 -mt-1 flex items-center">
                         <Link
                           href={`/admin/questions?paperId=${selectedPaperId}&editId=${q.id}`}
-                          className="text-xs text-blue-600 hover:text-blue-800 font-bold px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 transition-colors"
+                          className={btnCls.ghost}
                         >
                           Edit
                         </Link>
@@ -158,7 +141,7 @@ export default async function AdminQuestionsPage({
                         >
                           <button
                             type="submit"
-                            className="text-xs text-rose-600 hover:text-rose-800 font-semibold px-2 py-1"
+                            className={`${btnCls.ghost} text-rose-700!`}
                           >
                             Delete
                           </button>
@@ -167,26 +150,26 @@ export default async function AdminQuestionsPage({
                     </div>
 
                     <div
-                      className="text-sm font-medium text-slate-900 prose max-w-none"
+                      className="prose max-w-none text-base text-slate-900"
                       dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(q.questionText) }}
                     />
 
                     {q.questionType === "TITA" ? (
-                      <div className="p-2 rounded border text-xs bg-emerald-50 border-emerald-300 text-emerald-900 font-bold">
+                      <div className="rounded-xl bg-emerald-50 px-3.5 py-2.5 font-semibold text-emerald-900">
                         Typed answer (TITA): <span className="font-mono">{q.correctAnswer.split("|").join(" or ")}</span>
                       </div>
                     ) : (
-                    <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="grid gap-2 text-[15px] sm:grid-cols-2">
                       {Object.entries(opts).map(([key, val]) => (
                         <div
                           key={key}
-                          className={`p-2 rounded border flex items-start gap-1.5 ${
+                          className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 ${
                             q.correctAnswer === key
-                              ? "bg-emerald-50 border-emerald-300 text-emerald-900 font-bold"
-                              : "bg-slate-50 border-slate-200 text-slate-700"
+                              ? "bg-emerald-50 font-semibold text-emerald-900"
+                              : "bg-slate-100 text-slate-800"
                           }`}
                         >
-                          <span className="font-bold">{key}:</span>
+                          <span className="font-bold">{key}</span>
                           <span dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(val as string) }} />
                         </div>
                       ))}
@@ -194,10 +177,10 @@ export default async function AdminQuestionsPage({
                     )}
 
                     {q.explanation && (
-                      <div className="text-xs bg-slate-50 p-2.5 rounded border border-slate-200 text-slate-600 prose max-w-none">
-                        <strong className="text-slate-900">Explanation: </strong>
-                        <div dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(q.explanation) }} />
-                      </div>
+                      <details className="group">
+                        <summary className="w-fit text-sm font-semibold text-slate-900 underline-offset-4 hover:underline">Solution</summary>
+                        <div className="prose mt-3 max-w-none text-[15px] text-slate-700" dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(q.explanation) }} />
+                      </details>
                     )}
                   </div>
                 );

@@ -3,10 +3,12 @@
 // One revision sitting: a question at a time, checked straight away, with its solution and when it comes back.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, X } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
 import { answerRevisionAction, markGuessedAction, type RevisionOutcome } from "@/server/actions/revision";
 import { AnswerKeys } from "@/components/exam/answer-keys";
 import { HintBox } from "@/components/exam/hint-box";
+import { checkedState, optionBox, OptionBody, type OptionState } from "@/components/exam/option";
+import { BubbleRow } from "@/components/ui/omr";
 import { renderMarkdownWithMath } from "@/lib/render-markdown";
 import { inDays } from "@/lib/revision";
 import type { ExamTheme } from "@/lib/exam-theme";
@@ -106,51 +108,49 @@ export function RevisionSession(props: { questions: RevisionQuestion[]; moreHref
     const average = (f: (x: RevisionQuestion) => number) => timed.reduce((sum, x) => sum + f(x), 0) / Math.max(1, timed.length);
     const doneToday = today.done + answered.length;
     return (
-      <div ref={top} className="space-y-6 scroll-mt-4">
-        <section className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 text-center">
-          <h1 className="font-heading text-3xl font-semibold text-gray-900">Revision done</h1>
-          <p className="mt-3 text-gray-700">
-            <strong className="text-2xl tabular-nums text-gray-900">
-              {right} of {answered.length}
-            </strong>{" "}
-            right this time.
+      <div ref={top} className="scroll-mt-24 space-y-10">
+        <section className="rounded-3xl bg-exam-dark p-7 text-white sm:p-10">
+          <h1 className="text-lg text-exam-on-dark">Revision done</h1>
+          <p className="mt-1 font-heading text-6xl font-extrabold leading-none tabular-nums sm:text-8xl">
+            {right} <span className="text-3xl font-bold text-exam-on-dark sm:text-4xl">of {answered.length} right</span>
           </p>
-          <p className="mt-1 text-sm text-gray-600">Questions you missed come back tomorrow. The others return after a longer gap.</p>
-          {timed.length > 0 && (
-            <p className="mt-1 text-sm text-gray-600">
-              {clock(average((x) => done[x.id].seconds))} a question on average. The exam allows about {clock(average((x) => x.paceSeconds))}.
-            </p>
-          )}
-          <p className="mt-4 text-sm font-semibold text-gray-900">{doneToday >= today.goal ? "Today's set is done." : `${doneToday} of ${today.goal} done today.`}</p>
-          <div className="mt-6 flex flex-col sm:flex-row justify-center gap-3">
+          <BubbleRow total={answered.length} done={right} size="size-7 sm:size-9" className="mt-7 gap-2.5! text-exam-pop" />
+          <p className="mt-7 max-w-xl leading-relaxed text-exam-on-dark">
+            Questions you missed come back tomorrow. The others return after a longer gap.
+            {timed.length > 0 && ` You took ${clock(average((x) => done[x.id].seconds))} a question on average; the exam allows about ${clock(average((x) => x.paceSeconds))}.`}
+          </p>
+          <p className="mt-4 font-semibold">{doneToday >= today.goal ? "Today's set is done." : `${doneToday} of ${today.goal} done today.`}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
             {more > 0 && (
               // A plain link: the next questions must be loaded fresh.
-              <a href={moreHref} className="inline-flex items-center justify-center bg-gray-900 hover:bg-gray-800 text-white font-semibold px-6 h-11 rounded-lg">
-                Revise {Math.min(more, 10)} more &rarr;
+              <a href={moreHref} className="btn btn-paper">
+                Revise {Math.min(more, 10)} more <ArrowRight className="size-4" aria-hidden />
               </a>
             )}
             {daily && more === 0 && (
-              <a href="/revise/session?extra=1" className="inline-flex items-center justify-center border border-gray-300 bg-white hover:bg-gray-100 text-gray-900 font-semibold px-6 h-11 rounded-lg">
+              <a href="/revise/session?extra=1" className="btn btn-paper">
                 Do a few more
               </a>
             )}
-            <Link href="/revise" className="inline-flex items-center justify-center border border-gray-300 bg-white hover:bg-gray-100 text-gray-900 font-semibold px-6 h-11 rounded-lg">
+            <Link href="/revise" className="btn btn-ghost-paper">
               Back to Revise
             </Link>
           </div>
         </section>
-        <ol className="bg-white border border-gray-200 rounded-2xl divide-y divide-gray-200">
+        <ol className="divide-y divide-gray-200">
           {questions.map((x) => {
             const d = done[x.id];
             if (!d) return null;
             const ok = d.outcome.isCorrect && !d.guessed;
             return (
-              <li key={x.id} className="px-5 py-3 flex items-center justify-between gap-3 text-sm">
-                <span className="flex items-center gap-3 min-w-0">
-                  {ok ? <Check className="w-4 h-4 shrink-0 text-st-answered" aria-label="Right" /> : <X className="w-4 h-4 shrink-0 text-st-not-answered" aria-label="To redo" />}
+              <li key={x.id} className="flex items-center justify-between gap-4 py-3.5">
+                <span className="flex min-w-0 items-center gap-4">
+                  <span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${ok ? "bg-st-answered text-white" : "border-2 border-st-not-answered text-st-not-answered-text"}`}>
+                    {ok ? <Check className="size-4" strokeWidth={3} aria-label="Right" /> : <X className="size-4" strokeWidth={3} aria-label="To redo" />}
+                  </span>
                   <span className="min-w-0">
-                    <span className="block font-semibold text-gray-900 truncate">{x.topic ?? x.section}</span>
-                    <span className="block text-gray-600 truncate">{x.paperTitle}</span>
+                    <span className="block truncate font-semibold text-gray-900">{x.topic ?? x.section}</span>
+                    <span className="block truncate text-sm text-gray-600">{x.paperTitle}</span>
                   </span>
                 </span>
                 <span className="shrink-0 text-gray-600">{d.outcome.learned && ok ? "Learned" : `Back ${inDays(d.guessed ? 1 : d.outcome.days)}`}</span>
@@ -164,30 +164,42 @@ export function RevisionSession(props: { questions: RevisionQuestion[]; moreHref
 
   const o = result?.outcome;
   return (
-    <div ref={top} data-exam-theme={q.theme} className="space-y-5 scroll-mt-4">
+    <div ref={top} data-exam-theme={q.theme} className="scroll-mt-24 space-y-7">
       <AnswerKeys
         options={hidden ? [] : q.options.map((x) => x.key)}
         onPick={(k) => !result && !checking && setChosen(k)}
         onEnter={() => (result ? next() : hidden ? setShown(true) : void check())}
       />
       <div>
-        <div className="flex items-center justify-between text-sm text-gray-600">
-          <h1 className="font-semibold text-gray-900">
-            Question {index + 1} of {questions.length}
+        <div className="flex items-baseline justify-between gap-4 text-gray-600">
+          <h1 className="font-heading text-2xl font-bold tabular-nums text-gray-900">
+            Question {index + 1} <span className="text-gray-500">of {questions.length}</span>
           </h1>
           <span className="tabular-nums">{right} right so far</span>
         </div>
-        <div className="mt-2 h-1.5 rounded-full bg-gray-200 overflow-hidden" aria-hidden>
-          <div className="h-full bg-exam-primary transition-[width]" style={{ width: `${((index + (result ? 1 : 0)) / questions.length) * 100}%` }} />
-        </div>
+        {/* One bubble a question: filled if right, crossed if it comes back tomorrow. */}
+        <ol className="mt-3 flex flex-wrap gap-2" aria-hidden>
+          {questions.map((x, i) => {
+            const d = done[x.id];
+            const ok = d && d.outcome.isCorrect && !d.guessed;
+            return (
+              <li
+                key={x.id}
+                className={`flex size-6 items-center justify-center rounded-full ${
+                  ok ? "bubble-filled bg-st-answered text-white" : d ? "border-2 border-st-not-answered text-st-not-answered-text" : i === index ? "border-[3px] border-exam-primary" : "border-[1.5px] border-gray-300"
+                }`}
+              >
+                {ok ? <Check className="size-3.5" strokeWidth={3.5} /> : d ? <X className="size-3" strokeWidth={3.5} /> : null}
+              </li>
+            );
+          })}
+        </ol>
       </div>
 
-      <article className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-8 font-exam">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600 pb-4 mb-5 border-b border-gray-200">
-          <span className="bg-exam-dark text-white text-xs font-bold px-2 py-1 rounded">{q.examName}</span>
-          <span>{q.section}</span>
-          {q.topic && <span>· {q.topic}</span>}
-          {q.difficulty && <span>· {q.difficulty}</span>}
+      <article key={q.id} className="animate-rise font-exam">
+        <p className="mb-5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-gray-600">
+          <span className="rounded-full bg-exam-dark px-2.5 py-1 text-xs font-bold text-white">{q.examName}</span>
+          {[q.section, q.topic, q.difficulty].filter(Boolean).join(" · ")}
         </p>
         {q.passage && (
           <div
@@ -195,7 +207,7 @@ export function RevisionSession(props: { questions: RevisionQuestion[]; moreHref
             tabIndex={0}
             role="region"
             aria-label="Passage"
-            className="prose max-w-none text-gray-900 text-[17px] leading-relaxed mb-5 max-h-[45vh] overflow-auto border border-gray-200 bg-gray-50 rounded-xl p-4"
+            className="prose max-w-none text-gray-900 text-[17px] leading-relaxed mb-6 max-h-[45vh] overflow-auto rounded-2xl bg-gray-50 p-5"
             dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(q.passage) }}
           />
         )}
@@ -204,7 +216,7 @@ export function RevisionSession(props: { questions: RevisionQuestion[]; moreHref
 
         {q.typed ? (
           <div className="max-w-sm">
-            <label htmlFor="revision-answer" className="block text-sm font-semibold text-gray-700 mb-2">
+            <label htmlFor="revision-answer" className="mb-2 block font-semibold text-gray-900">
               Type your answer
             </label>
             <input
@@ -214,13 +226,13 @@ export function RevisionSession(props: { questions: RevisionQuestion[]; moreHref
               disabled={!!result}
               autoComplete="off"
               onChange={(e) => setChosen(e.target.value.replace(/[^0-9a-zA-Z.\-/: ]/g, "").slice(0, 20))}
-              className="w-full border-2 border-gray-300 focus:border-exam-primary outline-none rounded-xl px-4 py-3 font-mono text-lg disabled:bg-gray-50"
+              className="field h-14! font-mono text-xl! disabled:bg-gray-50"
             />
           </div>
         ) : hidden ? (
-          <div className="border border-gray-200 rounded-xl p-5">
+          <div className="rounded-3xl bg-exam-tint p-6">
             <p className="text-gray-900">You have seen this one before. Work out your answer first, then look at the options.</p>
-            <button type="button" onClick={() => setShown(true)} className="mt-4 bg-exam-primary hover:bg-exam-primary-hover text-white font-bold text-sm px-8 h-11 rounded-lg">
+            <button type="button" onClick={() => setShown(true)} className="btn btn-exam mt-4">
               Show options
             </button>
           </div>
@@ -229,15 +241,7 @@ export function RevisionSession(props: { questions: RevisionQuestion[]; moreHref
             {q.options.map((x) => {
               const picked = chosen === x.key;
               const correct = o?.correctAnswer === x.key;
-              const box = o
-                ? correct
-                  ? "bg-emerald-50 border-emerald-500 text-emerald-950"
-                  : picked
-                  ? "bg-rose-50 border-rose-500 text-rose-950"
-                  : "bg-white border-gray-200 text-gray-600"
-                : picked
-                ? "bg-exam-tint border-exam-primary text-gray-900"
-                : "bg-white border-gray-200 hover:border-gray-400 text-gray-900";
+              const state: OptionState = o ? checkedState(correct, picked) : picked ? "picked" : "idle";
               return (
                 <button
                   key={x.key}
@@ -246,13 +250,14 @@ export function RevisionSession(props: { questions: RevisionQuestion[]; moreHref
                   aria-pressed={picked}
                   disabled={!!result || checking}
                   onClick={() => setChosen(x.key)}
-                  className={`w-full flex items-start gap-4 text-left border-2 rounded-xl p-4 transition-colors ${box}`}
+                  className={optionBox(state)}
                 >
-                  <span className="shrink-0 w-8 h-8 rounded-lg border-2 border-current flex items-center justify-center font-bold text-sm">{x.key}</span>
-                  <span className="pt-1 flex-1 min-w-0">
-                    <span dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(x.text) }} />
-                    {o && (correct || picked) && <strong className="block text-xs mt-1">{correct ? (picked ? "Your answer · correct" : "Correct answer") : "Your answer · wrong"}</strong>}
-                  </span>
+                  <OptionBody
+                    letter={x.key}
+                    state={state}
+                    html={renderMarkdownWithMath(x.text)}
+                    note={o ? (correct ? (picked ? "Your answer, correct" : "Correct answer") : picked ? "Your answer, wrong" : null) : null}
+                  />
                 </button>
               );
             })}
@@ -260,7 +265,7 @@ export function RevisionSession(props: { questions: RevisionQuestion[]; moreHref
         )}
 
         {error && (
-          <p role="alert" className="mt-5 text-sm text-st-not-answered">
+          <p role="alert" className="mt-5 text-st-not-answered-text">
             {error}{" "}
             {!result && (
               <button type="button" onClick={next} className="font-semibold underline underline-offset-2">
@@ -276,19 +281,19 @@ export function RevisionSession(props: { questions: RevisionQuestion[]; moreHref
               type="button"
               onClick={check}
               disabled={!chosen.trim() || checking}
-              className="bg-exam-primary hover:bg-exam-primary-hover text-white font-bold text-sm px-8 h-11 rounded-lg disabled:opacity-40"
+              className="btn btn-exam btn-lg"
             >
               {checking ? "Checking…" : "Check answer"}
             </button>
-            <span className="hidden md:inline text-xs text-gray-500">{q.typed ? "Enter to check" : `Keys: ${q.options[0]?.key}–${q.options.at(-1)?.key} to choose, Enter to check`}</span>
+            <span className="hidden text-sm text-gray-600 md:inline">{q.typed ? "Enter to check" : `Keys: ${q.options[0]?.key}–${q.options.at(-1)?.key} to choose, Enter to check`}</span>
           </div>
         ) : (
-          <div className="mt-6 pt-6 border-t border-gray-200">
-            <div ref={verdict} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="mt-6">
+            <div ref={verdict} className={`flex flex-col justify-between gap-5 rounded-3xl p-5 sm:flex-row sm:items-center sm:p-6 ${o!.isCorrect ? "bg-emerald-50" : "bg-rose-50"}`}>
               <p role="status">
-                <strong className={`text-xl ${o!.isCorrect ? "text-st-answered" : "text-st-not-answered"}`}>{o!.isCorrect ? "Right" : "Wrong"}</strong>
+                <strong className={`font-heading text-2xl font-bold ${o!.isCorrect ? "text-st-answered-text" : "text-st-not-answered-text"}`}>{o!.isCorrect ? "Right" : "Wrong"}</strong>
                 {q.typed && !o!.isCorrect && <span className="text-gray-900"> · answer: {o!.correctAnswer.split("|").join(" or ")}</span>}
-                <span className="block text-sm text-gray-600">
+                <span className="mt-0.5 block text-gray-700">
                   {result.guessed
                     ? "Marked as a guess. It comes back tomorrow."
                     : o!.learned
@@ -299,18 +304,18 @@ export function RevisionSession(props: { questions: RevisionQuestion[]; moreHref
               </p>
               <span className="flex items-center gap-3">
                 {o!.isCorrect && !result.guessed && (
-                  <button type="button" onClick={guessed} className="text-sm font-semibold text-gray-700 underline underline-offset-2 h-11 px-1">
+                  <button type="button" onClick={guessed} className="btn text-gray-900 hover:bg-black/5 dark:hover:bg-white/10">
                     I guessed
                   </button>
                 )}
-                <button type="button" onClick={next} className="bg-exam-primary hover:bg-exam-primary-hover text-white font-bold text-sm px-7 h-11 rounded-lg">
-                  {index + 1 < questions.length ? "Next" : "Finish"} &rarr;
+                <button type="button" onClick={next} className="btn btn-exam">
+                  {index + 1 < questions.length ? "Next" : "Finish"} <ArrowRight className="size-4" aria-hidden />
                 </button>
               </span>
             </div>
             {o!.explanation && (
-              <div className="mt-6 bg-exam-tint border border-exam-line rounded-xl p-5">
-                <h2 className="font-bold text-exam-dark text-sm mb-2">Solution</h2>
+              <div className="mt-4 rounded-3xl bg-exam-tint p-5 sm:p-6">
+                <h2 className="mb-2 font-semibold text-exam-ink">Solution</h2>
                 <div className="prose max-w-none text-gray-900 leading-relaxed overflow-x-auto" dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(o!.explanation) }} />
               </div>
             )}

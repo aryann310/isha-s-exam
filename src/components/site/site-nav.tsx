@@ -2,59 +2,67 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, MessagesSquare, RotateCcw, Sparkles } from "lucide-react";
+import { BarChart3, House, MessagesSquare, RotateCcw, Sparkles } from "lucide-react";
 
-/** Student tabs in the site header: the exam list, the Surprise Test, revision of past mistakes, the student's analytics and advisor chats. */
-export function SiteNav() {
+/** The student's five places. A paper, result or solution belongs to Exams. */
+const TABS = [
+  { href: "/exams", label: "Exams", icon: House, match: ["/exams", "/papers", "/results", "/solutions"] },
+  { href: "/revise", label: "Revise", icon: RotateCcw, match: ["/revise"] },
+  { href: "/surprise", label: "Surprise", icon: Sparkles, match: ["/surprise"] },
+  { href: "/analytics", label: "Analytics", icon: BarChart3, match: ["/analytics"] },
+  { href: "/chats", label: "Chats", icon: MessagesSquare, match: ["/chats"] },
+];
+
+function useActive() {
   const path = usePathname() ?? "";
-  const surprise = path.startsWith("/surprise");
-  const analytics = path.startsWith("/analytics");
-  const revise = path.startsWith("/revise");
-  const chats = path.startsWith("/chats");
-  const exams = !surprise && path.startsWith("/exams");
-  const tab = "inline-flex items-center gap-1.5 h-9 px-2 sm:px-3 rounded-lg text-[13px] sm:text-sm font-semibold whitespace-nowrap transition-colors";
+  return (match: string[]) => match.some((m) => path === m || path.startsWith(m + "/"));
+}
+
+/** Tabs in the header (tablet and up). */
+export function SiteNav() {
+  const active = useActive();
   return (
-    <nav aria-label="Sections" className="flex items-center justify-between sm:justify-start sm:gap-1 min-w-0 overflow-x-auto [scrollbar-width:none]">
-      <Link
-        href="/exams"
-        aria-current={exams ? "page" : undefined}
-        className={`${tab} ${exams ? "bg-gray-900 text-white" : "text-gray-700 hover:bg-gray-100"}`}
-      >
-        Exams
-      </Link>
-      <Link
-        href="/surprise"
-        aria-current={surprise ? "page" : undefined}
-        data-exam-theme="surprise"
-        className={`${tab} ${surprise ? "bg-exam-primary text-white" : "text-exam-primary hover:bg-exam-tint"}`}
-      >
-        <Sparkles className="w-4 h-4 hidden sm:block" aria-hidden />
-        Surprise
-      </Link>
-      <Link
-        href="/revise"
-        aria-current={revise ? "page" : undefined}
-        className={`${tab} ${revise ? "bg-gray-900 text-white" : "text-gray-700 hover:bg-gray-100"}`}
-      >
-        <RotateCcw className="w-4 h-4 hidden sm:block" aria-hidden />
-        Revise
-      </Link>
-      <Link
-        href="/analytics"
-        aria-current={analytics ? "page" : undefined}
-        className={`${tab} ${analytics ? "bg-gray-900 text-white" : "text-gray-700 hover:bg-gray-100"}`}
-      >
-        <BarChart3 className="w-4 h-4 hidden sm:block" aria-hidden />
-        Analytics
-      </Link>
-      <Link
-        href="/chats"
-        aria-current={chats ? "page" : undefined}
-        className={`${tab} ${chats ? "bg-gray-900 text-white" : "text-gray-700 hover:bg-gray-100"}`}
-      >
-        <MessagesSquare className="w-4 h-4 hidden sm:block" aria-hidden />
-        Chats
-      </Link>
+    <nav aria-label="Sections" className="flex items-center gap-1">
+      {TABS.map(({ href, label, icon: Icon, match }) => {
+        const on = active(match);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={on ? "page" : undefined}
+            className={`inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-[15px] font-semibold transition-colors ${
+              on ? "bg-exam-tint text-exam-ink" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+            }`}
+          >
+            <Icon className="size-[17px]" aria-hidden />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Tabs at the bottom of the screen on phones, within reach of the thumb. */
+export function TabBar() {
+  const active = useActive();
+  return (
+    <nav data-tabbar aria-label="Sections" className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
+      <ul className="mx-auto grid max-w-md grid-cols-5">
+        {TABS.map(({ href, label, icon: Icon, match }) => {
+          const on = active(match);
+          return (
+            <li key={href}>
+              <Link href={href} aria-current={on ? "page" : undefined} className={`flex h-17 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${on ? "text-exam-ink" : "text-gray-600"}`}>
+                <span className={`flex h-7 w-13 items-center justify-center rounded-full transition-colors ${on ? "bg-exam-tint" : ""}`}>
+                  <Icon className="size-5" strokeWidth={on ? 2.4 : 2} aria-hidden />
+                </span>
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }

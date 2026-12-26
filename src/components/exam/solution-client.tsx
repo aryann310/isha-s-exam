@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Question, AttemptAnswer } from "@prisma/client";
 import { renderMarkdownWithMath } from "@/lib/render-markdown";
 import { parseQuestionOptions } from "@/lib/parse-markdown-questions";
 import { isAnswerCorrect } from "@/lib/exam-patterns";
 import { SaveQuestion } from "@/components/revise/save-question";
+import { checkedState, optionBox, OptionBody } from "@/components/exam/option";
+import { Check, Lightbulb, Minus, X } from "lucide-react";
 
 type FilterType = "ALL" | "CORRECT" | "INCORRECT" | "UNATTEMPTED";
 
@@ -34,6 +36,14 @@ export function SolutionClient({ questions, answers, untimedAnswers = [], viewOn
     return q && isAnswerCorrect(q.questionType, q.correctAnswer, ans.selectedAnswer) ? "CORRECT" : "INCORRECT";
   };
 
+  // Opened from a bubble on the answer sheet: the pictures and formulas above it have loaded by now, so go to it again.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, []);
+
+  const count = (f: FilterType) => (f === "ALL" ? questions.length : questions.filter((q) => getQuestionStatus(q.id) === f).length);
+
   const filteredQuestions = questions.filter((q) => {
     if (filter === "ALL") return true;
     return getQuestionStatus(q.id) === filter;
@@ -41,30 +51,22 @@ export function SolutionClient({ questions, answers, untimedAnswers = [], viewOn
 
   return (
     <div>
-      <div role="group" aria-label="Show questions" hidden={viewOnly} className="flex flex-wrap gap-1 mb-6 bg-white p-1.5 rounded-xl border border-gray-200 sticky top-2 z-10 w-fit">
-        {(["ALL", "CORRECT", "INCORRECT", "UNATTEMPTED"] as FilterType[]).map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            aria-pressed={filter === f}
-            className={`px-4 h-9 rounded-lg text-sm font-semibold transition-colors ${
-              filter === f
-                ? "bg-exam-primary text-white"
-                : "bg-transparent text-gray-600 hover:bg-gray-100"
-            }`}
-          >
-            {FILTER_LABELS[f]}
-          </button>
-        ))}
+      <div hidden={viewOnly} className="pointer-events-none sticky top-[4.5rem] z-10 mb-8 md:top-20">
+        <div role="group" aria-label="Show questions" className="seg pointer-events-auto shadow-lift">
+          {(["ALL", "CORRECT", "INCORRECT", "UNATTEMPTED"] as FilterType[]).map((f) => (
+            <button key={f} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f}>
+              {FILTER_LABELS[f]}
+              <span className="text-xs tabular-nums text-gray-500">{count(f)}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="space-y-6">
-        {filteredQuestions.length === 0 ? (
-          <div className="bg-white p-12 text-center border border-gray-200 rounded-xl text-gray-500">
-            No questions match the current filter.
-          </div>
-        ) : (
-          filteredQuestions.map((q) => {
+      {filteredQuestions.length === 0 ? (
+        <p className="panel px-6 py-16 text-center text-gray-600">{filter === "INCORRECT" ? "Nothing wrong here. Every answer you gave was right." : "No questions to show here."}</p>
+      ) : (
+        <div className="divide-y divide-gray-200">
+          {filteredQuestions.map((q) => {
             const status = getQuestionStatus(q.id);
             const ans = answers.find((a) => a.questionId === q.id);
             const selectedAnswer = ans?.selectedAnswer;
@@ -74,21 +76,38 @@ export function SolutionClient({ questions, answers, untimedAnswers = [], viewOn
             const untimedRight = untimed ? isAnswerCorrect(q.questionType, q.correctAnswer, untimed.selectedAnswer) : false;
 
             return (
-              <div key={q.id} className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
-                <div className="bg-exam-tint px-6 py-3.5 border-b border-exam-line flex justify-between items-center gap-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-bold text-gray-900">Question {q.questionNumber}</h2>
-                    {q.section && (
-                      <span className="text-xs font-semibold bg-white text-exam-dark border border-exam-line px-2 py-0.5 rounded">
-                        {q.section}
-                      </span>
-                    )}
-                    {q.topic && <span className="text-xs font-medium text-gray-700">{q.topic}</span>}
-                    {q.difficulty && (
-                      <span className="text-xs font-medium text-gray-600 bg-white border border-gray-200 px-2 py-0.5 rounded">{q.difficulty}</span>
-                    )}
+              <article key={q.id} id={`q-${q.questionNumber}`} aria-labelledby={`h-${q.id}`} className="scroll-mt-36 py-10 first:pt-2">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <h2
+                      id={`h-${q.id}`}
+                      className={`flex h-12 min-w-12 items-center justify-center rounded-full px-2 font-heading text-xl font-bold tabular-nums ${
+                        viewOnly
+                          ? "bg-exam-primary text-white"
+                          : status === "CORRECT"
+                          ? "bg-st-answered text-white"
+                          : status === "INCORRECT"
+                          ? "border-2 border-st-not-answered bg-rose-50 text-st-not-answered-text"
+                          : "border-2 border-gray-300 text-gray-600"
+                      }`}
+                    >
+                      <span className="sr-only">Question </span>
+                      {q.questionNumber}
+                    </h2>
+                    <div className="min-w-0">
+                      {!viewOnly && (
+                        <p
+                          className={`flex items-center gap-1.5 font-semibold ${
+                            status === "CORRECT" ? "text-st-answered-text" : status === "INCORRECT" ? "text-st-not-answered-text" : "text-gray-600"
+                          }`}
+                        >
+                          {status === "CORRECT" ? <Check className="size-4" strokeWidth={3} aria-hidden /> : status === "INCORRECT" ? <X className="size-4" strokeWidth={3} aria-hidden /> : <Minus className="size-4" strokeWidth={3} aria-hidden />}
+                          {status === "CORRECT" ? "Right" : status === "INCORRECT" ? "Wrong" : "Skipped"}
+                        </p>
+                      )}
+                      <p className="text-sm text-gray-600">{[q.section, q.topic, q.difficulty].filter(Boolean).join(" · ")}</p>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center justify-end gap-3">
                   {/* Wrong answers are in the Revise tab already. */}
                   {savedIds && status !== "INCORRECT" && (
                     <SaveQuestion
@@ -104,91 +123,71 @@ export function SolutionClient({ questions, answers, untimedAnswers = [], viewOn
                       }
                     />
                   )}
-                  {!viewOnly && status === "CORRECT" && <span className="text-st-answered font-bold text-sm">Correct</span>}
-                  {!viewOnly && status === "INCORRECT" && <span className="text-st-not-answered font-bold text-sm">Wrong</span>}
-                  {!viewOnly && status === "UNATTEMPTED" && <span className="text-gray-600 font-bold text-sm">Skipped</span>}
-                  </div>
                 </div>
 
-                <div className="p-6">
-                  {untimed && (
-                    <p className="mb-6 text-sm rounded-lg border border-amber-200 bg-amber-50 text-gray-800 px-4 py-2">
-                      Answered after the test (untimed, not scored): <strong className="font-mono">{untimed.selectedAnswer}</strong>{" "}
-                      <strong className={untimedRight ? "text-st-answered" : "text-st-not-answered"}>{untimedRight ? "Correct" : "Wrong"}</strong>
-                    </p>
-                  )}
-                  <div
-                    className="prose max-w-none text-gray-900 text-[17px] mb-6 leading-relaxed"
-                    dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(q.questionText) }}
-                  />
+                <div
+                  className="prose mb-6 max-w-none overflow-x-auto font-exam text-[17px] leading-relaxed text-gray-900"
+                  dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(q.questionText) }}
+                />
 
-                  {q.questionType === "TITA" && (
-                    <div className="grid sm:grid-cols-2 gap-3 mb-8 text-sm">
-                      <div hidden={viewOnly} className={`p-4 rounded-xl border-2 ${status === "CORRECT" ? "border-emerald-500 bg-emerald-50" : status === "INCORRECT" ? "border-rose-500 bg-rose-50" : "border-gray-200"}`}>
-                        <p className="text-sm font-medium text-gray-600 mb-1">Your answer</p>
-                        <p className="font-mono text-lg">{selectedAnswer || "—"}</p>
-                      </div>
-                      <div className="p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50">
-                        <p className="text-sm font-medium text-gray-600 mb-1">Correct answer</p>
-                        <p className="font-mono text-lg">{q.correctAnswer.split("|").join(" or ")}</p>
-                      </div>
+                {q.questionType === "TITA" ? (
+                  <dl className="mb-6 grid gap-3 sm:grid-cols-2">
+                    <div hidden={viewOnly} className={`rounded-2xl border-2 p-4 ${status === "CORRECT" ? "border-st-answered bg-emerald-50" : status === "INCORRECT" ? "border-st-not-answered bg-rose-50" : "border-gray-200"}`}>
+                      <dt className="text-sm text-gray-600">Your answer</dt>
+                      <dd className="mt-0.5 font-mono text-xl text-gray-900">{selectedAnswer || "None"}</dd>
                     </div>
-                  )}
-
-                  <div className="space-y-3 mb-8">
-                    {q.questionType !== "TITA" && Object.entries(optionsObj).map(([key, value]) => {
+                    <div className="rounded-2xl border-2 border-st-answered bg-emerald-50 p-4">
+                      <dt className="text-sm text-gray-600">Correct answer</dt>
+                      <dd className="mt-0.5 font-mono text-xl text-gray-900">{q.correctAnswer.split("|").join(" or ")}</dd>
+                    </div>
+                  </dl>
+                ) : (
+                  <ul className="mb-6 space-y-2.5 font-exam">
+                    {Object.entries(optionsObj).map(([key, value]) => {
                       const isCorrect = q.correctAnswer === key;
                       const isSelected = selectedAnswer === key;
-
-                      let bgClass = "bg-white border-gray-200 opacity-60";
-                      let indicator = "";
-
-                      if (isCorrect) {
-                        bgClass = "bg-emerald-50 border-emerald-500 text-emerald-950 opacity-100 font-medium";
-                        indicator = isSelected ? "Your answer · correct" : "Correct answer";
-                      } else if (isSelected) {
-                        bgClass = "bg-rose-50 border-rose-500 text-rose-950 opacity-100 font-medium";
-                        indicator = "Your answer · wrong";
-                      }
-
+                      const state = checkedState(isCorrect, isSelected);
                       return (
-                        <div key={key} className={`p-4 rounded-xl border-2 flex items-start gap-4 ${bgClass}`}>
-                          <div className="shrink-0 w-8 h-8 rounded-lg border-2 border-current flex items-center justify-center font-bold text-sm">
-                            {key}
-                          </div>
-                          <div className="pt-1 flex-1">
-                            <span dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(value) }} />
-                            <strong className={`block text-xs mt-1 ${isCorrect ? "text-emerald-800" : "text-rose-800"}`}>
-                              {indicator}
-                            </strong>
-                          </div>
-                        </div>
+                        <li key={key} className={optionBox(state)}>
+                          <OptionBody
+                            letter={key}
+                            state={state}
+                            html={renderMarkdownWithMath(value)}
+                            note={isCorrect ? (isSelected ? "Your answer, correct" : "Correct answer") : isSelected ? "Your answer, wrong" : null}
+                          />
+                        </li>
                       );
                     })}
+                  </ul>
+                )}
+
+                {untimed && (
+                  <p className="mb-6 rounded-2xl bg-amber-50 px-5 py-3.5 text-gray-800">
+                    After the test you answered <strong className="font-mono">{untimed.selectedAnswer}</strong>, which is{" "}
+                    <strong className={untimedRight ? "text-st-answered-text" : "text-st-not-answered-text"}>{untimedRight ? "right" : "wrong"}</strong> (untimed, not scored).
+                  </p>
+                )}
+
+                {q.hint && (
+                  <div className="mb-3 rounded-2xl bg-amber-50 p-5 sm:p-6">
+                    <h3 className="mb-2 flex items-center gap-2 font-semibold text-amber-900">
+                      <Lightbulb className="size-4" aria-hidden /> Hint
+                    </h3>
+                    <div className="prose max-w-none text-gray-900" dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(q.hint) }} />
                   </div>
+                )}
 
-                  {q.hint && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-4">
-                      <h3 className="font-bold text-amber-900 mb-2 text-sm">Hint</h3>
-                      <div className="prose prose-sm max-w-none text-amber-950" dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(q.hint) }} />
-                    </div>
-                  )}
-
-                  {q.explanation && (
-                    <div className="bg-exam-tint border border-exam-line rounded-xl p-6">
-                      <h3 className="font-bold text-exam-dark mb-3 text-sm">Solution</h3>
-                      <div
-                        className="prose max-w-none text-gray-900 leading-relaxed"
-                        dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(q.explanation) }}
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
+                {q.explanation && (
+                  <div className="rounded-2xl bg-exam-tint p-5 sm:p-6">
+                    <h3 className="mb-2 font-semibold text-exam-ink">Solution</h3>
+                    <div className="prose max-w-none overflow-x-auto leading-relaxed text-gray-900" dangerouslySetInnerHTML={{ __html: renderMarkdownWithMath(q.explanation) }} />
+                  </div>
+                )}
+              </article>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { getSession } from "@/lib/auth/session";
+import { PageHeader } from "@/components/admin/ui";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { PaperManager } from "@/components/admin/paper-manager";
@@ -31,14 +32,7 @@ export default async function AdminPapersPage({
     <div>
 
       <div className="w-full">
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="font-heading text-3xl font-semibold text-slate-900">Papers</h1>
-            <p className="text-sm text-slate-500 mt-1">
-              Create, configure, and publish question papers across all examinations.
-            </p>
-          </div>
-        </div>
+        <PageHeader title="Papers" description="Create a paper, set its rules, and choose what students can see." />
 
         <PaperManager
           exams={exams}
