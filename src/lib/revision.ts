@@ -7,8 +7,10 @@ const IST_OFFSET_MS = 330 * 60_000;
 
 /** Days until a question returns, by the box it is in after the answer. */
 export const REVISION_GAP_DAYS = [1, 2, 5, 12, 30] as const;
-/** Right this many times in a row (over about three weeks) counts as learned. */
-export const LEARNED_BOX = 4;
+/** Right this many times in a row, each on a later day (a week or more in all), counts as learned. */
+export const LEARNED_BOX = 3;
+/** Learned questions are still checked now and then, at the longest gap. */
+const LAST_BOX = REVISION_GAP_DAYS.length - 1;
 
 export interface CardState {
   box: number;
@@ -30,7 +32,7 @@ export function istDayStart(now: Date, days = 0): Date {
  */
 export function nextReview(box: number, right: boolean, now: Date, notDueUntil: Date | null = null): { box: number; dueAt: Date; days: number } {
   if (right && notDueUntil) return { box, dueAt: notDueUntil, days: Math.max(1, Math.round((notDueUntil.getTime() - istDayStart(now).getTime()) / DAY_MS)) };
-  const next = right ? Math.min(Math.max(0, box) + 1, LEARNED_BOX) : 0;
+  const next = right ? Math.min(Math.max(0, box) + 1, LAST_BOX) : 0;
   const days = REVISION_GAP_DAYS[next];
   return { box: next, dueAt: istDayStart(now, days), days };
 }

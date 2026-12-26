@@ -35,13 +35,12 @@ export async function answerRevisionAction(questionId: string, answer: string): 
 
 /** Returns null when the question was answered elsewhere in the meantime. */
 async function gradeRevision(userId: string, questionId: string, answer: string): Promise<RevisionOutcome | Fail | null> {
-  const item = await getRevisionItem(userId, questionId);
-  if (!item) return { ok: false, error: "This question is no longer in your revision list." };
   const q = await prisma.question.findUnique({
-    where: { id: item.questionId },
-    select: { questionType: true, options: true, correctAnswer: true, explanation: true },
+    where: { id: questionId },
+    select: { paperId: true, questionType: true, options: true, correctAnswer: true, explanation: true },
   });
-  if (!q) return { ok: false, error: "This question is no longer in your revision list." };
+  const item = q && (await getRevisionItem(userId, questionId, q.paperId));
+  if (!item) return { ok: false, error: "This question is no longer in your revision list." };
   const clean = cleanResponse(q, answer);
   if (!clean) return { ok: false, error: "That answer is not valid for this question." };
 
@@ -50,7 +49,7 @@ async function gradeRevision(userId: string, questionId: string, answer: string)
   const next = nextReview(item.box, isCorrect, now, item.state === "waiting" || item.state === "learned" ? item.dueAt : null);
   const state = { box: next.box, dueAt: next.dueAt, lastReviewedAt: now, lastCorrect: isCorrect };
   // Make sure the card exists, then change it only if nobody else has since it was read.
-  await prisma.revisionCard.createMany({ data: [{ userId, questionId: item.questionId }], skipDuplicates: true });
+  if (!item.hasCard) await prisma.revisionCard.createMany({ data: [{ userId, questionId: item.questionId }], skipDuplicates: true });
   const { count } = await prisma.revisionCard.updateMany({
     where: { userId, questionId: item.questionId, lastReviewedAt: item.lastReviewedAt },
     data: { ...state, ...(isCorrect ? { timesRight: { increment: 1 } } : { timesWrong: { increment: 1 } }) },

@@ -11,7 +11,8 @@ import { isPaperUpcoming, notExpired, purgeExpiredPapers } from "@/server/paper-
 import { Countdown } from "@/components/site/countdown";
 import { ExamDayCard } from "@/components/site/exam-day-card";
 import { examDayStatus } from "@/lib/exam-date";
-import { countStates, getRevisionPool } from "@/server/revision";
+import { dailyProgress } from "@/lib/revision-plan";
+import { getRevision } from "@/server/revision";
 
 export const dynamic = "force-dynamic";
 
@@ -60,15 +61,17 @@ export default async function ExamsPage() {
       },
     }),
     // An extra on this page: if it fails, the rest of the dashboard still opens.
-    getRevisionPool(userId)
-      .then(countStates)
+    getRevision(userId)
+      .then((r) => dailyProgress(r.items, r.focus?.slug ?? null, new Date()))
       .catch((err) => {
         console.error("dashboard: revision count failed:", err);
-        return { due: 0, ready: 0 };
+        return { done: 0, left: 0, goal: 0 };
       }),
   ]);
   // The latest few; a practice opened but never answered is not worth coming back to.
   const running = open.filter((r) => r.mode === "MOCK" || r._count.answers > 0).slice(0, 3);
+  const hasToday = running.length > 0 || revision.goal > 0;
+  const ExamHeading = hasToday ? "h2" : "h1"; // the page's main heading is "Today" when there is something to do
   const runningIds = new Set(running.map((r) => r.id));
   const myAttempts = recentAttempts.filter((a) => !runningIds.has(a.id)).slice(0, 6);
   // Students only see exams that have at least one published paper.
@@ -90,13 +93,6 @@ export default async function ExamsPage() {
       <SiteHeader name={name} isAdmin={isAdmin} />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 space-y-10">
-        <div>
-          <h1 className="font-heading text-3xl sm:text-4xl font-semibold text-gray-900">Choose an exam</h1>
-          <p className="text-gray-600 mt-2 max-w-xl leading-relaxed">
-            Mock tests follow each exam&apos;s real rules and timing. Practice shows the answer after every question.
-          </p>
-        </div>
-
         {examDays.map((e) => (
           <ExamDayCard
             key={e.id}
@@ -106,23 +102,26 @@ export default async function ExamsPage() {
           />
         ))}
 
-        {(running.length > 0 || revision.ready > 0) && (
+        {hasToday && (
           <section aria-labelledby="today" className="space-y-3">
-            <h2 id="today" className="font-heading text-2xl font-semibold text-gray-900">
-              Pick up where you left off
-            </h2>
+            <h1 id="today" className="font-heading text-3xl sm:text-4xl font-semibold text-gray-900">
+              Today
+            </h1>
             <ul className="bg-white border border-gray-200 rounded-2xl divide-y divide-gray-200">
-              {revision.ready > 0 && (
+              {revision.goal > 0 && (
                 <li className="px-5 py-4 flex items-center justify-between gap-4">
-                  <span className="min-w-0">
+                  <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-gray-900">Revise your mistakes</span>
-                    <span className="block text-sm text-gray-600">
-                      {revision.ready} {revision.ready === 1 ? "question" : "questions"} ready{revision.due > 0 ? ` · ${revision.due} due again today` : ""}
+                    <span className="block text-sm text-gray-600">{revision.left === 0 ? "Done for today" : `${revision.done} of ${revision.goal} questions done`}</span>
+                    <span className="mt-2 block h-1.5 max-w-xs rounded-full bg-gray-100 overflow-hidden" aria-hidden>
+                      <span className="block h-full bg-gray-900" style={{ width: `${(Math.min(revision.done, revision.goal) / revision.goal) * 100}%` }} />
                     </span>
                   </span>
-                  <Link href="/revise" className="shrink-0 text-sm font-semibold bg-gray-900 hover:bg-gray-800 text-white px-4 h-10 inline-flex items-center rounded-lg">
-                    Revise &rarr;
-                  </Link>
+                  {revision.left > 0 && (
+                    <Link href="/revise/session" className="shrink-0 text-sm font-semibold bg-gray-900 hover:bg-gray-800 text-white px-4 h-10 inline-flex items-center rounded-lg">
+                      {revision.done > 0 ? "Continue" : "Start"} &rarr;
+                    </Link>
+                  )}
                 </li>
               )}
               {running.map((r) => (
@@ -148,6 +147,13 @@ export default async function ExamsPage() {
             </ul>
           </section>
         )}
+
+        <div>
+          <ExamHeading className="font-heading text-3xl sm:text-4xl font-semibold text-gray-900">Choose an exam</ExamHeading>
+          <p className="text-gray-600 mt-2 max-w-xl leading-relaxed">
+            Mock tests follow each exam&apos;s real rules and timing. Practice shows the answer after every question.
+          </p>
+        </div>
 
         {surprise && surprise.papers.length > 0 && (
           <Link

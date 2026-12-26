@@ -21,8 +21,8 @@ test("right answers space out until learned; a wrong one starts again tomorrow",
     gaps.push(r.days);
   }
   assert.deepEqual(gaps, [2, 5, 12, 30, 30]);
-  assert.equal(box, LEARNED_BOX);
-  assert.equal(REVISION_GAP_DAYS.length, LEARNED_BOX + 1);
+  assert.equal(box, REVISION_GAP_DAYS.length - 1);
+  assert.ok(LEARNED_BOX < box);
   const wrong = nextReview(box, false, now);
   assert.equal(wrong.box, 0);
   assert.equal(wrong.dueAt.toISOString(), istDayStart(now, 1).toISOString());

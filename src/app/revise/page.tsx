@@ -2,9 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { RotateCcw } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
-import { istDayStart } from "@/lib/revision";
+import { dailyProgress, pickAhead, pickSitting, relevantTo } from "@/lib/revision-plan";
 import { SiteHeader } from "@/components/site/site-header";
-import { countStates, filterPool, getRevisionPool } from "@/server/revision";
+import { countItems, filterPool, getRevision } from "@/server/revision";
 
 export const dynamic = "force-dynamic";
 
@@ -12,24 +12,24 @@ export default async function RevisePage({ searchParams }: { searchParams: Promi
   const session = await getSession();
   if (!session) redirect("/login");
   const sp = await searchParams;
-  const pool = await getRevisionPool(session.userId as string);
+  const { items: pool, waiting, focus } = await getRevision(session.userId as string);
+  const now = new Date();
+  const today = dailyProgress(pool, focus?.slug ?? null, now);
+  const extra = pickSitting(pool, focus?.slug ?? null, now, 10).length || pickAhead(pool, now, 10).length;
+  const ownExam = !!focus && pool.some((i) => i.examSlug === focus.slug);
+  const others = focus ? [...new Set(relevantTo(pool, focus.slug).filter((i) => i.examSlug !== focus.slug).map((i) => i.examName))].sort() : [];
 
   const exams = [...new Map(pool.map((i) => [i.examSlug, i.examName])).entries()].map(([slug, name]) => ({ slug, name })).sort((a, b) => a.name.localeCompare(b.name));
   const exam = exams.find((e) => e.slug === sp.exam) ?? null;
   const items = filterPool(pool, { exam: exam?.slug });
-  const c = countStates(items);
+  const c = countItems(items);
 
-  const now = new Date();
-  const nextDue = items.filter((i) => i.state === "waiting").map((i) => i.dueAt!.getTime()).sort((a, b) => a - b)[0];
-  const nextDays = nextDue ? Math.max(1, Math.round((istDayStart(new Date(nextDue)).getTime() - istDayStart(now).getTime()) / 86_400_000)) : null;
-
-  const sessionHref = (p: { exam?: string; section?: string; topic?: string; ahead?: boolean }) => {
+  const sessionHref = (p: { exam?: string; section?: string; topic?: string }) => {
     const q = new URLSearchParams();
     const e = p.exam ?? exam?.slug;
     if (e) q.set("exam", e);
     if (p.section) q.set("section", p.section);
     if (p.topic) q.set("topic", p.topic);
-    if (p.ahead) q.set("ahead", "1");
     const s = q.toString();
     return `/revise/session${s ? `?${s}` : ""}`;
   };
@@ -41,10 +41,29 @@ export default async function RevisePage({ searchParams }: { searchParams: Promi
       const k = key(i);
       if (k) m.set(k, [...(m.get(k) ?? []), i]);
     }
-    return [...m.values()].map((list) => ({ first: list[0], total: list.length, ...countStates(list) })).sort((a, b) => b.ready - a.ready || b.total - a.total);
+    return [...m.values()].map((list) => ({ first: list[0], ...countItems(list) })).sort((a, b) => b.ready - a.ready || b.total - a.total);
   };
   const sections = group((i) => `${i.examSlug}\n${i.section}`);
   const topics = group((i) => (i.topic ? `${i.examSlug}\n${i.topic}` : null)).filter((t) => t.ready >= 2).slice(0, 10);
+
+  const heldBack = waiting.length > 0 && (
+    <section aria-labelledby="held-back" className="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-gray-900">
+      <h2 id="held-back" className="font-semibold">
+        Some mistakes are not here yet
+      </h2>
+      <p className="mt-1 text-gray-700">These tests still have unanswered questions open. Finish or skip them, and their mistakes join your revision.</p>
+      <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+        {waiting.map((w) => (
+          <li key={w.attemptId}>
+            <Link href={`/results/${w.attemptId}`} className="inline-flex items-center min-h-9 font-semibold underline underline-offset-2">
+              {w.title} ({w.wrong})
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+  );
 
   const pill = (active: boolean) =>
     `inline-flex items-center h-9 px-3 rounded-lg text-sm font-semibold border ${active ? "bg-gray-900 text-white border-gray-900" : "bg-white text-gray-700 border-gray-200 hover:bg-gray-100"}`;
@@ -56,10 +75,11 @@ export default async function RevisePage({ searchParams }: { searchParams: Promi
         <div>
           <h1 className="font-heading text-3xl sm:text-4xl font-semibold text-gray-900">Revise your mistakes</h1>
           <p className="text-gray-600 mt-2 max-w-2xl leading-relaxed">
-            Questions you got wrong come back here until you get them right several times, days apart. You can also save any question from a test&apos;s solutions.
+            Questions you got wrong come back, days apart, until you get them right three times in a row. You can also save any question from a test&apos;s solutions.
           </p>
         </div>
 
+        {pool.length === 0 && heldBack}
         {pool.length === 0 ? (
           <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center space-y-3">
             <RotateCcw className="w-8 h-8 mx-auto text-gray-400" aria-hidden />
@@ -71,7 +91,45 @@ export default async function RevisePage({ searchParams }: { searchParams: Promi
           </div>
         ) : (
           <>
-            {exams.length > 1 && (
+            <section aria-labelledby="todays-set" className="bg-gray-900 text-white rounded-2xl p-6 sm:p-8">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div>
+                  <h2 id="todays-set" className="font-semibold text-gray-300">
+                    Today&apos;s set
+                  </h2>
+                  <p className="mt-1 text-4xl sm:text-5xl font-bold tabular-nums">{today.left === 0 ? "Done for today" : `${today.done} of ${today.goal}`}</p>
+                  <p className="mt-2 text-gray-300 max-w-md">
+                    {today.left === 0
+                      ? `${today.done > 0 ? `${today.done} ${today.done === 1 ? "question" : "questions"} revised. ` : ""}Come back tomorrow for the next set.`
+                      : ownExam
+                      ? `${focus!.name} mistakes first${others.length ? `, then the same skills from ${others.join(" and ")}` : ""}.`
+                      : "A mix of your mistakes, with the ones due again first."}
+                  </p>
+                </div>
+                {today.left > 0 ? (
+                  <Link href="/revise/session" className="inline-flex items-center justify-center bg-white text-gray-900 hover:bg-gray-100 font-semibold px-6 h-12 rounded-lg shrink-0">
+                    {today.done > 0 ? "Continue" : "Start"} &rarr;
+                  </Link>
+                ) : extra > 0 ? (
+                  <Link href="/revise/session?extra=1" className="inline-flex items-center justify-center border border-gray-500 hover:bg-gray-800 font-semibold px-6 h-12 rounded-lg shrink-0">
+                    Do {extra} more
+                  </Link>
+                ) : null}
+              </div>
+              <div className="mt-6 h-2 rounded-full bg-gray-700 overflow-hidden" aria-hidden>
+                <div className="h-full bg-white" style={{ width: `${today.goal ? (Math.min(today.done, today.goal) / today.goal) * 100 : 100}%` }} />
+              </div>
+            </section>
+
+            {heldBack}
+
+            <div className="pt-4 space-y-4">
+              <h2 className="font-heading text-2xl font-semibold text-gray-900">All your mistakes</h2>
+              <p className="text-gray-700 max-w-2xl">
+                {c.total} {exam ? `in ${exam.name}` : "in all"}: <strong>{c.learned} learned</strong>, {c.started} on the way, {c.fresh} not revised yet.
+                {!exam && c.fresh > 100 && " You don't need to finish them all. Each day's set picks the most useful ones."}
+              </p>
+              {exams.length > 1 && (
               <nav aria-label="Exam" className="flex flex-wrap gap-2">
                 <Link href="/revise" className={pill(!exam)} aria-current={!exam ? "page" : undefined}>
                   All exams
@@ -84,32 +142,7 @@ export default async function RevisePage({ searchParams }: { searchParams: Promi
               </nav>
             )}
 
-            <section aria-label="Today" className="bg-gray-900 text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-              <div>
-                <p className="text-5xl font-bold tabular-nums">{c.ready}</p>
-                <p className="mt-1 text-gray-300">
-                  {c.ready === 0
-                    ? `All caught up.${nextDays ? ` The next question is due ${nextDays === 1 ? "tomorrow" : `in ${nextDays} days`}.` : ""}`
-                    : `ready to revise${c.due ? `, ${c.due} of them due again today` : ""}`}
-                </p>
-              </div>
-              <Link href={sessionHref({ ahead: c.ready === 0 })} className="inline-flex items-center justify-center bg-white text-gray-900 hover:bg-gray-100 font-semibold px-6 h-12 rounded-lg shrink-0">
-                {c.ready === 0 ? "Practise ahead" : `Revise ${Math.min(10, c.ready)} now`} &rarr;
-              </Link>
-            </section>
-
-            <dl className="grid grid-cols-3 gap-3">
-              {[
-                ["Not started", c.new],
-                ["In progress", c.due + c.waiting],
-                ["Learned", c.learned],
-              ].map(([label, value]) => (
-                <div key={label} className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5">
-                  <dt className="text-sm text-gray-600">{label}</dt>
-                  <dd className="text-2xl sm:text-3xl font-bold tabular-nums text-gray-900 mt-1">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            </div>
 
             <section aria-labelledby="by-section" className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-8">
               <h2 id="by-section" className="font-heading text-2xl font-semibold text-gray-900 mb-3">By section</h2>

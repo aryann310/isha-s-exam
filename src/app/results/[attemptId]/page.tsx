@@ -325,10 +325,10 @@ export default async function ResultPage({
           </Link>
           {ownAttempt && !pending && !solutionsGone && (attempt.incorrect ?? 0) > 0 && (
             <Link
-              href={`/revise?exam=${encodeURIComponent(attempt.paper.exam.slug)}`}
+              href={`/revise/session?paper=${encodeURIComponent(attempt.paperId)}`}
               className="inline-flex items-center justify-center bg-white text-gray-900 border border-gray-300 hover:bg-gray-100 font-semibold px-6 h-11 rounded-lg"
             >
-              Revise your mistakes
+              Revise these mistakes
             </Link>
           )}
         </div>

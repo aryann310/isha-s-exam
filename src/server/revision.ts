@@ -5,91 +5,100 @@
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { isAnswerCorrect, isAnswered, sectionKey } from "@/lib/exam-patterns";
-import { hasRelapsed, revisionState, type RevisionState } from "@/lib/revision";
+import { examDayStatus } from "@/lib/exam-date";
+import { hasRelapsed, LEARNED_BOX, revisionState } from "@/lib/revision";
+import { heldBack, type PlanItem } from "@/lib/revision-plan";
 import { isSurprisePaper, surpriseReviewOver } from "@/lib/surprise";
 import { isPaperExpired } from "@/server/paper-expiry";
 import { untimedPending } from "@/server/untimed";
 
-export interface RevisionItem {
-  questionId: string;
+export interface RevisionItem extends PlanItem {
+  paperId: string;
   paperTitle: string;
   examName: string;
-  examSlug: string;
   examPattern: string;
-  section: string;
-  topic: string | null;
-  state: RevisionState;
-  saved: boolean;
-  /** Box to count from for the next answer (0 again when it was missed in a newer test). */
-  box: number;
-  dueAt: Date | null;
-  lastReviewedAt: Date | null;
-  /** Last time it was answered wrong in a test. */
-  lastWrongAt: Date | null;
+  /** The student already has a revision card for it. */
+  hasCard: boolean;
+}
+
+/** A finished mock whose mistakes can't be revised yet, because its unanswered questions are still open. */
+export interface WaitingTest {
+  attemptId: string;
+  title: string;
+  wrong: number;
+}
+
+export interface Revision {
+  items: RevisionItem[];
+  waiting: WaitingTest[];
+  /** The exam being prepared for: the next one with a date, else the one practised last. */
+  focus: { slug: string; name: string } | null;
 }
 
 export interface RevisionFilter {
   exam?: string | null;
   section?: string | null;
   topic?: string | null;
+  paper?: string | null;
 }
 
-type Scope = { userId: string; paperId?: string };
+type Scope = { userId: string; paperId?: string; questionId?: string };
 
-async function loadAttempts({ userId, paperId }: Scope) {
+async function loadAttempts({ userId, paperId, questionId }: Scope) {
   const now = new Date();
   const attempts = await prisma.attempt.findMany({
     where: { userId, ...(paperId ? { paperId } : {}), paper: { isActive: true, exam: { isActive: true } } },
     select: {
+      id: true,
       mode: true,
       status: true,
       endsAt: true,
       pausedAt: true,
+      incorrect: true,
       unattempted: true,
       untimedEndedAt: true,
       startedAt: true,
       submittedAt: true,
       paperId: true,
-      paper: { select: { title: true, examPattern: true, closedAt: true, deleteAt: true, exam: { select: { name: true, slug: true } } } },
-      answers: { where: { selectedAnswer: { not: null } }, select: { questionId: true, selectedAnswer: true, answeredAt: true } },
-      untimedAnswers: { select: { questionId: true, selectedAnswer: true, answeredAt: true } },
+      paper: { select: { title: true, examPattern: true, closedAt: true, deleteAt: true, exam: { select: { name: true, slug: true, examDate: true } } } },
+      answers: { where: { selectedAnswer: { not: null }, ...(questionId ? { questionId } : {}) }, select: { questionId: true, selectedAnswer: true, answeredAt: true } },
+      untimedAnswers: { where: questionId ? { questionId } : undefined, select: { questionId: true, selectedAnswer: true, answeredAt: true } },
     },
   });
-  // Papers being taken as a mock right now: their questions stay out until the test (and its untimed phase) is over.
-  // Only the latest finished mock's untimed phase counts: an older one left open must not hold the paper back forever.
-  const endedAt = (a: (typeof attempts)[number]) => (a.submittedAt ?? a.startedAt).getTime();
-  const latestMock = new Map<string, (typeof attempts)[number]>();
-  for (const a of attempts) {
-    if (a.mode !== "MOCK" || a.status === "IN_PROGRESS") continue;
-    const cur = latestMock.get(a.paperId);
-    if (!cur || endedAt(a) > endedAt(cur)) latestMock.set(a.paperId, a);
-  }
-  const busy = new Set(
-    attempts
-      .filter((a) => a.mode === "MOCK" && a.status === "IN_PROGRESS" && (!!a.pausedAt || !a.endsAt || a.endsAt > now))
-      .concat([...latestMock.values()].filter(untimedPending))
-      .map((a) => a.paperId)
-  );
-  return attempts.filter((a) => {
-    if (busy.has(a.paperId) || isPaperExpired(a.paper, now)) return false;
-    // Practice shows each solution as it goes, so an unfinished one counts too.
-    if (a.status === "IN_PROGRESS") return a.mode === "PRACTICE";
-    return !surpriseReviewOver(a, now);
-  });
+  const gates = attempts
+    .filter((a) => !isPaperExpired(a.paper, now))
+    .map((a) => ({
+      attempt: a,
+      paperId: a.paperId,
+      mode: a.mode,
+      status: a.status,
+      endedAt: a.submittedAt ?? a.startedAt,
+      live: a.mode === "MOCK" && a.status === "IN_PROGRESS" && (!!a.pausedAt || !a.endsAt || a.endsAt > now),
+      pending: untimedPending(a),
+    }));
+  const held = heldBack(gates);
+  const open = gates
+    .filter((g) => {
+      if (held.papers.has(g.paperId)) return false;
+      // Practice shows each solution as it goes, so an unfinished one counts too.
+      if (g.status === "IN_PROGRESS") return g.mode === "PRACTICE";
+      return !surpriseReviewOver(g.attempt, now);
+    })
+    .map((g) => g.attempt);
+  return { all: gates.map((g) => g.attempt), open, waiting: held.waiting.map((g) => g.attempt) };
 }
 
-async function buildPool(scope: Scope): Promise<RevisionItem[]> {
+async function buildPool(scope: Scope, attempts: Awaited<ReturnType<typeof loadAttempts>>["open"]): Promise<RevisionItem[]> {
   const now = new Date();
-  const attempts = await loadAttempts(scope);
   if (!attempts.length) return [];
   const paperIds = [...new Set(attempts.map((a) => a.paperId))];
   const [questions, cards] = await Promise.all([
     prisma.question.findMany({
-      where: { paperId: { in: paperIds } },
+      where: scope.questionId ? { id: scope.questionId } : { paperId: { in: paperIds } },
       select: { id: true, paperId: true, section: true, topic: true, questionType: true, correctAnswer: true },
     }),
     prisma.revisionCard.findMany({
-      where: { userId: scope.userId, ...(scope.paperId ? { question: { paperId: scope.paperId } } : {}) },
+      where: { userId: scope.userId, ...(scope.questionId ? { questionId: scope.questionId } : {}) },
     }),
   ]);
   const cardBy = new Map(cards.map((c) => [c.questionId, c]));
@@ -124,6 +133,8 @@ async function buildPool(scope: Scope): Promise<RevisionItem[]> {
     const paper = paperBy.get(q.paperId)!;
     items.push({
       questionId: q.id,
+      paperId: q.paperId,
+      hasCard: !!card,
       paperTitle: paper.title,
       examName: paper.exam.name,
       examSlug: paper.exam.slug,
@@ -141,41 +152,48 @@ async function buildPool(scope: Scope): Promise<RevisionItem[]> {
   return items;
 }
 
-/** Everything the student can revise. Loaded once per request. */
-export const getRevisionPool = cache((userId: string) => buildPool({ userId }));
+/** Everything the Revise tab needs. Loaded once per request. */
+export const getRevision = cache(async (userId: string): Promise<Revision> => {
+  const now = new Date();
+  const [loaded, dated] = await Promise.all([
+    loadAttempts({ userId }),
+    prisma.exam.findMany({ where: { isActive: true, examDate: { gt: now } }, orderBy: { examDate: "asc" }, select: { slug: true, name: true }, take: 1 }),
+  ]);
+  const last = loaded.all
+    .filter((a) => !isSurprisePaper(a.paper) && (!a.paper.exam.examDate || examDayStatus(a.paper.exam.examDate, now) !== "past"))
+    .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())[0];
+  return {
+    items: await buildPool({ userId }, loaded.open),
+    waiting: loaded.waiting.filter((a) => (a.incorrect ?? 0) > 0).map((a) => ({ attemptId: a.id, title: a.paper.title, wrong: a.incorrect ?? 0 })),
+    focus: dated[0] ?? (last ? { slug: last.paper.exam.slug, name: last.paper.exam.name } : null),
+  };
+});
 
 /** One question, if this student may revise it now. */
-export async function getRevisionItem(userId: string, questionId: string): Promise<RevisionItem | null> {
-  const q = await prisma.question.findUnique({ where: { id: questionId }, select: { paperId: true } });
-  if (!q) return null;
-  return (await buildPool({ userId, paperId: q.paperId })).find((i) => i.questionId === questionId) ?? null;
+export async function getRevisionItem(userId: string, questionId: string, paperId: string): Promise<RevisionItem | null> {
+  const scope = { userId, paperId, questionId };
+  return (await buildPool(scope, (await loadAttempts(scope)).open))[0] ?? null;
 }
 
 /** May the student save this paper's questions for revision (they have finished it and may see its solutions)? */
 export async function canSaveFromPaper(userId: string, paperId: string): Promise<boolean> {
-  return (await loadAttempts({ userId, paperId })).length > 0;
+  return (await loadAttempts({ userId, paperId })).open.length > 0;
 }
 
 /** Surprise tests lose their solutions after 24 hours, so their questions can't be kept for revision. */
 export const canKeepForRevision = (paper: { examPattern?: string | null }) => !isSurprisePaper(paper);
 
-export function countStates(items: RevisionItem[]): Record<RevisionState, number> & { ready: number } {
-  const c = { due: 0, new: 0, waiting: 0, learned: 0 };
-  for (const i of items) c[i.state]++;
-  return { ...c, ready: c.due + c.new };
+/** `learned` includes learned questions that are due for a check, so it only goes down when one is missed again. */
+export function countItems(items: RevisionItem[]) {
+  const learned = items.filter((i) => i.box >= LEARNED_BOX).length;
+  const fresh = items.filter((i) => i.state === "new").length;
+  return { total: items.length, learned, fresh, started: items.length - learned - fresh, ready: items.filter((i) => i.state === "due" || i.state === "new").length };
 }
 
 export function filterPool(items: RevisionItem[], f: RevisionFilter): RevisionItem[] {
-  return items.filter((i) => (!f.exam || i.examSlug === f.exam) && (!f.section || i.section === f.section) && (!f.topic || i.topic === f.topic));
-}
-
-/** Questions for one sitting: due ones first (longest overdue first), then mistakes not revised yet, newest first. */
-export function pickQueue(items: RevisionItem[], size: number, ahead = false): RevisionItem[] {
-  const at = (d: Date | null) => d?.getTime() ?? 0;
-  const due = items.filter((i) => i.state === "due").sort((a, b) => at(a.dueAt) - at(b.dueAt));
-  const fresh = items.filter((i) => i.state === "new").sort((a, b) => at(b.lastWrongAt) - at(a.lastWrongAt));
-  const later = ahead ? items.filter((i) => i.state === "waiting" || i.state === "learned").sort((a, b) => at(a.dueAt) - at(b.dueAt)) : [];
-  return [...due, ...fresh, ...later].slice(0, size);
+  return items.filter(
+    (i) => (!f.exam || i.examSlug === f.exam) && (!f.section || i.section === f.section) && (!f.topic || i.topic === f.topic) && (!f.paper || i.paperId === f.paper)
+  );
 }
 
 /** Question ids the student saved, among these. */

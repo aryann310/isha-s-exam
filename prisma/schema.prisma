@@ -292,7 +292,7 @@ model RevisionCard {
   userId         String
   questionId     String
   saved          Boolean   @default(false)
-  box            Int       @default(0) // right answers in a row, spaced out; 4 or more = learned
+  box            Int       @default(0) // right answers in a row, spaced out; 3 or more = learned
   dueAt          DateTime  @default(now())
   lastReviewedAt DateTime?
   lastCorrect    Boolean?
